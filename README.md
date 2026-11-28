@@ -12,8 +12,8 @@ A small Secret Santa web app for 11–15 coworkers, starring Mikkun, a mikan in 
 | --- | --- |
 | 1. Setup: repo, Pages deploy, schema + RLS + RPCs, keep-alive | Done |
 | 2. Mikkun component + `useEvilFlip()` (see `#/dev/mikkun`) | Done |
-| 3. Join, wishlist, teaser, admin, FAQ menu | Next |
-| 4. The secret deal | |
+| 3. Invite code, teaser, join, wishlist, admin (Santa HQ), FAQ menu | Done |
+| 4. The secret deal | Next (placeholder screen for now) |
 | 5. Waiting room, draw night (Realtime), unwrapping | |
 | 6. Hint mission (Edge Function + Gemini) | |
 | 7. Exchange-day TV screens | |
@@ -63,6 +63,19 @@ npm run dev
 ```
 
 Open `http://localhost:5173/#/dev/mikkun` for the Mikkun lab (every mood, outfit and the evil flip).
+
+**Try the whole app without Supabase:** run the migrations into a local Postgres database, then start the
+dev API (a tiny stand-in for Supabase's API that calls the same functions as the browser role):
+
+```bash
+PGDATABASE=mikkun_dev node scripts/dev-api.mjs
+```
+
+```bash
+VITE_SUPABASE_URL=http://localhost:54321 VITE_SUPABASE_PUBLISHABLE_KEY=dev npm run dev
+```
+
+**Invite link:** `https://<user>.github.io/<repo>/#/?code=YOUR-CODE` fills in the code for people.
 
 | Command | What it does |
 | --- | --- |

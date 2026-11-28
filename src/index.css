@@ -62,12 +62,14 @@ button { font-family: inherit; }
 .mk-headflip { transform-origin: 50% 85%; animation: mk-flip .8s cubic-bezier(.3,1.4,.4,1); }
 @keyframes mk-fall { 0% { transform: translate(0,0) rotate(0) } 30% { transform: translate(40px,-46px) rotate(35deg) } 100% { transform: translate(110px,270px) rotate(210deg); opacity: 0 } }
 .mk-fall-hat { transform-box: fill-box; transform-origin: center; animation: mk-fall 1s cubic-bezier(.4,0,.8,.6) forwards; }
+@keyframes mk-shake-x { 0%,100% { transform: translateX(0) } 20% { transform: translateX(-6px) } 40% { transform: translateX(6px) } 60% { transform: translateX(-4px) } 80% { transform: translateX(4px) } }
+.mk-shake-x { animation: mk-shake-x .4s linear 2; }
 @keyframes mk-fade { from { opacity: 0 } to { opacity: 1 } }
 @keyframes mk-fade-out { from { opacity: 1 } to { opacity: 0 } }
 
 /* Reduced motion: shakes and glitches become simple fades. */
 @media (prefers-reduced-motion: reduce) {
-  .mk-shake, .mk-tremble, .mk-headflip { animation: none; }
+  .mk-shake, .mk-shake-x, .mk-tremble, .mk-headflip { animation: none; }
   .mk-glitch, .mk-rise { animation: mk-fade .3s ease-out both; text-shadow: 3px 0 #3EF0FF, -3px 0 #FF2D55; }
   .mk-fall-hat { animation: mk-fade-out .4s ease-out forwards; }
 }

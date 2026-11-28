@@ -56,11 +56,12 @@ export function EvilShout({ flip, turnText = "Ho… ho…" }: { flip: EvilFlip; 
 
 /**
  * Mikkun with the flip applied: tremble, head jerk, scale and the hat popping off.
- * `size` matches the Mikkun size; children is the <Mikkun> itself.
+ * `size` matches the Mikkun size; children is the <Mikkun> itself. `bare` drops the extra
+ * room above him (for screens that place the shout themselves).
  */
-export function FlipMikkunFrame({ flip, size, children }: { flip: EvilFlip; size: number; children: ReactNode }) {
+export function FlipMikkunFrame({ flip, size, bare = false, children }: { flip: EvilFlip; size: number; bare?: boolean; children: ReactNode }) {
   return (
-    <div className={`${flip.mkClass} relative z-[2] flex flex-none items-center justify-center`} style={{ height: size + 70 }}>
+    <div className={`${flip.mkClass} relative z-[2] flex flex-none items-center justify-center`} style={{ height: bare ? size : size + 70 }}>
       <div style={{ transform: `scale(${flip.scale})`, transition: "transform .4s cubic-bezier(.2,1.4,.4,1)" }}>
         <div className={`${flip.flipClass} relative`} style={{ width: size, height: size }}>
           {children}

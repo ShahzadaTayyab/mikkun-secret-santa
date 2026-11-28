@@ -1,0 +1,650 @@
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { Link } from "react-router";
+import { useSession } from "../app/sessionContext";
+import { Mikkun } from "../components/mikkun";
+import { Menu } from "../components/ui";
+import { api, type AdminOverview, type Stage } from "../lib/api";
+import { friendlyError } from "../lib/errors";
+import { fromJstInput, shortDateTime, shortDay, toJstInput, yen } from "../lib/time";
+
+// 11 Organizer dashboard (design/screens/Admin.dc.html). Responsive.
+// Never shows matches, except the Matches lookup: typed reason first, every look logged.
+
+const STAGES: [Stage, string][] = [
+  ["teaser", "Teaser"],
+  ["registration", "Registration"],
+  ["waiting", "Waiting room"],
+  ["draw", "Draw night"],
+  ["shopping", "Shopping"],
+  ["exchange", "Exchange day"],
+  ["done", "Done"],
+];
+
+const ACTIONS: Record<string, string> = {
+  view_matches: "Looked up matches",
+  reset_pin: "Reset PIN",
+  run_draw: "Ran the draw",
+  remove_person: "Removed",
+  set_stage: "Stage",
+  change_invite_code: "Changed the invite code",
+};
+
+const MISSING: Record<string, string> = { join: "join", wishlist: "3+ wishlist items", deal: "Mikkun's deal" };
+
+export function Admin() {
+  const { me, refresh: refreshSession } = useSession();
+  const [data, setData] = useState<AdminOverview | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [toast, setToast] = useState<{ text: string; bad?: boolean } | null>(null);
+
+  const load = useCallback(async () => {
+    try {
+      setData(await api.admin.overview());
+    } catch (e) {
+      setToast({ text: friendlyError(e), bad: true });
+    }
+  }, []);
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  /** Runs an admin action, shows the result, reloads the dashboard. */
+  const run = useCallback(
+    async (fn: () => Promise<unknown>, ok?: string) => {
+      setBusy(true);
+      setToast(null);
+      try {
+        await fn();
+        if (ok) setToast({ text: ok });
+        await load();
+        await refreshSession();
+        return true;
+      } catch (e) {
+        setToast({ text: friendlyError(e), bad: true });
+        return false;
+      } finally {
+        setBusy(false);
+      }
+    },
+    [load, refreshSession],
+  );
+
+  if (!me?.is_admin) {
+    return (
+      <div className="grid min-h-dvh place-items-center p-6 text-center">
+        <div className="flex flex-col items-center gap-3">
+          <Mikkun mood="sus" size={140} />
+          <p className="m-0 font-heading text-[22px] font-semibold">Organizers only. Nice try~</p>
+          <Link to="/" className="font-extrabold text-mikan-shadow">Back</Link>
+        </div>
+      </div>
+    );
+  }
+
+  const e = data?.event;
+  const t = data?.tiles;
+  const stageIdx = STAGES.findIndex(([s]) => s === e?.stage);
+  const notJoined = data?.people.filter((p) => !p.joined).map((p) => p.first_name) ?? [];
+  const shortLists = data?.people.filter((p) => p.joined && p.wishlist_count < 3).map((p) => p.first_name) ?? [];
+  const wipeDue = e?.wipe_due_at ? new Date(e.wipe_due_at) : null;
+  const wipeNow = wipeDue ? wipeDue.getTime() <= Date.now() : false;
+
+  return (
+    <div className="flex min-h-dvh flex-wrap bg-[#FFF6F9] text-ink">
+      <nav aria-label="Stages" className="box-border flex max-w-full flex-[1_1_220px] flex-col gap-1.5 bg-bg px-[18px] py-6">
+        <div className="mb-3.5 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Mikkun mood="sus" size={54} />
+            <div className="flex flex-col leading-[1.1]">
+              <span className="font-heading text-[22px] font-bold">Santa HQ</span>
+              <span className="text-[12px] text-muted">Organizers only</span>
+            </div>
+          </div>
+          <Menu />
+        </div>
+        <span className="mx-1.5 my-1 text-[12px] font-extrabold text-muted">Stage</span>
+        {STAGES.map(([s, name], i) => {
+          const now = s === e?.stage;
+          return (
+            <button
+              key={s}
+              disabled={busy || now}
+              onClick={() => void run(() => api.admin.setStage(s), `Stage: ${name}`)}
+              className="flex min-h-11 items-center justify-between rounded-xl border-2 px-3 text-left text-[15px] font-extrabold text-ink disabled:cursor-default"
+              style={{ background: now ? "#FF8A1F" : "#FFFFFF", borderColor: now ? "#E8590C" : "#FFD3E0" }}
+            >
+              {name}
+              <span className="text-[12px] text-muted">{now ? "live" : i < stageIdx ? "✓" : ""}</span>
+            </button>
+          );
+        })}
+        <p className="mx-1.5 mt-3.5 text-[12px] leading-normal text-muted">Switching stage moves every phone to that part of the app.</p>
+      </nav>
+
+      <main className="box-border flex min-w-0 flex-[999_1_560px] flex-col gap-[18px] px-4 py-6 sm:px-7">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1 className="m-0 font-heading text-[30px] font-bold leading-[1.1] sm:text-[34px]">Organizer dashboard</h1>
+            <p className="m-0 mt-1 text-[14px] text-muted">
+              Secret Santa {new Date().getFullYear()}. Budget {yen(e?.budget_yen ?? 3000)}.
+              {e?.exchange_at ? ` Exchange day ${shortDay(e.exchange_at)}.` : " Exchange day not set yet."}
+            </p>
+          </div>
+          <span className="rounded-xl bg-ink px-3.5 py-2 text-[13px] font-extrabold text-bg">Matches stay hidden. Every lookup is logged.</span>
+        </div>
+
+        {toast && (
+          <div
+            role="status"
+            className="mk-rise flex items-center justify-between gap-3 rounded-2xl border-2 px-4 py-3 text-[14px] font-extrabold"
+            style={{ background: toast.bad ? "#FFF0F2" : "#EFFAF3", borderColor: toast.bad ? "#E0102F" : "#7BC79A", color: toast.bad ? "#C40F2B" : "#1E7A4C" }}
+          >
+            {toast.text}
+            <button onClick={() => setToast(null)} aria-label="Dismiss" className="min-h-9 border-0 bg-transparent px-2 text-[18px] text-inherit">×</button>
+          </div>
+        )}
+
+        {wipeDue && data && data.people.length > 0 && (wipeNow || wipeDue.getTime() - Date.now() < 7 * 864e5) && (
+          <div className="rounded-2xl border-2 border-[#E0102F] bg-[#FFF0F2] px-4 py-3 text-[14px] font-extrabold text-[#C40F2B]">
+            {wipeNow ? "Time to wipe! Exchange day was over 14 days ago. Scroll down and press “Wipe all data”." : `Reminder: wipe all data on ${shortDay(e?.wipe_due_at)} (14 days after exchange day).`}
+          </div>
+        )}
+
+        {!data ? (
+          <p className="text-muted">Loading…</p>
+        ) : (
+          <>
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3">
+              <Tile label="Joined" value={`${t!.joined} / ${t!.total}`} note={notJoined.length ? `${listNames(notJoined)} missing` : "Everyone's in"} />
+              <Tile label="Wishlists done" value={String(t!.wishlists_done)} note={shortLists.length ? `${listNames(shortLists)} under 3 items` : "All lists have 3+"} />
+              <Tile label="Deals done" value={String(t!.deals_done)} note="Finished or skipped" />
+              <Tile label="Boxes opened" value={String(t!.boxes_opened)} note={e!.drawn_at ? "Since the draw" : "After draw night"} />
+              <Tile label="Gifts bought" value={String(t!.gifts_bought)} note={e!.drawn_at ? "Santas who tapped “bought it”" : "After draw night"} />
+            </div>
+
+            <div className="flex flex-wrap items-start gap-[18px]">
+              <People data={data} busy={busy} run={run} meId={me.id} />
+              <div className="flex min-w-0 flex-[1_1_280px] flex-col gap-3.5">
+                <TheDraw data={data} busy={busy} run={run} />
+                <Pairs data={data} busy={busy} run={run} />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-start gap-[18px]">
+              <Matches drawn={Boolean(e!.drawn_at)} onViewed={load} />
+              <AuditLog data={data} />
+            </div>
+
+            <div className="flex flex-wrap items-start gap-[18px]">
+              <Settings data={data} busy={busy} run={run} />
+              <Wipe busy={busy} run={run} />
+            </div>
+          </>
+        )}
+      </main>
+    </div>
+  );
+}
+
+type RunFn = (fn: () => Promise<unknown>, ok?: string) => Promise<boolean>;
+
+function listNames(names: string[]) {
+  return names.length <= 3 ? names.join(", ") : `${names.slice(0, 3).join(", ")} +${names.length - 3}`;
+}
+
+function Tile({ label, value, note }: { label: string; value: string; note: string }) {
+  return (
+    <div className="flex flex-col gap-0.5 rounded-[18px] border-2 border-[#FFD3E0] bg-white px-4 py-3.5">
+      <span className="text-[13px] font-extrabold text-muted">{label}</span>
+      <span className="font-heading text-[34px] font-bold leading-[1.1]">{value}</span>
+      <span className="text-[12px] text-muted">{note}</span>
+    </div>
+  );
+}
+
+function Section({ title, children, className = "", right }: { title: string; children: ReactNode; className?: string; right?: ReactNode }) {
+  return (
+    <section className={`flex min-w-0 flex-col gap-2 rounded-[18px] border-2 border-[#FFD3E0] bg-white px-4 py-3.5 ${className}`}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="m-0 font-heading text-[20px] font-semibold">{title}</h2>
+        {right}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+const smallBtn = "min-h-10 rounded-full border-2 border-line bg-white px-3.5 text-[13px] font-extrabold text-ink disabled:opacity-50";
+const field = "min-h-11 rounded-xl border-2 border-[#FFD3E0] bg-[#FFF7FA] px-3 text-[16px] text-ink outline-none focus:border-mikan";
+
+function People({ data, busy, run, meId }: { data: AdminOverview; busy: boolean; run: RunFn; meId: string }) {
+  const [adding, setAdding] = useState(false);
+  const [name, setName] = useState("");
+  const drawn = Boolean(data.event.drawn_at);
+
+  return (
+    <Section
+      title="People"
+      className="flex-[3_1_460px]"
+      right={
+        !drawn && (
+          <button className={smallBtn} onClick={() => setAdding((a) => !a)}>
+            {adding ? "Close" : "Add person"}
+          </button>
+        )
+      }
+    >
+      {adding && (
+        <form
+          className="flex gap-2"
+          onSubmit={async (ev) => {
+            ev.preventDefault();
+            if (name.trim() && (await run(() => api.admin.addPerson(name.trim()), `Added ${name.trim()}`))) setName("");
+          }}
+        >
+          <input value={name} onChange={(ev) => setName(ev.target.value)} placeholder="First name" maxLength={30} className={`${field} min-w-0 flex-1`} aria-label="First name" />
+          <button type="submit" disabled={busy || !name.trim()} className="min-h-11 rounded-xl border-0 bg-mikan px-4 font-extrabold text-ink disabled:opacity-50">
+            Add
+          </button>
+        </form>
+      )}
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse text-[14px]">
+          <thead>
+            <tr className="text-left text-[12px] text-muted">
+              <th className="px-1.5 py-2 font-extrabold">Name</th>
+              <th className="px-1.5 py-2 font-extrabold">Joined</th>
+              <th className="px-1.5 py-2 font-extrabold">Wishlist</th>
+              <th className="px-1.5 py-2 font-extrabold">Deal</th>
+              <th className="px-1.5 py-2 text-right font-extrabold">PIN</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.people.map((p) => (
+              <tr key={p.id} className="border-t border-[#FFE0EA]">
+                <td className="px-1.5 py-2 font-extrabold">
+                  {p.first_name}
+                  {p.is_admin && <span className="ml-1 text-[11px] text-muted">(admin)</span>}
+                  {p.locked && <span className="ml-1 text-[11px] text-[#C40F2B]">locked</span>}
+                </td>
+                <td className="whitespace-nowrap px-1.5 py-2" style={{ color: p.joined ? (p.has_pin ? "#1E7A4C" : "#B36B00") : "#C40F2B" }}>
+                  {p.joined ? (p.has_pin ? "Yes" : "New PIN") : "Not yet"}
+                </td>
+                <td className="whitespace-nowrap px-1.5 py-2" style={{ color: p.wishlist_count >= 3 ? "#3A2117" : "#C40F2B" }}>
+                  {p.wishlist_count ? `${p.wishlist_count} item${p.wishlist_count === 1 ? "" : "s"}` : p.joined ? "Empty" : "—"}
+                </td>
+                <td className="px-1.5 py-2 text-muted">{p.deal_done ? "Finished" : "—"}</td>
+                <td className="whitespace-nowrap px-1.5 py-2 text-right">
+                  {p.has_pin && (
+                    <button
+                      disabled={busy}
+                      className="min-h-8 rounded-lg border-[1.5px] border-line bg-white px-2.5 text-[12px] font-extrabold text-ink"
+                      onClick={() =>
+                        window.confirm(`Reset ${p.first_name}'s PIN? They pick their name again and set a new one. Nothing else is lost.`) &&
+                        void run(() => api.admin.resetPin(p.id), `${p.first_name} can set a new PIN now. Tell them right away.`)
+                      }
+                    >
+                      Reset
+                    </button>
+                  )}
+                  {!drawn && p.id !== meId && (
+                    <button
+                      disabled={busy}
+                      aria-label={`Remove ${p.first_name}`}
+                      className="ml-1.5 min-h-8 rounded-lg border-[1.5px] border-line bg-white px-2 text-[12px] font-extrabold text-[#C40F2B]"
+                      onClick={() =>
+                        window.confirm(`Remove ${p.first_name} and everything of theirs? Use this for no-shows before the draw.`) &&
+                        void run(() => api.admin.removePerson(p.id), `Removed ${p.first_name}`)
+                      }
+                    >
+                      ×
+                    </button>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="m-0 mx-1.5 mt-2 text-[12px] text-muted">&ldquo;Deal&rdquo; only shows whether someone finished Mikkun&rsquo;s chat. Their answers are never stored.</p>
+    </Section>
+  );
+}
+
+function TheDraw({ data, busy, run }: { data: AdminOverview; busy: boolean; run: RunFn }) {
+  const [confirming, setConfirming] = useState(false);
+  const e = data.event;
+  const blockers = data.blockers;
+  const ready = blockers.length === 0 && data.people.length >= 3;
+
+  return (
+    <section className="flex flex-col gap-2.5 rounded-[18px] bg-scary-deep p-4 text-[#FFE9EE]">
+      <h2 className="m-0 font-heading text-[20px] font-semibold">The draw</h2>
+      {e.drawn_at ? (
+        <>
+          <span className="text-[14px]">Done on {shortDateTime(e.drawn_at)}. {data.people.length} people, one big loop.</span>
+          <span className="text-[12px] text-[#FFB3C3]">Runs once. Can&rsquo;t be undone.</span>
+        </>
+      ) : (
+        <>
+          <span className="text-[14px]">{e.draw_at ? `Scheduled for ${shortDateTime(e.draw_at)}` : "No date set yet (see Settings)"}</span>
+          <span className="text-[12px] text-[#FFB3C3]">Runs once. Can&rsquo;t be undone. One big loop, nobody gets themselves.</span>
+          {!confirming ? (
+            <button
+              disabled={busy || !ready}
+              onClick={() => setConfirming(true)}
+              className="min-h-12 rounded-full border-0 bg-ribbon font-heading text-[17px] font-bold text-ink shadow-[0_4px_0_#C9A21F] disabled:opacity-60"
+            >
+              Run the draw now
+            </button>
+          ) : (
+            <div className="mk-rise flex flex-col gap-2 rounded-2xl border-2 border-blood p-3">
+              <span className="text-[14px] font-extrabold">Sure? It runs once and can&rsquo;t be undone.</span>
+              <div className="flex gap-2">
+                <button
+                  disabled={busy}
+                  onClick={async () => {
+                    await run(() => api.admin.runDraw(), "The draw is done! Everyone can open their box.");
+                    setConfirming(false);
+                  }}
+                  className="min-h-12 flex-1 rounded-full border-0 bg-ribbon font-heading text-[16px] font-bold text-ink shadow-[0_4px_0_#C9A21F]"
+                >
+                  Yes, run it
+                </button>
+                <button onClick={() => setConfirming(false)} className="min-h-12 rounded-full border-2 border-[#FFB3C3] bg-transparent px-4 font-extrabold text-[#FFE9EE]">
+                  Not yet
+                </button>
+              </div>
+            </div>
+          )}
+          {blockers.length > 0 ? (
+            <div className="flex flex-col gap-1 text-[12px] text-[#FFB3C3]">
+              <span className="font-extrabold">
+                {blockers.length === 1 ? "1 person is" : `${blockers.length} people are`} still blocking it:
+              </span>
+              {blockers.map((b) => (
+                <span key={b.id}>
+                  {b.first_name}: {b.missing.map((m) => MISSING[m] ?? m).join(", ")}
+                </span>
+              ))}
+              <span>Remove no-shows in People before running it.</span>
+            </div>
+          ) : data.people.length < 3 ? (
+            <span className="text-[12px] text-[#FFB3C3]">Needs at least 3 people.</span>
+          ) : (
+            <span className="text-[12px] text-[#FFB3C3]">Everyone is ready.</span>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+function Pairs({ data, busy, run }: { data: AdminOverview; busy: boolean; run: RunFn }) {
+  const [adding, setAdding] = useState(false);
+  const [a, setA] = useState("");
+  const [b, setB] = useState("");
+  const [note, setNote] = useState("");
+  const drawn = Boolean(data.event.drawn_at);
+
+  return (
+    <Section title="Don't-match pairs">
+      {data.exclusions.length === 0 && <span className="text-[13px] text-muted">None yet. Couples or desk-mates go here.</span>}
+      {data.exclusions.map((x) => (
+        <div key={x.person_a + x.person_b} className="flex items-center justify-between gap-2 rounded-[10px] bg-[#FFF6F9] px-2.5 py-2 text-[14px] font-extrabold">
+          <span>{[x.name_a, x.name_b].sort((m, n) => m.localeCompare(n)).join(" ↔ ")}</span>
+          <span className="flex items-center gap-1.5">
+            {x.note && <span className="text-[12px] font-bold text-muted">{x.note}</span>}
+            {!drawn && (
+              <button
+                aria-label={`Remove pair ${x.name_a} and ${x.name_b}`}
+                disabled={busy}
+                onClick={() => void run(() => api.admin.removeExclusion(x.person_a, x.person_b))}
+                className="min-h-8 rounded-lg border-0 bg-transparent px-2 text-[16px] text-[#C40F2B]"
+              >
+                ×
+              </button>
+            )}
+          </span>
+        </div>
+      ))}
+      {!drawn && adding && (
+        <form
+          className="flex flex-col gap-2"
+          onSubmit={async (ev) => {
+            ev.preventDefault();
+            if (await run(() => api.admin.addExclusion(a, b, note), "Pair added")) {
+              setA("");
+              setB("");
+              setNote("");
+              setAdding(false);
+            }
+          }}
+        >
+          <div className="flex gap-2">
+            {[
+              [a, setA, "First person"],
+              [b, setB, "Second person"],
+            ].map(([v, set, label]) => (
+              <select
+                key={label as string}
+                aria-label={label as string}
+                value={v as string}
+                onChange={(ev) => (set as (s: string) => void)(ev.target.value)}
+                className={`${field} min-w-0 flex-1`}
+              >
+                <option value="">Pick…</option>
+                {data.people.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.first_name}
+                  </option>
+                ))}
+              </select>
+            ))}
+          </div>
+          <input value={note} onChange={(ev) => setNote(ev.target.value)} maxLength={40} placeholder="Why? e.g. couple (optional)" className={field} />
+          <button type="submit" disabled={busy || !a || !b || a === b} className="min-h-10 rounded-full border-0 bg-mikan font-extrabold text-ink disabled:opacity-50">
+            Add pair
+          </button>
+        </form>
+      )}
+      {!drawn && !adding && (
+        <button className={smallBtn} onClick={() => setAdding(true)}>
+          Add pair
+        </button>
+      )}
+    </Section>
+  );
+}
+
+function Matches({ drawn, onViewed }: { drawn: boolean; onViewed: () => Promise<void> }) {
+  const [step, setStep] = useState<"closed" | "reason" | "open">("closed");
+  const [reason, setReason] = useState("");
+  const [rows, setRows] = useState<Awaited<ReturnType<typeof api.admin.viewMatches>>>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  return (
+    <Section title="Matches" className="flex-[3_1_460px]">
+      {!drawn ? (
+        <span className="text-[13px] text-muted">Nothing to see before the draw.</span>
+      ) : step === "closed" ? (
+        <>
+          <span className="text-[13px] text-muted">Only to fix a problem, like a lost PIN or a broken box. Every look is logged with your reason, and the log is on this page.</span>
+          <button className={smallBtn} onClick={() => setStep("reason")}>
+            Look up matches…
+          </button>
+        </>
+      ) : step === "reason" ? (
+        <form
+          className="mk-rise flex flex-col gap-2"
+          onSubmit={async (ev) => {
+            ev.preventDefault();
+            setBusy(true);
+            setError(null);
+            try {
+              setRows(await api.admin.viewMatches(reason.trim()));
+              setStep("open");
+              setReason("");
+              await onViewed();
+            } catch (e) {
+              setError(friendlyError(e));
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          <label className="flex flex-col gap-1 text-[13px] font-extrabold">
+            Why do you need to look? (saved to the log)
+            <textarea
+              value={reason}
+              onChange={(ev) => setReason(ev.target.value)}
+              rows={2}
+              maxLength={200}
+              placeholder="e.g. Dan says his box shows the wrong name"
+              className={`${field} py-2`}
+            />
+          </label>
+          {error && <span className="text-[13px] font-bold text-[#C40F2B]">{error}</span>}
+          <div className="flex gap-2">
+            <button type="submit" disabled={busy || reason.trim().length < 5} className="min-h-11 flex-1 rounded-full border-0 bg-ink font-extrabold text-bg disabled:opacity-50">
+              Log it and show matches
+            </button>
+            <button type="button" className={smallBtn} onClick={() => setStep("closed")}>
+              Cancel
+            </button>
+          </div>
+        </form>
+      ) : (
+        <>
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-[14px]">
+              <thead>
+                <tr className="text-left text-[12px] text-muted">
+                  <th className="px-1.5 py-2 font-extrabold">Santa</th>
+                  <th className="px-1.5 py-2 font-extrabold">Gives to</th>
+                  <th className="px-1.5 py-2 font-extrabold">Box</th>
+                  <th className="px-1.5 py-2 font-extrabold">Bought</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.santa} className="border-t border-[#FFE0EA]">
+                    <td className="px-1.5 py-2 font-extrabold">{r.santa}</td>
+                    <td className="px-1.5 py-2 font-extrabold">{r.person}</td>
+                    <td className="px-1.5 py-2 text-muted">{r.box_opened ? "Opened" : "—"}</td>
+                    <td className="px-1.5 py-2 text-muted">{r.bought ? "Yes" : "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <button
+            className={smallBtn}
+            onClick={() => {
+              setRows([]);
+              setStep("closed");
+            }}
+          >
+            Hide matches
+          </button>
+        </>
+      )}
+    </Section>
+  );
+}
+
+function AuditLog({ data }: { data: AdminOverview }) {
+  return (
+    <Section title="Admin log" className="flex-[1_1_280px]">
+      {data.audit.length === 0 && <span className="text-[13px] text-muted">Nothing yet.</span>}
+      <ul className="m-0 flex max-h-72 list-none flex-col gap-1.5 overflow-y-auto p-0">
+        {data.audit.map((a, i) => (
+          <li key={i} className="rounded-[10px] px-2.5 py-1.5 text-[13px]" style={{ background: a.action === "view_matches" ? "#FFF0F2" : "#FFF6F9" }}>
+            <span className="font-extrabold">{ACTIONS[a.action] ?? a.action}</span>
+            {a.reason && <span>: {a.action === "set_stage" ? (STAGES.find(([k]) => k === a.reason)?.[1] ?? a.reason) : a.reason}</span>}
+            <span className="block text-[11px] text-muted">
+              {shortDateTime(a.at)} · {a.admin}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
+
+function Settings({ data, busy, run }: { data: AdminOverview; busy: boolean; run: RunFn }) {
+  const e = data.event;
+  const [budget, setBudget] = useState(String(e.budget_yen));
+  const [reg, setReg] = useState(toJstInput(e.registration_at));
+  const [draw, setDraw] = useState(toJstInput(e.draw_at));
+  const [exch, setExch] = useState(toJstInput(e.exchange_at));
+  const [code, setCode] = useState("");
+
+  return (
+    <Section title="Settings" className="flex-[3_1_460px]">
+      <form
+        className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+        onSubmit={async (ev) => {
+          ev.preventDefault();
+          const ok = await run(
+            () =>
+              api.admin.updateEvent({
+                budget_yen: e.drawn_at ? undefined : Number(budget) || undefined,
+                registration_at: fromJstInput(reg),
+                draw_at: fromJstInput(draw),
+                exchange_at: fromJstInput(exch),
+                invite_code: code.trim() || undefined,
+              }),
+            code.trim() ? "Saved. Post the new invite code in the group chat." : "Saved",
+          );
+          if (ok) setCode("");
+        }}
+      >
+        <Field label="Budget per item (¥)">
+          <input value={budget} onChange={(ev) => setBudget(ev.target.value)} inputMode="numeric" disabled={Boolean(e.drawn_at)} className={field} />
+        </Field>
+        <Field label="Registration opens (Japan time)">
+          <input type="datetime-local" value={reg} onChange={(ev) => setReg(ev.target.value)} className={field} />
+        </Field>
+        <Field label="Draw night (Japan time)">
+          <input type="datetime-local" value={draw} onChange={(ev) => setDraw(ev.target.value)} className={field} />
+        </Field>
+        <Field label="Exchange day (Japan time)">
+          <input type="datetime-local" value={exch} onChange={(ev) => setExch(ev.target.value)} className={field} />
+        </Field>
+        <Field label={`New invite code ${e.invite_set ? "(leave empty to keep the current one)" : ""}`}>
+          <input value={code} onChange={(ev) => setCode(ev.target.value)} autoComplete="off" placeholder="8+ letters or numbers" className={field} />
+        </Field>
+        <div className="flex items-end">
+          <button type="submit" disabled={busy} className="min-h-11 w-full rounded-full border-0 bg-mikan font-heading text-[16px] font-bold text-ink shadow-[0_4px_0_#E8590C] disabled:opacity-60">
+            Save settings
+          </button>
+        </div>
+      </form>
+    </Section>
+  );
+}
+
+function Field({ label, children }: { label: string; children: ReactNode }) {
+  return <label className="flex min-w-0 flex-col gap-1 text-[12px] font-extrabold text-muted">{label}{children}</label>;
+}
+
+function Wipe({ busy, run }: { busy: boolean; run: RunFn }) {
+  const [typed, setTyped] = useState("");
+  return (
+    <Section title="Wipe all data" className="flex-[1_1_280px] !border-[#E0102F]">
+      <span className="text-[13px] text-muted">
+        Due 14 days after exchange day. Deletes every person, wishlist, match, hint and vote, and the invite code. Can&rsquo;t be undone. Take a backup first if you want one (npm run backup).
+      </span>
+      <input value={typed} onChange={(ev) => setTyped(ev.target.value)} placeholder="Type WIPE" aria-label="Type WIPE to confirm" className={field} />
+      <button
+        disabled={busy || typed !== "WIPE"}
+        onClick={() => void run(() => api.admin.wipeAll(), "Everything is wiped. Mata ne!")}
+        className="min-h-11 rounded-full border-0 bg-[#C40F2B] font-extrabold text-white disabled:opacity-40"
+      >
+        Wipe all data
+      </button>
+    </Section>
+  );
+}

@@ -1,20 +1,29 @@
-import { Link } from "react-router";
-import { Mikkun } from "../components/mikkun";
+import { Navigate } from "react-router";
+import { useSession } from "../app/sessionContext";
+import { MikkunMessage, PillButton } from "../components/ui";
+import { supabaseConfigured } from "../lib/supabase";
+import { InviteCode } from "./InviteCode";
+import { Teaser } from "./Teaser";
 
-// Placeholder until step 3 (teaser, join, wishlist).
+/** "/" decides where you belong and resumes at your step. */
 export function Home() {
-  return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col items-center justify-center gap-6 px-4 py-10 text-center">
-      <Mikkun mood="sleep" size={220} />
-      <h1 className="m-0 font-heading text-[34px] font-bold leading-tight">
-        Mikkun&rsquo;s
-        <br />
-        Secret Santa
-      </h1>
-      <p className="m-0 text-[15px] text-muted">Shh… Mikkun is still getting dressed. Come back when registration opens.</p>
-      <Link to="/faq" className="btn-pill flex w-full items-center justify-center no-underline">
-        How it works
-      </Link>
-    </main>
-  );
+  const { status, pub, me, refresh } = useSession();
+
+  if (!supabaseConfigured) {
+    return <MikkunMessage mood="sleep" title="Mikkun's Secret Santa" sub="Shh… Mikkun is still getting dressed. Come back when registration opens." />;
+  }
+  if (status === "loading") return <MikkunMessage mood="sleep" title="Waking Mikkun up…" />;
+  if (status === "offline") {
+    return (
+      <MikkunMessage mood="teary" title="Mikkun can't reach the server" sub="Check your connection and try again.">
+        <PillButton onClick={() => void refresh()}>Try again</PillButton>
+      </MikkunMessage>
+    );
+  }
+  if (status === "need_invite") return <InviteCode />;
+  if (!me) return pub?.stage === "teaser" ? <Teaser /> : <Navigate to="/join" replace />;
+  if (me.drawn) return <Navigate to="/box" replace />;
+  if (me.step === "invited" || me.step === "joined") return <Navigate to="/wishlist" replace />;
+  if (me.step === "wishlist") return <Navigate to="/deal" replace />;
+  return <Navigate to="/waiting" replace />;
 }

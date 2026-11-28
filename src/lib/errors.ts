@@ -1,0 +1,43 @@
+import { ApiError } from "./api";
+
+// Friendly copy for the error codes the database functions raise.
+const MESSAGES: Record<string, string> = {
+  bad_invite: "Hmm, that code isn't right. Check the group chat.",
+  not_logged_in: "Mikkun forgot who you are. Pick your name again.",
+  not_admin: "Organizers only. Nice try~",
+  registration_closed: "Registration isn't open yet. Soon!",
+  already_joined: "This name already has a PIN. Enter it to log in.",
+  unknown_person: "Mikkun can't find that name. Ask the organizer.",
+  bad_pin_format: "Your PIN is 4 numbers.",
+  over_budget: "That's over budget. Pick something cheaper, onegai.",
+  bad_price: "Add a price in yen.",
+  empty_title: "What is it? Type the item first.",
+  wishlist_full: "5 things max. Remove one to add another.",
+  wishlist_too_short: "Add at least 3 things first.",
+  locked_after_draw: "The draw happened, so this is locked now.",
+  not_drawn_yet: "The draw hasn't happened yet.",
+  name_taken: "Someone already has that name. Add a last initial?",
+  not_everyone_ready: "Not everyone is ready yet.",
+  already_drawn: "The draw already ran. It can't be redone.",
+  run_the_draw_first: "Run the draw before moving to that stage.",
+  reason_required: "Type a short reason first (5+ letters).",
+  type_wipe_to_confirm: "Type WIPE to confirm.",
+  invite_too_short: "The invite code needs at least 8 letters or numbers.",
+  same_person: "Pick two different people.",
+  cannot_remove_yourself: "You can't remove yourself.",
+  not_found: "That's gone already. Try refreshing.",
+  not_configured: "The app isn't connected to its database yet.",
+  network_error: "No connection. Check your internet and try again.",
+};
+
+export function errorCode(e: unknown): string {
+  if (e instanceof ApiError) return e.code;
+  return "network_error";
+}
+
+export function friendlyError(e: unknown): string {
+  const code = errorCode(e);
+  if (MESSAGES[code]) return MESSAGES[code];
+  if (/fetch|network|Failed/i.test(code)) return MESSAGES.network_error;
+  return "Gomen ne, something went wrong. Try again?";
+}

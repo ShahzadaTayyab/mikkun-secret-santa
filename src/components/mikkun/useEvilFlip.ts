@@ -58,11 +58,19 @@ export function useEvilFlip({ sound = true, onEvil, onDone }: EvilFlipOptions = 
 
   const playing = phase === "turn" || phase === "evil";
 
-  /** Start the flip. `stepShout` is used from the second flip on; the very first one always shouts HO HO HO. */
-  const play = useCallback((stepShout?: string) => {
+  /**
+   * Start the flip. `stepShout` is used from the second flip on; the very first one on a
+   * device shouts HO HO HO. `always: true` uses `stepShout` even the first time (the Teaser's
+   * "LET ME SLEEP!!!" is designed that way) and doesn't count as the first flip.
+   */
+  const play = useCallback((stepShout?: string, opts: { always?: boolean } = {}) => {
     if (timers.current.length) return; // already running
-    setShout(!hasFlippedBefore() || !stepShout ? FIRST_SHOUT : stepShout);
-    rememberFlipped();
+    if (opts.always && stepShout) {
+      setShout(stepShout);
+    } else {
+      setShout(!hasFlippedBefore() || !stepShout ? FIRST_SHOUT : stepShout);
+      rememberFlipped();
+    }
     setPhase("turn");
     const at = (ms: number, fn: () => void) => timers.current.push(window.setTimeout(fn, ms));
     at(FLIP_TIMING.evilAt, () => {
