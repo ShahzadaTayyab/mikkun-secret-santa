@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Join, pick your name and PIN</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nosifer&family=DotGothic16&family=M+PLUS+Rounded+1c:wght@400;700;800&family=Gochi+Hand&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#E8590C}a:hover{color:#3A2117}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; box-sizing: border-box; padding: 18px 20px 24px; display: flex; flex-direction: column; gap: 14px; font-family: 'M PLUS Rounded 1c', sans-serif; color: #3A2117; background: radial-gradient(#FFC9DA 2.5px, transparent 3px) 0 0 / 22px 22px, #FFE6EF">
+  <div style="display: flex; align-items: center; justify-content: space-between">
+    <a href="Teaser.dc.html" style="font-size: 14px; font-weight: 800; text-decoration: none; color: #8A4B35; min-height: 44px; display: flex; align-items: center">Back</a>
+    <div style="display: flex; gap: 6px" aria-label="Step 1 of 3">
+      <span style="width: 28px; height: 6px; border-radius: 3px; background: #FF8A1F"></span>
+      <span style="width: 28px; height: 6px; border-radius: 3px; background: #FFFFFF"></span>
+      <span style="width: 28px; height: 6px; border-radius: 3px; background: #FFFFFF"></span>
+    </div>
+    <span style="font-size: 13px; font-weight: 800; color: #8A4B35">1/3</span>
+  </div>
+
+  <div style="display: flex; align-items: center; gap: 8px">
+    <dc-import name="Mikkun" mood="cute" size="92" hint-size="92px,92px"></dc-import>
+    <div style="position: relative; flex: 1; background: #FFFFFF; border: 2px solid #FFC0D3; border-radius: 20px; padding: 10px 14px">
+      <div style="font-family: 'Fredoka', sans-serif; font-size: 20px; font-weight: 600">Konnichiwa! Who are you?</div>
+      <div style="font-size: 12px; color: #8A4B35">Tap your name.</div>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+    <sc-for list="{{people}}" as="p" hint-placeholder-count="12">
+      <button onClick="{{p.pick}}" aria-pressed="{{p.pressed}}" style="min-height: 48px; border-radius: 16px; border: 2px solid {{p.line}}; background: {{p.bg}}; color: #3A2117; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; padding: 4px">
+        <span style="font-family: 'Fredoka', sans-serif; font-size: 18px; font-weight: 600">{{p.en}}</span>
+      </button>
+    </sc-for>
+  </div>
+
+  <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 4px">
+    <span style="font-family: 'Fredoka', sans-serif; font-size: 20px; font-weight: 600">Set a 4-digit PIN</span>
+    <span style="font-size: 12px; color: #8A4B35">You'll need it to open your box. Don't tell anyone.</span>
+    <div style="display: flex; gap: 14px; margin-top: 6px" aria-label="{{pinLabel}}">
+      <sc-for list="{{dots}}" as="d" hint-placeholder-count="4">
+        <span style="width: 18px; height: 18px; border-radius: 50%; border: 3px solid #FF8A1F; background: {{d.fill}}"></span>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0 18px">
+    <sc-for list="{{keys}}" as="k" hint-placeholder-count="12">
+      <button onClick="{{k.press}}" aria-label="{{k.label}}" style="min-height: 48px; border-radius: 16px; border: 0; background: {{k.bg}}; color: #3A2117; font-size: {{k.size}}; font-weight: 800; cursor: pointer; box-shadow: 0 3px 0 {{k.shadow}}">{{k.text}}</button>
+    </sc-for>
+  </div>
+
+  <a href="Wishlist.dc.html" style="margin-top: auto; min-height: 56px; border-radius: 999px; background: {{nextBg}}; color: #3A2117; text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.2; box-shadow: 0 5px 0 {{nextShadow}}; font-weight: 800; font-size: 17px">
+    Next: your wishlist
+    <span style="font-size: 12px; font-weight: 700">Step 2 of 3</span>
+  </a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { sel: 4, pin: '27' };
+  }
+  renderVals() {
+    const { sel, pin } = this.state;
+    const names = [
+      ['', 'Haruka'], ['', 'Kenji'], ['', 'Aiko'],
+      ['', 'Dan'], ['', 'Mei'], ['', 'Ryo'],
+      ['', 'Sofia'], ['', 'Yuki'], ['', 'Omar'],
+      ['', 'Nana'], ['', 'Takumi'], ['', 'Saki']
+    ];
+    const people = names.map(([ja, en], i) => ({
+      ja, en,
+      pressed: i === sel ? 'true' : 'false',
+      bg: i === sel ? '#FF8A1F' : '#FFFFFF',
+      line: i === sel ? '#E8590C' : '#FFC0D3',
+      pick: () => this.setState({ sel: i })
+    }));
+    const digit = (d) => ({
+      text: d, label: d, size: '22px', bg: '#FFFFFF', shadow: '#FFC0D3',
+      press: () => { if (this.state.pin.length < 4) this.setState({ pin: this.state.pin + d }); }
+    });
+    const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(digit);
+    keys.push({ text: 'Clear', label: 'Clear', size: '14px', bg: '#FFD3E0', shadow: '#FFB3C8', press: () => this.setState({ pin: '' }) });
+    keys.push(digit('0'));
+    keys.push({ text: 'Del', label: 'Delete', size: '14px', bg: '#FFD3E0', shadow: '#FFB3C8', press: () => this.setState({ pin: this.state.pin.slice(0, -1) }) });
+    const ready = sel >= 0 && pin.length === 4;
+    return {
+      people,
+      keys,
+      dots: [0, 1, 2, 3].map((i) => ({ fill: i < pin.length ? '#FF8A1F' : '#FFFFFF' })),
+      pinLabel: pin.length + ' of 4 digits entered',
+      nextBg: ready ? '#FF8A1F' : '#FFC79A',
+      nextShadow: ready ? '#E8590C' : '#F0A877'
+    };
+  }
+}
+</script>
+</body>
+</html>

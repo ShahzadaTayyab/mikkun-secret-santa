@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Unwrap your person</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nosifer&family=DotGothic16&family=M+PLUS+Rounded+1c:wght@400;700;800&family=Gochi+Hand&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#E8590C}a:hover{color:#3A2117}
+button{font-family:inherit}
+@keyframes mk-sa{0%,100%{transform:rotate(0)}20%{transform:rotate(-7deg) scale(1.03)}40%{transform:rotate(7deg) scale(1.05)}60%{transform:rotate(-5deg)}80%{transform:rotate(3deg)}}
+@keyframes mk-sb{0%,100%{transform:rotate(0)}20%{transform:rotate(-7deg) scale(1.03)}40%{transform:rotate(7deg) scale(1.05)}60%{transform:rotate(-5deg)}80%{transform:rotate(3deg)}}
+.shakeA{animation:mk-sa .45s ease-in-out}
+.shakeB{animation:mk-sb .45s ease-in-out}
+@keyframes mk-fly{to{transform:translate(70px,-320px) rotate(38deg);opacity:0}}
+.fly{animation:mk-fly .9s cubic-bezier(.2,.7,.3,1) forwards}
+.down{transform:translateY(176px) scale(.66)}
+@keyframes mk-drop{0%{transform:translateY(-420px) rotate(0);opacity:0}30%{transform:translateY(10px) rotate(10deg);opacity:1}50%{transform:translateY(0) rotate(-7deg)}68%{transform:rotate(4deg)}84%{transform:rotate(-2deg)}100%{transform:translateY(0) rotate(0);opacity:1}}
+.tag{transform-origin:50% -60px;animation:mk-drop 1.5s cubic-bezier(.2,.9,.3,1) .25s both}
+@keyframes mk-spin{to{transform:rotate(360deg)}}
+.rays{animation:mk-spin 24s linear infinite}
+@keyframes mk-fall{0%{transform:translateY(-60px) rotate(0)}100%{transform:translateY(900px) rotate(540deg)}}
+.bit{animation:mk-fall linear infinite}
+@keyframes mk-in{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+.rise{animation:mk-in .4s ease-out both}
+@media (prefers-reduced-motion:reduce){.shakeA,.shakeB,.fly,.tag,.rays,.bit,.rise{animation:none}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; box-sizing: border-box; padding: 18px 20px 24px; display: flex; flex-direction: column; gap: 10px; font-family: 'M PLUS Rounded 1c', sans-serif; color: #3A2117; background: radial-gradient(#FFC9DA 2.5px, transparent 3px) 0 0 / 22px 22px, #FFE6EF">
+  <sc-if value="{{open}}" hint-placeholder-val="{{ false }}">
+    <div class="rays" aria-hidden="true" style="position: absolute; left: -255px; top: -120px; width: 900px; height: 900px; border-radius: 50%; background: repeating-conic-gradient(rgba(255,216,77,0.55) 0 8deg, transparent 8deg 22deg); -webkit-mask: radial-gradient(closest-side, #000 12%, transparent); mask: radial-gradient(closest-side, #000 12%, transparent)"></div>
+    <div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; z-index: 8">
+      <sc-for list="{{bits}}" as="b" hint-placeholder-count="24">
+        <span class="bit" style="position: absolute; left: {{b.x}}%; top: 0; width: {{b.w}}px; height: {{b.h}}px; background: {{b.c}}; border-radius: 2px; animation-duration: {{b.t}}s; animation-delay: {{b.d}}s"></span>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <div style="position: relative; z-index: 2; text-align: center">
+    <h1 style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 32px; line-height: 1.1">{{titleJa}}</h1>
+    <p style="margin: 2px 0 0; font-size: 13px; color: #8A4B35">{{titleEn}}</p>
+  </div>
+
+  <div style="position: relative; height: 470px; flex: none; z-index: 3">
+    <sc-if value="{{open}}" hint-placeholder-val="{{ false }}">
+      <div class="tag" style="position: absolute; left: 75px; top: 64px; width: 200px">
+        <div aria-hidden="true" style="position: absolute; left: 99px; top: -64px; width: 2px; height: 84px; background: linear-gradient(transparent, #C9952A 40%)"></div>
+        <div style="position: relative; background: repeating-linear-gradient(100deg, rgba(120,80,30,0.08) 0 2px, transparent 2px 7px), #E9C995; clip-path: polygon(24% 0, 76% 0, 100% 16%, 100% 100%, 0 100%, 0 16%); padding: 44px 12px 20px; text-align: center; color: #3A2117">
+          <div aria-hidden="true" style="position: absolute; left: 92px; top: 12px; width: 16px; height: 16px; border-radius: 50%; background: #FFE6EF; box-shadow: 0 0 0 3px #B88E55"></div>
+          <div style="font-size: 13px; font-weight: 800">You're Secret Santa for</div>
+          <div style="font-family: 'Gochi Hand', cursive; font-size: 60px; line-height: 1.05; color: #B3122E">Haruka</div>
+          <div style="font-size: 12px; font-weight: 800; color: #6E4A2E; margin-top: 4px">Keep it secret!</div>
+        </div>
+      </div>
+    </sc-if>
+
+    <button onClick="{{tap}}" aria-label="{{boxLabel}}" class="{{downClass}}" style="position: absolute; left: 65px; top: 90px; width: 220px; padding: 0; border: 0; background: transparent; cursor: pointer; transition: transform .8s cubic-bezier(.2,.8,.2,1)">
+      <span class="{{shakeClass}}" style="display: block; transform-origin: 50% 90%">
+        <svg class="{{lidClass}}" viewBox="0 0 220 70" width="220" height="70" aria-hidden="true" style="display: block; position: relative; z-index: 2; margin-bottom: -6px">
+          <ellipse cx="88" cy="22" rx="24" ry="13" fill="#FFD84D" transform="rotate(-24 88 22)"></ellipse>
+          <ellipse cx="132" cy="22" rx="24" ry="13" fill="#FFD84D" transform="rotate(24 132 22)"></ellipse>
+          <ellipse cx="88" cy="22" rx="12" ry="6" fill="#F2B800" transform="rotate(-24 88 22)"></ellipse>
+          <ellipse cx="132" cy="22" rx="12" ry="6" fill="#F2B800" transform="rotate(24 132 22)"></ellipse>
+          <rect x="4" y="32" width="212" height="36" rx="10" fill="#FF6B91"></rect>
+          <rect x="4" y="32" width="212" height="6" rx="3" fill="#FFFFFF" opacity="0.35"></rect>
+          <rect x="98" y="32" width="24" height="36" fill="#FFD84D"></rect>
+          <circle cx="110" cy="34" r="11" fill="#F2B800"></circle>
+        </svg>
+        <svg viewBox="0 0 220 150" width="220" height="150" aria-hidden="true" style="display: block">
+          <rect x="14" y="0" width="192" height="146" rx="10" fill="#FF4F7B"></rect>
+          <rect x="14" y="0" width="192" height="12" fill="#000000" opacity="0.14"></rect>
+          <g fill="#FFFFFF" opacity="0.35"><circle cx="40" cy="34" r="5"></circle><circle cx="70" cy="90" r="5"></circle><circle cx="160" cy="40" r="5"></circle><circle cx="182" cy="112" r="5"></circle><circle cx="44" cy="124" r="5"></circle><circle cx="150" cy="96" r="4"></circle></g>
+          <rect x="98" y="0" width="24" height="146" fill="#FFD84D"></rect>
+        </svg>
+      </span>
+    </button>
+
+    <sc-if value="{{closed}}" hint-placeholder-val="{{ true }}">
+      <div style="position: absolute; left: 0; right: 0; top: 346px; display: flex; flex-direction: column; align-items: center; gap: 8px">
+        <span style="padding: 8px 18px; border-radius: 999px; background: #FFFFFF; border: 2px solid #FFC0D3; font-family: 'Fredoka', sans-serif; font-size: 20px; font-weight: 700">{{leftLabel}}</span>
+        <span style="font-size: 12px; color: #8A4B35">{{leftEn}}</span>
+      </div>
+      <div style="position: absolute; right: -6px; top: 0; display: flex; align-items: flex-start">
+        <div style="background: #FFFFFF; border: 2px solid #FFC0D3; border-radius: 16px; padding: 6px 10px; margin-top: 8px">
+          <div style="font-size: 13px; font-weight: 800">{{nagJa}}</div>
+          <div style="font-size: 10px; color: #8A4B35">{{nagEn}}</div>
+        </div>
+        <dc-import name="Mikkun" mood="{{nagMood}}" size="84" hint-size="84px,84px"></dc-import>
+      </div>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{open}}" hint-placeholder-val="{{ false }}">
+    <div class="rise" style="display: flex; flex-direction: column; gap: 10px; position: relative; z-index: 9; margin-top: auto">
+      <div style="display: flex; align-items: center; gap: 6px; justify-content: center">
+        <dc-import name="Mikkun" mood="cute" size="70" hint-size="70px,70px"></dc-import>
+        <div style="background: #FFFFFF; border: 2px solid #FFC0D3; border-radius: 16px; padding: 6px 12px">
+          <div style="font-family: 'Fredoka', sans-serif; font-size: 18px; font-weight: 600">Shh… it's a secret.</div>
+          <div style="font-size: 11px; color: #8A4B35">Mikkun saw nothing.</div>
+        </div>
+      </div>
+      <a href="Hints.dc.html" style="min-height: 56px; border-radius: 999px; background: #FF8A1F; color: #3A2117; text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.2; box-shadow: 0 5px 0 #E8590C; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 20px">See Haruka's wishlist</a>
+      <button onClick="{{replay}}" style="min-height: 44px; border: 0; background: transparent; color: #8A4B35; font-size: 13px; font-weight: 800; text-decoration: underline; cursor: pointer">Replay</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { taps: 0, open: false, flip: false };
+  }
+  renderVals() {
+    const { taps, open, flip } = this.state;
+    const left = Math.max(0, 3 - taps);
+    const nags = [
+      ['Open it already~', 'Onegai~', 'cute'],
+      ['Taped up tight…', 'Hmm…', 'sus'],
+      ['ONE MORE!', 'Ganbatte!!', 'teary']
+    ];
+    const nag = nags[Math.min(taps, 2)];
+    const cols = ['#FFD84D', '#FF4F7B', '#FFFFFF', '#FF8A1F', '#8FD3FF', '#43B26B'];
+    const bits = [];
+    for (let i = 0; i < 24; i++) {
+      bits.push({ x: (i * 37) % 100, w: 6 + (i % 4) * 2, h: 4 + (i % 3) * 3, c: cols[i % cols.length], t: (2.4 + (i % 5) * 0.5).toFixed(1), d: ((i * 0.23) % 2.2).toFixed(2) });
+    }
+    return {
+      open,
+      closed: !open,
+      left,
+      leftLabel: left + (left === 1 ? ' more tap!' : ' more taps!'),
+      leftEn: 'Tap the box. Hard.',
+      nagJa: nag[0],
+      nagEn: nag[1],
+      nagMood: nag[2],
+      titleJa: open ? 'TA-DA!' : 'Your person is in here!',
+      titleEn: open ? 'Sugoi!' : 'Only you can open this box.',
+      boxLabel: open ? 'Opened gift box' : 'Gift box, tap to open',
+      shakeClass: open ? '' : (taps === 0 ? '' : (flip ? 'shakeA' : 'shakeB')),
+      lidClass: open ? 'fly' : '',
+      downClass: open ? 'down' : '',
+      bits,
+      tap: () => {
+        if (this.state.open) return;
+        const n = this.state.taps + 1;
+        if (n >= 3) this.setState({ taps: 3, open: true });
+        else this.setState({ taps: n, flip: !this.state.flip });
+      },
+      replay: () => this.setState({ taps: 0, open: false, flip: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

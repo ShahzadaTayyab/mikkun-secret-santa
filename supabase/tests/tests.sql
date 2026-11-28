@@ -1,0 +1,252 @@
+-- Test suite. Logic runs as the owner; privilege tests switch to role anon
+-- (what the browser uses with the publishable key).
+\set QUIET on
+set client_min_messages = warning;
+\o /dev/null
+
+create schema t;
+create function t.ok(cond boolean, msg text) returns void language plpgsql as $$
+begin if cond is not true then raise exception 'FAIL: %', msg; end if; end $$;
+create function t.fails(q text, code text) returns void language plpgsql as $$
+begin
+  execute q;
+  raise exception 'FAIL: expected error % from: %', code, q;
+exception when others then
+  if sqlerrm not like 'FAIL:%' and (code is null or sqlerrm = code) then return; end if;
+  raise exception 'FAIL: expected error %, got "%" from: %', code, sqlerrm, q;
+end $$;
+create table t.tok (name text primary key, id uuid, token text);
+create function t.tk(n text) returns text language sql as $$ select token from t.tok where name = n $$;
+create function t.pid(n text) returns uuid language sql as $$ select id from public.participants where first_name = n $$;
+
+\echo '1. setup, invite code, admin join during teaser'
+select app_private.setup_event('mikan-test 2026', 'Tayyab');
+select t.fails($$ select public.get_public_state('wrong') $$, 'bad_invite');
+select t.ok((public.get_public_state('MIKAN-TEST-2026')->>'stage') = 'teaser', 'invite normalized (case, spaces, dashes)');
+insert into t.tok select 'Tayyab', t.pid('Tayyab'), public.join('MIKANTEST2026', t.pid('Tayyab'), '1234')->>'token';
+select t.ok(t.tk('Tayyab') ~ '^[0-9a-f]{64}$', 'admin got a token');
+select t.ok((select count(*) from public.sessions where token_hash = t.tk('Tayyab')) = 0, 'raw token is not stored');
+select t.fails($$ select public.join('MIKANTEST2026', t.pid('Tayyab'), '1234') $$, 'already_joined');
+
+\echo '2. roster, registration'
+select public.admin_add_person(t.tk('Tayyab'), n)
+  from unnest(array['Haruka','Kenji','Aiko','Dan','Mei','Ryo','Sofia','Yuki','Omar','Nana','Takumi']) n;
+select t.fails($$ select public.admin_add_person(t.tk('Tayyab'), ' haruka ') $$, 'name_taken');
+select t.fails($$ select public.join('MIKANTEST2026', t.pid('Haruka'), '1111') $$, 'registration_closed');
+select public.admin_set_stage(t.tk('Tayyab'), 'registration');
+select t.fails($$ select public.admin_set_stage(t.tk('Tayyab'), 'shopping') $$, 'run_the_draw_first');
+select t.fails($$ select public.join('MIKANTEST2026', t.pid('Haruka'), '12345') $$, 'bad_pin_format');
+insert into t.tok select p.first_name, p.id, public.join('MIKANTEST2026', p.id, '2222')->>'token'
+  from public.participants p where not p.is_admin;
+select t.ok((select count(*) from t.tok where token is not null) = 12, 'all 12 joined');
+select t.ok(jsonb_array_length(public.get_public_state('MIKANTEST2026')->'roster') = 12, 'roster has 12');
+select t.ok((public.get_public_state('MIKANTEST2026')->'roster'->0) ?& array['id','first_name','joined'], 'roster fields');
+
+\echo '3. login + lockout (5 wrong = 10 min)'
+select t.ok((public.login('MIKANTEST2026', t.pid('Kenji'), '2222')->>'ok')::boolean, 'correct PIN logs in');
+select t.ok((public.login('MIKANTEST2026', t.pid('Kenji'), '0000')->>'tries_left')::int = 4, '4 tries left');
+select public.login('MIKANTEST2026', t.pid('Kenji'), '0000') from generate_series(1,3);
+select t.ok((public.login('MIKANTEST2026', t.pid('Kenji'), '0000')->>'error') = 'locked', '5th wrong locks');
+select t.ok((public.login('MIKANTEST2026', t.pid('Kenji'), '2222')->>'error') = 'locked', 'right PIN refused while locked');
+update public.participants set locked_until = now() - interval '1 second' where first_name = 'Kenji';
+select t.ok((public.login('MIKANTEST2026', t.pid('Kenji'), '2222')->>'ok')::boolean, 'works after lockout ends');
+select t.fails($$ select public.get_me('nope') $$, 'not_logged_in');
+select t.fails($$ select public.admin_overview(t.tk('Kenji')) $$, 'not_admin');
+
+\echo '4. wishlist rules'
+select t.fails($$ select public.save_wishlist_item(t.tk('Haruka'), null, 'Gold watch', 3001) $$, 'over_budget');
+select public.save_wishlist_item(t.tk(p.first_name), null, 'Item ' || i, 500 + i * 100)
+  from public.participants p, generate_series(1,3) i;
+select public.save_wishlist_item(t.tk('Haruka'), null, 'Item ' || i, 1000) from generate_series(4,5) i;
+select t.fails($$ select public.save_wishlist_item(t.tk('Haruka'), null, 'Sixth', 100) $$, 'wishlist_full');
+select t.ok(jsonb_array_length(public.get_my_wishlist(t.tk('Haruka'))) = 5, 'Haruka has 5');
+select t.fails(format($$ select public.save_wishlist_item(%L, %L, 'hijack', 100) $$,
+                      t.tk('Kenji'), (select id from public.wishlist_items where participant_id = t.pid('Haruka') limit 1)),
+               'not_found');
+select public.mark_wishlist_done(t.tk(name)) from t.tok;
+
+\echo '5. deal nudges + draw readiness'
+select public.admin_add_exclusion(t.tk('Tayyab'), t.pid('Aiko'), t.pid('Kenji'), 'couple');
+select public.admin_add_exclusion(t.tk('Tayyab'), t.pid('Mei'), t.pid('Ryo'), 'same desk');
+select t.fails($$ select public.finish_deal(t.tk('Mei'), t.pid('Mei'), 2) $$, 'bad_target');
+select t.fails($$ select public.finish_deal(t.tk('Mei'), t.pid('Dan'), 3) $$, 'bad_weight');
+select public.finish_deal(t.tk('Mei'), t.pid('Dan'), 2);
+select public.finish_deal(t.tk('Mei'), t.pid('Yuki'), 0.5);        -- replay replaces
+select t.ok((select count(*) from public.nudges where giver_id = t.pid('Mei')) = 1, 'one nudge per giver');
+select public.finish_deal(t.tk(name)) from t.tok where name not in ('Mei', 'Omar');
+select t.ok(jsonb_array_length(public.admin_overview(t.tk('Tayyab'))->'blockers') = 1, 'Omar blocks the draw');
+select t.ok(public.admin_overview(t.tk('Tayyab'))->'blockers'->0->>'first_name' = 'Omar', 'blocker is named');
+select t.fails($$ select public.admin_run_draw(t.tk('Tayyab')) $$, 'not_everyone_ready');
+select t.fails($$ select public.admin_run_draw(t.tk('Haruka')) $$, 'not_admin');
+-- PIN reset loses nothing
+select public.admin_reset_pin(t.tk('Tayyab'), t.pid('Omar'));
+select t.fails($$ select public.get_me(t.tk('Omar')) $$, 'not_logged_in');
+update t.tok set token = public.join('MIKANTEST2026', t.pid('Omar'), '3333')->>'token' where name = 'Omar';
+select t.ok((public.get_me(t.tk('Omar'))->>'wishlist_count')::int = 3, 'wishlist survives PIN reset');
+select public.finish_deal(t.tk('Omar'), t.pid('Haruka'), 2);
+select t.ok(jsonb_array_length(public.admin_overview(t.tk('Tayyab'))->'blockers') = 0, 'nobody blocking');
+
+\echo '6. no matches or nudges in the admin overview'
+select t.ok(not exists (
+  select 1 from jsonb_path_query(public.admin_overview(t.tk('Tayyab')), 'strict $.** ? (@.type() == "object").keyvalue().key') k
+   where k #>> '{}' in ('receiver_id','receiver','target_id','weight','santa','person','giver_id')),
+  'overview has no match/nudge fields');
+
+\echo '7. the draw'
+select t.ok((public.admin_run_draw(t.tk('Tayyab'))->>'people')::int = 12, 'draw ran');
+select t.fails($$ select public.admin_run_draw(t.tk('Tayyab')) $$, 'already_drawn');
+select t.ok((select count(*) from public.nudges) = 0, 'nudges deleted in the draw');
+select t.ok((select count(*) from public.assignments) = 12, '12 assignments');
+select t.ok(not exists (select 1 from public.assignments where giver_id = receiver_id), 'nobody gets themselves');
+select t.ok(not exists (select 1 from public.assignments a join public.exclusions x
+                         on (a.giver_id, a.receiver_id) in ((x.person_a, x.person_b), (x.person_b, x.person_a))),
+            'exclusions respected');
+with recursive walk(id, n) as (
+  select giver_id, 1 from (select giver_id from public.assignments limit 1) s
+  union all
+  select a.receiver_id, w.n + 1 from walk w join public.assignments a on a.giver_id = w.id where w.n < 12)
+select t.ok((select id from walk where n = 12) <> (select id from walk where n = 1)
+        and (select receiver_id from public.assignments where giver_id = (select id from walk where n = 12))
+            = (select id from walk where n = 1)
+        and (select count(distinct id) from walk) = 12, 'one single loop through all 12');
+select t.fails($$ select public.save_wishlist_item(t.tk('Haruka'), null, 'late', 100) $$, 'locked_after_draw');
+select t.fails($$ select public.finish_deal(t.tk('Haruka')) $$, 'locked_after_draw');
+select t.fails($$ select public.admin_remove_person(t.tk('Tayyab'), t.pid('Dan')) $$, 'locked_after_draw');
+select t.fails($$ select public.admin_set_stage(t.tk('Tayyab'), 'waiting') $$, 'already_drawn');
+
+\echo '8. each player sees only their own match'
+select t.fails($$ select public.get_my_person(t.tk('Haruka')) $$, 'box_not_opened');
+select t.ok(public.open_my_box(t.tk(name))->>'receiver_id'
+            = (select receiver_id::text from public.assignments where giver_id = t.pid(name)), 'own match: ' || name)
+  from t.tok;
+select t.ok(public.get_my_person(t.tk('Haruka'))->>'first_name'
+            = (select p.first_name from public.assignments a join public.participants p on p.id = a.receiver_id
+                where a.giver_id = t.pid('Haruka')), 'get_my_person = own receiver');
+
+\echo '9. hints: the person never learns who asked'
+select public.ask_question(t.tk('Haruka'), 'Cozy or cute?', 'Psst! Someone wants to know… cozy or cute?')
+  from generate_series(1,3);
+select t.fails($$ select public.ask_question(t.tk('Haruka'), 'q4', 'm4') $$, 'out_of_questions');
+select t.ok((public.get_my_hints(t.tk('Haruka'))->>'questions_left')::int = 0, '0 questions left');
+create temp table recv as select p.first_name from public.assignments a join public.participants p on p.id = a.receiver_id
+  where a.giver_id = t.pid('Haruka');
+select t.ok(jsonb_array_length(public.get_questions_for_me(t.tk((select first_name from recv)))) = 3, 'receiver sees 3');
+select t.ok(not exists (
+  select 1 from jsonb_path_query(public.get_questions_for_me(t.tk((select first_name from recv))), 'strict $.** ? (@.type() == "object").keyvalue().key') k
+   where k #>> '{}' in ('giver_id','question','santa','first_name')), 'no giver or raw question for the receiver');
+select t.fails(format($$ select public.answer_question(t.tk('Kenji'), %L, 'x', 'y') $$,
+                      (select id from public.hint_questions limit 1)), 'not_found');
+select public.answer_question(t.tk((select first_name from recv)), (select id from public.hint_questions order by created_at limit 1),
+                              'cozy', 'Mikkun says: think warm and fluffy~');
+select t.ok((public.get_my_hints(t.tk('Haruka'))->'items'->0->>'hint_text') like 'Mikkun says%', 'Santa gets the hint');
+select t.ok(not (public.get_my_hints(t.tk('Haruka'))->'items'->0 ? 'answer'), 'Santa never gets the raw answer');
+
+\echo '10. reveal board is give-to-get'
+select t.fails($$ select public.get_board(t.tk('Kenji')) $$, 'add_your_pair_first');
+select public.board_add_my_pair(t.tk('Kenji'));
+select t.ok(jsonb_array_length(public.get_board(t.tk('Kenji'))->'pairs') = 1, 'Kenji sees the board');
+
+\echo '11. admin match view needs a reason and is logged'
+select t.fails($$ select public.admin_view_matches(t.tk('Tayyab'), '') $$, 'reason_required');
+select t.fails($$ select public.admin_view_matches(t.tk('Haruka'), 'curious about it') $$, 'not_admin');
+select t.ok(jsonb_array_length(public.admin_view_matches(t.tk('Tayyab'), 'Dan says his box is empty')) = 12, 'matches shown');
+select t.ok(public.admin_overview(t.tk('Tayyab'))->'audit'->0->>'reason' = 'Dan says his box is empty', 'view logged with reason');
+
+\echo '12. exchange day'
+select public.submit_guess(t.tk(name), (select id from t.tok o where o.name <> t.tok.name order by o.name limit 1)) from t.tok;
+select public.admin_set_stage(t.tk('Tayyab'), 'exchange');
+select t.ok((public.admin_tv_reveal(t.tk('Tayyab'), 1)->>'revealed')::int = 1, 'reveal 1');
+select t.ok(jsonb_array_length(public.admin_tv_reveal(t.tk('Tayyab'), 50)->'pairs') = 12, 'reveal clamps to 12');
+select t.fails($$ select public.submit_guess(t.tk('Haruka'), t.pid('Kenji')) $$, 'reveal_started');
+select public.submit_forgive_vote(t.tk(name), name <> 'Dan') from t.tok;
+select t.ok((public.admin_forgive_results(t.tk('Tayyab'))->>'never')::int = 1, 'votes counted');
+
+\echo '13. browser role (anon) can only call the RPCs'
+grant usage on schema t to anon;
+set role anon;
+select t.fails($$ select * from public.participants $$, 'permission denied for table participants');
+select t.fails($$ select * from public.assignments $$, 'permission denied for table assignments');
+select t.fails($$ select * from public.nudges $$, 'permission denied for table nudges');
+select t.fails($$ select * from public.sessions $$, 'permission denied for table sessions');
+select t.fails($$ select app_private.setup_event('xxxxxxxxxx', 'Evil') $$, 'permission denied for schema app_private');
+select t.fails($$ select app_private.pick_loop(array[]::uuid[]) $$, 'permission denied for schema app_private');
+select t.fails($$ insert into public.assignments values (gen_random_uuid(), gen_random_uuid()) $$, 'permission denied for table assignments');
+select t.ok((public.ping()->>'ok')::boolean, 'anon can ping');
+select t.ok(public.get_public_state('MIKANTEST2026') ? 'roster', 'anon can call get_public_state');
+reset role;
+select t.ok(not exists (
+  select 1 from information_schema.role_table_grants
+   where grantee in ('anon','authenticated') and table_schema = 'public'), 'no table grants to API roles');
+select t.ok(not exists (
+  select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+   where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute') and not p.prosecdef),
+  'every anon-callable function is security definer');
+select t.ok(not exists (
+  select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+   where n.nspname = 'public' and p.prosecdef
+     and not exists (select 1 from unnest(p.proconfig) c where c like 'search_path=%')),
+  'every security definer function pins search_path');
+
+\echo '14. wipe'
+select t.fails($$ select public.admin_wipe_all(t.tk('Tayyab'), 'please') $$, 'type_wipe_to_confirm');
+select public.admin_wipe_all(t.tk('Tayyab'), 'WIPE');
+select t.ok((select count(*) from public.participants) + (select count(*) from public.assignments)
+          + (select count(*) from public.wishlist_items) + (select count(*) from public.sessions)
+          + (select count(*) from public.hint_questions) = 0, 'everything wiped');
+select t.fails($$ select public.get_public_state('MIKANTEST2026') $$, 'bad_invite');
+
+\echo '15. 1,000 draws: always one loop, never yourself, exclusions respected'
+create temp table ppl as select gen_random_uuid() id, i from generate_series(1, 15) i;
+insert into public.participants (id, first_name) select id, 'P' || i from ppl;
+insert into public.exclusions select least(a.id, b.id), greatest(a.id, b.id)
+  from ppl a join ppl b on (a.i, b.i) in ((1,2),(3,4),(5,6),(7,8),(1,9));
+insert into public.nudges select a.id, b.id, 2 from ppl a join ppl b on (a.i, b.i) in ((10,11),(12,13));
+insert into public.nudges select a.id, b.id, 0.5 from ppl a join ppl b on (a.i, b.i) in ((14,15));
+do $$
+declare ids uuid[] := (select array_agg(id) from ppl); l uuid[]; k int; i int; n int := 15;
+begin
+  for k in 1..1000 loop
+    l := app_private.pick_loop(ids, 300);
+    if array_length(l, 1) <> n or (select count(distinct x) from unnest(l) x) <> n then
+      raise exception 'FAIL: not a permutation of everyone';
+    end if;
+    for i in 1..n loop
+      if exists (select 1 from public.exclusions x
+                  where (x.person_a, x.person_b) in ((l[i], l[i % n + 1]), (l[i % n + 1], l[i]))) then
+        raise exception 'FAIL: exclusion broken';
+      end if;
+    end loop;
+  end loop;
+end $$;
+
+\echo '16. weights shift the odds the right way (4 people: 6 loops)'
+-- A->B is in 2 of the 6 loops: baseline 1/3. Weight 2 -> 2*2/(2*2+4) = 1/2. Weight 0.5 -> 1/(1+4) = 1/5.
+delete from public.nudges; delete from public.exclusions; delete from public.participants;
+create temp table four as select gen_random_uuid() id, i from generate_series(1, 4) i;
+insert into public.participants (id, first_name) select id, 'F' || i from four;
+create function t.rate(w numeric) returns float8 language plpgsql as $$
+declare a uuid := (select id from four where i = 1); b uuid := (select id from four where i = 2);
+        ids uuid[] := (select array_agg(id order by i) from four); hits int := 0; l uuid[]; k int; p int;
+begin
+  delete from public.nudges;
+  if w <> 1 then insert into public.nudges values (a, b, w); end if;
+  for k in 1..3000 loop
+    l := app_private.pick_loop(ids, 200);
+    p := array_position(l, a);
+    if l[p % 4 + 1] = b then hits := hits + 1; end if;
+  end loop;
+  return hits / 3000.0;
+end $$;
+select t.ok(abs(t.rate(1) - 1/3.0) < 0.04, 'no nudge ~ 1/3');
+select t.ok(abs(t.rate(2) - 0.5) < 0.04, 'weight 2 ~ 1/2');
+select t.ok(abs(t.rate(0.5) - 0.2) < 0.04, 'weight 0.5 ~ 1/5');
+\o
+select format('   rates: none %s, x2 %s, x0.5 %s', round(t.rate(1)::numeric, 3), round(t.rate(2)::numeric, 3), round(t.rate(0.5)::numeric, 3));
+
+\echo '17. speed: 15 people, 20,000 samples (Supabase gives anon calls ~3 s)'
+\timing on
+select array_length(app_private.pick_loop((select array_agg(id) from ppl), 20000), 1) as people;
+\timing off
+\o /dev/null
+
+\echo 'ALL TESTS PASSED'

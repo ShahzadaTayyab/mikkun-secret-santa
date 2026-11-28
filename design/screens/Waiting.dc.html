@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Waiting room</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nosifer&family=DotGothic16&family=M+PLUS+Rounded+1c:wght@400;700;800&family=Gochi+Hand&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#E8590C}a:hover{color:#3A2117}
+@keyframes mk-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.bob{animation:mk-bob 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.bob{animation:none}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; box-sizing: border-box; padding: 18px 20px 24px; display: flex; flex-direction: column; gap: 14px; font-family: 'M PLUS Rounded 1c', sans-serif; color: #3A2117; background: radial-gradient(#FFC9DA 2.5px, transparent 3px) 0 0 / 22px 22px, #FFE6EF">
+  <div style="display: flex; align-items: center; justify-content: space-between">
+    <div>
+      <h1 style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 30px; line-height: 1.1">Waiting room</h1>
+      <span style="font-size: 12px; color: #8A4B35">Everyone's piling into the kotatsu</span>
+    </div>
+    <span style="padding: 8px 14px; border-radius: 999px; background: #FFFFFF; border: 2px solid #FFC0D3; font-weight: 800; font-size: 15px">9 of 12 in</span>
+  </div>
+
+  <div style="display: flex; align-items: center; gap: 6px">
+    <dc-import name="Mikkun" mood="sus" size="104" hint-size="104px,104px"></dc-import>
+    <div style="flex: 1; background: #FFFFFF; border: 2px solid #FFC0D3; border-radius: 20px; padding: 10px 14px">
+      <div style="font-family: 'Fredoka', sans-serif; font-size: 20px; font-weight: 600">3 more to go… hurry up~</div>
+      <div style="font-size: 12px; color: #8A4B35">Mikkun is getting impatient.</div>
+    </div>
+  </div>
+
+  <div style="position: relative; height: 270px; flex: none" role="img" aria-label="9 mikans piled on a kotatsu, one for each person who has joined">
+    <sc-for list="{{pile}}" as="m" hint-placeholder-count="9">
+      <div class="bob" style="position: absolute; left: {{m.x}}px; top: {{m.y}}px; width: 60px; height: 60px; animation-delay: {{m.d}}s">
+        <svg viewBox="0 0 60 60" width="60" height="60" aria-hidden="true" style="transform: rotate({{m.r}}deg)">
+          <circle cx="30" cy="33" r="24" fill="{{m.fill}}"></circle>
+          <ellipse cx="22" cy="24" rx="7" ry="4" fill="#FFFFFF" opacity="0.5"></ellipse>
+          <path d="M32 10 q8 -7 15 -1 q-7 6 -15 1 Z" fill="#43B26B"></path>
+          <circle cx="23" cy="33" r="2.6" fill="#3A2117"></circle>
+          <circle cx="37" cy="33" r="2.6" fill="#3A2117"></circle>
+          <ellipse cx="18" cy="39" rx="4" ry="2.4" fill="#FF4F7B" opacity="0.45"></ellipse>
+          <ellipse cx="42" cy="39" rx="4" ry="2.4" fill="#FF4F7B" opacity="0.45"></ellipse>
+          <path d="M27 39 q3 3 6 0" fill="none" stroke="#3A2117" style="stroke-width: 1.8; stroke-linecap: round"></path>
+        </svg>
+      </div>
+    </sc-for>
+    <div style="position: absolute; left: 10px; right: 10px; top: 200px; height: 24px; border-radius: 8px; background: #C27C45; border-bottom: 7px solid #9C5A2C; border-top: 4px solid #E2A066"></div>
+    <div style="position: absolute; left: -10px; right: -10px; top: 232px; height: 60px; border-radius: 18px 18px 0 0; background: repeating-conic-gradient(#FF7FA3 0 25%, #FF9CB8 0 50%) 0 0 / 28px 28px; border-top: 3px solid #E85A84"></div>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 6px">
+    <sc-for list="{{people}}" as="p" hint-placeholder-count="12">
+      <span style="padding: 5px 10px; border-radius: 999px; font-size: 13px; font-weight: 800; background: {{p.bg}}; color: {{p.ink}}; border: 2px solid {{p.line}}">{{p.label}}</span>
+    </sc-for>
+  </div>
+
+  <div style="background: #FFFFFF; border: 2px solid #FFC0D3; border-radius: 22px; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+    <div style="display: flex; flex-direction: column">
+      <span style="font-size: 14px; font-weight: 800">Draw night in</span>
+      <span style="font-size: 12px; color: #8A4B35; margin-top: 2px">Wed, Dec 9, 9:00 pm</span>
+    </div>
+    <span style="font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 40px; font-variant-numeric: tabular-nums">01:42:10</span>
+  </div>
+
+  <p style="margin: 0; font-size: 14px; font-weight: 800; text-align: center; line-height: 1.5">On draw night, everyone opens the app at the same time.<br><span style="color: #8A4B35; font-size: 12px; font-weight: 700">Set an alarm. Mikkun will know if you're late.</span></p>
+
+  <a href="Draw.dc.html" style="margin-top: auto; min-height: 56px; border-radius: 999px; background: #FF8A1F; color: #3A2117; text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.2; box-shadow: 0 5px 0 #E8590C; font-weight: 800; font-size: 17px">
+    Peek at draw night
+    <span style="font-size: 12px; font-weight: 700">Preview</span>
+  </a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const spots = [
+      [40, 146, -6], [108, 148, 4], [176, 146, -3], [244, 148, 7],
+      [74, 100, 5], [142, 98, -5], [210, 100, 3],
+      [108, 54, -4], [176, 52, 6]
+    ];
+    const pile = spots.map((s, i) => ({ x: s[0], y: s[1], r: s[2], d: (i * 0.17).toFixed(2), fill: i === 4 ? '#FF7A0F' : '#FF8A1F' }));
+    const joined = ['Haruka', 'Kenji', 'Aiko', 'Mei', 'Ryo', 'Sofia', 'Yuki', 'Nana', 'You'];
+    const missing = ['Dan', 'Omar', 'Takumi'];
+    const people = joined.map((n) => ({ label: n + ' ✓', bg: n === 'You' ? '#FF8A1F' : '#FFFFFF', ink: '#3A2117', line: n === 'You' ? '#E8590C' : '#FFC0D3' }))
+      .concat(missing.map((n) => ({ label: n + ' (not yet)', bg: 'transparent', ink: '#8A4B35', line: '#E9B9C6' })));
+    return { pile, people };
+  }
+}
+</script>
+</body>
+</html>

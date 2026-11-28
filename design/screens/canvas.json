@@ -1,0 +1,194 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-11-28T08:10:00Z"
+  },
+  "title": "Mikkun's Secret Santa: app screens",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 800,
+      "title": "Cover: sweet and scary"
+    },
+    "Mikkun.dc.html": {
+      "x": 1360,
+      "y": 0,
+      "w": 240,
+      "h": 240,
+      "title": "Mikkun component: 10 moods"
+    },
+    "Teaser.dc.html": {
+      "x": 0,
+      "y": 1400,
+      "w": 390,
+      "h": 844,
+      "title": "1 Teaser",
+      "is_interactive": true
+    },
+    "Join.dc.html": {
+      "x": 470,
+      "y": 1400,
+      "w": 390,
+      "h": 844,
+      "title": "2 Join",
+      "is_interactive": true
+    },
+    "Wishlist.dc.html": {
+      "x": 940,
+      "y": 1400,
+      "w": 390,
+      "h": 844,
+      "title": "3 Wishlist + Amazon lookup (press Play)",
+      "is_interactive": true
+    },
+    "Deal.dc.html": {
+      "x": 1410,
+      "y": 1400,
+      "w": 390,
+      "h": 844,
+      "title": "4 The secret deal (press Play)",
+      "is_interactive": true
+    },
+    "Waiting.dc.html": {
+      "x": 0,
+      "y": 2644,
+      "w": 390,
+      "h": 844,
+      "title": "5 Waiting room",
+      "is_interactive": true
+    },
+    "Draw.dc.html": {
+      "x": 470,
+      "y": 2644,
+      "w": 390,
+      "h": 844,
+      "title": "6 Draw night",
+      "is_interactive": true
+    },
+    "Reveal.dc.html": {
+      "x": 940,
+      "y": 2644,
+      "w": 390,
+      "h": 844,
+      "title": "7 Unwrap (press Play)",
+      "is_interactive": true
+    },
+    "Hints.dc.html": {
+      "x": 1410,
+      "y": 2644,
+      "w": 390,
+      "h": 844,
+      "title": "8 Hint mission (press Play)",
+      "is_interactive": true
+    },
+    "BigReveal.dc.html": {
+      "x": 0,
+      "y": 3888,
+      "w": 1280,
+      "h": 720,
+      "title": "9 Exchange day: the loop"
+    },
+    "Confession.dc.html": {
+      "x": 1360,
+      "y": 3888,
+      "w": 1280,
+      "h": 720,
+      "title": "10 Exchange day: confession"
+    },
+    "Admin.dc.html": {
+      "x": 2720,
+      "y": 3888,
+      "w": 1280,
+      "h": 800,
+      "title": "11 Organizer admin",
+      "expand": "fill"
+    },
+    "Transform.dc.html": {
+      "x": 1680,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "The evil flip (press Play)",
+      "is_interactive": true
+    },
+    "Ask.dc.html": {
+      "x": 1880,
+      "y": 2644,
+      "w": 390,
+      "h": 844,
+      "title": "8b What your person sees (press Play)",
+      "is_interactive": true
+    },
+    "Outfits.dc.html": {
+      "x": 2150,
+      "y": 0,
+      "w": 1200,
+      "h": 720,
+      "title": "Mikkun Claus: outfit + evil form"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Mikkun.dc.html",
+    "Transform.dc.html",
+    "Outfits.dc.html",
+    "Teaser.dc.html",
+    "Join.dc.html",
+    "Wishlist.dc.html",
+    "Deal.dc.html",
+    "Waiting.dc.html",
+    "Draw.dc.html",
+    "Reveal.dc.html",
+    "Hints.dc.html",
+    "Ask.dc.html",
+    "BigReveal.dc.html",
+    "Confession.dc.html",
+    "Admin.dc.html"
+  ],
+  "notes": {
+    "t-mikkun": {
+      "x": 0,
+      "y": -300,
+      "text": "Meet Mikkun",
+      "kind": "title1",
+      "maxW": 3350
+    },
+    "t-join": {
+      "x": 0,
+      "y": 1100,
+      "text": "Join + the secret deal",
+      "kind": "title1",
+      "maxW": 1800
+    },
+    "t-draw": {
+      "x": 0,
+      "y": 2344,
+      "text": "Draw night",
+      "kind": "title1",
+      "maxW": 2300
+    },
+    "t-exchange": {
+      "x": 0,
+      "y": 3588,
+      "text": "Exchange day + organizer",
+      "kind": "title1",
+      "maxW": 4000
+    },
+    "n-play": {
+      "x": 1880,
+      "y": 1400,
+      "w": 320,
+      "text": "Press Play on 4 to run the whole prank: pick someone, or say random and keep saying no. Nothing typed there is saved.",
+      "fill": "orange",
+      "size": "m"
+    }
+  },
+  "designSystems": []
+}

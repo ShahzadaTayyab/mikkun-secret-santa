@@ -1,0 +1,81 @@
+{
+  "title": "How it works",
+  "intro": "Hehe~ you have questions? Mikkun has answers. Mostly honest ones.",
+  "items": [
+    {
+      "q": "How does the draw work?",
+      "a": [
+        "The app makes one big gift loop: you give to someone, they give to someone else, and it goes all the way around the room and back to you.",
+        "Nobody ever gets themselves. Pairs the organizer marks as \"don't match\" (couples, people at the same desk) never get each other."
+      ]
+    },
+    {
+      "q": "When is the draw?",
+      "a": [
+        "Once everyone is done: joined, at least 3 things on their wishlist, and Mikkun's deal finished or skipped.",
+        "The organizer runs it once, on draw night. It can't be redone, so nobody gets missed and nobody gets a do-over."
+      ]
+    },
+    {
+      "q": "Budget and wishlist",
+      "a": [
+        "¥3,000 max per item. Put 3 to 5 things on your list. Every change saves itself.",
+        "Type the item and its price. The \"Look it up on Amazon\" button opens an amazon.co.jp search for it so you can check the price.",
+        "You can edit your list until the draw. After that it locks so your Santa can shop."
+      ]
+    },
+    {
+      "q": "Mikkun's secret deal",
+      "a": [
+        "It's a prank. Mikkun offers to \"rig\" the draw for you. The chat stays on your phone and is never sent or saved.",
+        "Fine print (yes, really): your final answer can nudge the odds a tiny bit. Only the nudge is saved: who it's about and a number. It's deleted the moment the draw runs, and nobody ever sees it, not even the organizer.",
+        "Want to take an answer back? Play the deal again. Only your last run counts."
+      ]
+    },
+    {
+      "q": "Who can see the matches?",
+      "a": [
+        "The draw is random and done by the app.",
+        "Only the admin can look up matches, only to fix problems, and every look is logged. The log (when and why) is on the admin page.",
+        "Everyone else only ever sees their own person."
+      ]
+    },
+    {
+      "q": "I forgot my PIN",
+      "a": [
+        "After 5 wrong tries your name locks for 10 minutes. Gomen ne, rules are rules.",
+        "Ask the organizer to reset your PIN, then pick your name again and set a new one. Your wishlist, deal and person are all still there. Nothing is lost."
+      ]
+    },
+    {
+      "q": "The hint mission",
+      "a": [
+        "After the draw, you can send your person up to 3 questions. Mikkun asks them in his own words, so your writing can't give you away.",
+        "Your person answers, and Mikkun brings you back a playful hint, not their exact words. They never learn who asked."
+      ]
+    },
+    {
+      "q": "The reveal board",
+      "a": [
+        "Totally optional. After the draw you can put your own pair on the board (\"I'm Haruka's Santa\").",
+        "You can only see the board after adding your pair. Everyone on the board will see you're your person's Santa, and your person will too if they're on the board. It can't be undone.",
+        "It's one big loop, so if almost everyone reveals, the last pairs can be guessed."
+      ]
+    },
+    {
+      "q": "Exchange day",
+      "a": [
+        "Bring your gift. Before the reveal, guess who your Santa is in the app.",
+        "On the big screen, Mikkun walks around the loop one pair at a time, and the detective board shows who guessed right.",
+        "Stay for the end. Mikkun has something to confess."
+      ]
+    },
+    {
+      "q": "What happens to my data?",
+      "a": [
+        "Only first names, your wishlist, and what the game needs. Sent over HTTPS and stored encrypted by our database provider (Supabase).",
+        "Everything is wiped 14 days after exchange day. Mata ne!"
+      ]
+    }
+  ]
+}

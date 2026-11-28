@@ -1,0 +1,45 @@
+import { useId, useMemo } from "react";
+import { MikkunArt } from "./MikkunArt";
+import { MotionContext } from "./motionContext";
+import { useReducedMotion } from "./useReducedMotion";
+import {
+  MIKKUN_LABELS,
+  mikkunVals,
+  type MikkunHair,
+  type MikkunHat,
+  type MikkunMood,
+  type MikkunOutfit,
+} from "./mikkunVals";
+
+export type MikkunProps = {
+  mood?: MikkunMood;
+  /** Width and height in px. The artwork is a 200×200 viewBox and may draw outside it (flames, hat). */
+  size?: number;
+  /** "suit" (default) = Mikkun Claus, "suitScarf" = scarf instead of beard, "none" = plain mikan. */
+  outfit?: MikkunOutfit;
+  hat?: MikkunHat;
+  /** Shown when the hat is off or he's evil. The flip uses "spiky". */
+  hair?: MikkunHair;
+  /** Force animation on/off. Default: off when the phone prefers reduced motion. */
+  animated?: boolean;
+  className?: string;
+};
+
+/**
+ * Mikkun, the mascot. Every screen renders him through this one component,
+ * so the artwork can be swapped here without touching any screen.
+ */
+export function Mikkun({ mood = "cute", size = 240, outfit = "suit", hat = "on", hair = "none", animated, className }: MikkunProps) {
+  const reduced = useReducedMotion();
+  const raw = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  const v = useMemo(() => mikkunVals(mood, outfit, hat, hair), [mood, outfit, hat, hair]);
+  const uid = (id: string) => `${id}-${raw}`;
+
+  return (
+    <MotionContext.Provider value={animated ?? !reduced}>
+      <div className={className} style={{ width: size, height: size, display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <MikkunArt v={v} uid={uid} label={MIKKUN_LABELS[v.mood]} />
+      </div>
+    </MotionContext.Provider>
+  );
+}

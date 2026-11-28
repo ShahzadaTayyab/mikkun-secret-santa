@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Organizer dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nosifer&family=DotGothic16&family=M+PLUS+Rounded+1c:wght@400;700;800&family=Gochi+Hand&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#E8590C}a:hover{color:#3A2117}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 100%; min-height: 800px; box-sizing: border-box; display: flex; flex-wrap: wrap; font-family: 'M PLUS Rounded 1c', sans-serif; color: #3A2117; background: #FFF6F9">
+  <nav aria-label="Stages" style="flex: 1 1 220px; max-width: 100%; box-sizing: border-box; padding: 24px 18px; background: #FFE6EF; display: flex; flex-direction: column; gap: 6px">
+    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 14px">
+      <dc-import name="Mikkun" mood="sus" size="54" hint-size="54px,54px"></dc-import>
+      <div style="display: flex; flex-direction: column; line-height: 1.1">
+        <span style="font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 22px">Santa HQ</span>
+        <span style="font-size: 12px; color: #8A4B35">Organizers only</span>
+      </div>
+    </div>
+    <span style="font-size: 12px; font-weight: 800; color: #8A4B35; margin: 4px 6px">Stage</span>
+    <sc-for list="{{stages}}" as="st" hint-placeholder-count="6">
+      <button style="min-height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; border-radius: 12px; border: 2px solid {{st.line}}; background: {{st.bg}}; color: #3A2117; font-size: 15px; font-weight: 800; text-align: left; cursor: pointer">{{st.name}}<span style="font-size: 12px; color: #8A4B35">{{st.tag}}</span></button>
+    </sc-for>
+    <p style="margin: 14px 6px 0; font-size: 12px; color: #8A4B35; line-height: 1.5">Switching stage updates every phone live.</p>
+  </nav>
+
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px 28px; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px">
+      <div>
+        <h1 style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 34px; line-height: 1.1">Organizer dashboard</h1>
+        <p style="margin: 4px 0 0; font-size: 14px; color: #8A4B35">Secret Santa 2026. Budget ¥3,000. Exchange day Wed, Dec 23.</p>
+      </div>
+      <span style="padding: 8px 14px; border-radius: 12px; background: #3A2117; color: #FFE6EF; font-size: 13px; font-weight: 800">Matches are never shown here. Not even to you.</span>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px">
+      <sc-for list="{{tiles}}" as="t" hint-placeholder-count="4">
+        <div style="background: #FFFFFF; border: 2px solid #FFD3E0; border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 13px; font-weight: 800; color: #8A4B35">{{t.label}}</span>
+          <span style="font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 34px; line-height: 1.1">{{t.value}}</span>
+          <span style="font-size: 12px; color: #8A4B35">{{t.note}}</span>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start">
+      <section style="flex: 3 1 460px; min-width: 0; background: #FFFFFF; border: 2px solid #FFD3E0; border-radius: 18px; padding: 14px 16px">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px">
+          <h2 style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 20px">People</h2>
+          <button style="min-height: 40px; padding: 0 14px; border-radius: 999px; border: 2px solid #FFC0D3; background: #FFFFFF; color: #3A2117; font-size: 13px; font-weight: 800; cursor: pointer">Add person</button>
+        </div>
+        <div style="overflow-x: auto">
+          <table style="width: 100%; border-collapse: collapse; font-size: 14px">
+            <thead>
+              <tr style="text-align: left; color: #8A4B35; font-size: 12px">
+                <th style="padding: 8px 6px; font-weight: 800">Name</th>
+                <th style="padding: 8px 6px; font-weight: 800">Joined</th>
+                <th style="padding: 8px 6px; font-weight: 800">Wishlist</th>
+                <th style="padding: 8px 6px; font-weight: 800">Deal</th>
+                <th style="padding: 8px 6px; font-weight: 800; text-align: right">PIN</th>
+              </tr>
+            </thead>
+            <tbody>
+              <sc-for list="{{rows}}" as="r" hint-placeholder-count="9">
+                <tr style="border-top: 1px solid #FFE0EA">
+                  <td style="padding: 8px 6px; font-weight: 800">{{r.name}}</td>
+                  <td style="padding: 8px 6px; color: {{r.joinedInk}}">{{r.joined}}</td>
+                  <td style="padding: 8px 6px; color: {{r.wishInk}}">{{r.wish}}</td>
+                  <td style="padding: 8px 6px; color: #8A4B35">{{r.deal}}</td>
+                  <td style="padding: 8px 6px; text-align: right"><button style="min-height: 32px; padding: 0 10px; border-radius: 8px; border: 1.5px solid #FFC0D3; background: #FFFFFF; color: #3A2117; font-size: 12px; font-weight: 800; cursor: pointer">Reset</button></td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin: 8px 6px 0; font-size: 12px; color: #8A4B35">"Deal" only shows whether someone finished Mikkun's chat. Their answers are never stored.</p>
+      </section>
+
+      <div style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+        <section style="background: #12060A; color: #FFE9EE; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 20px">The draw</h2>
+          <span style="font-size: 14px">Scheduled for Wed, Dec 9, 9:00 pm</span>
+          <span style="font-size: 12px; color: #FFB3C3">Locks once anyone opens their box. One big loop, nobody gets themselves.</span>
+          <button style="min-height: 48px; border: 0; border-radius: 999px; background: #FFD84D; color: #3A2117; box-shadow: 0 4px 0 #C9A21F; font-family: 'Fredoka', sans-serif; font-size: 17px; font-weight: 700; cursor: pointer">Run the draw now</button>
+          <span style="font-size: 12px; color: #FFB3C3">3 people still need to join first.</span>
+        </section>
+        <section style="background: #FFFFFF; border: 2px solid #FFD3E0; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+          <h2 style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 20px">Don't-match pairs</h2>
+          <div style="display: flex; justify-content: space-between; padding: 8px 10px; border-radius: 10px; background: #FFF6F9; font-size: 14px; font-weight: 800">Aiko ↔ Kenji<span style="font-size: 12px; color: #8A4B35; font-weight: 700">couple</span></div>
+          <div style="display: flex; justify-content: space-between; padding: 8px 10px; border-radius: 10px; background: #FFF6F9; font-size: 14px; font-weight: 800">Mei ↔ Ryo<span style="font-size: 12px; color: #8A4B35; font-weight: 700">same desk</span></div>
+          <button style="min-height: 40px; border-radius: 999px; border: 2px solid #FFC0D3; background: #FFFFFF; color: #3A2117; font-size: 13px; font-weight: 800; cursor: pointer">Add pair</button>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const stageList = [['Teaser', 'done'], ['Registration', 'done'], ['Waiting room', 'now'], ['Draw night', ''], ['Shopping', ''], ['Exchange day', '']];
+    const stages = stageList.map(([name, tag]) => ({
+      name,
+      tag: tag === 'now' ? 'live' : (tag === 'done' ? '✓' : ''),
+      bg: tag === 'now' ? '#FF8A1F' : '#FFFFFF',
+      line: tag === 'now' ? '#E8590C' : '#FFD3E0'
+    }));
+    const people = [
+      ['Haruka', true, true, true], ['Kenji', true, true, true], ['Aiko', true, true, false],
+      ['Mei', true, true, true], ['Ryo', true, true, true], ['Sofia', true, false, false],
+      ['Yuki', true, true, true], ['Nana', true, true, true], ['Dan', false, false, false]
+    ];
+    const rows = people.map(([name, j, w, d]) => ({
+      name,
+      joined: j ? 'Yes' : 'Not yet',
+      joinedInk: j ? '#1E7A4C' : '#C40F2B',
+      wish: w ? '4 items' : (j ? 'Empty' : '—'),
+      wishInk: w ? '#3A2117' : '#C40F2B',
+      deal: d ? 'Finished' : '—'
+    }));
+    return {
+      stages,
+      rows,
+      tiles: [
+        { label: 'Joined', value: '9 / 12', note: 'Dan, Omar, Takumi missing' },
+        { label: 'Wishlists done', value: '8', note: 'Sofia has an empty list' },
+        { label: 'Boxes opened', value: '0', note: 'After draw night' },
+        { label: 'Gifts bought', value: '0', note: 'After draw night' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

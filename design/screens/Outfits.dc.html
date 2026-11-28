@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mikkun's Santa look</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nosifer&family=DotGothic16&family=M+PLUS+Rounded+1c:wght@400;700;800&family=Gochi+Hand&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1200px; height: 720px; box-sizing: border-box; padding: 34px 40px; display: flex; flex-direction: column; gap: 20px; font-family: 'M PLUS Rounded 1c', sans-serif; color: #3A2117; background: radial-gradient(#FFC9DA 2.5px, transparent 3px) 0 0 / 26px 26px, #FFE6EF">
+  <div>
+    <h1 style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 44px; line-height: 1.05">Mikkun Claus</h1>
+    <p style="margin: 6px 0 0; font-size: 17px; font-weight: 700; color: #8A4B35">No glasses, no mustache. Santa suit, white gloves, little boots. His face stays clear in every mood.</p>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; flex: 1">
+    <div style="background: #FFFFFF; border-radius: 28px; border: 4px solid #FF8A1F; padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 6px">
+      <span style="align-self: flex-start; padding: 4px 12px; border-radius: 999px; background: #FF8A1F; font-size: 13px; font-weight: 800">My pick</span>
+      <div style="margin-top: -24px"><dc-import name="Mikkun" mood="cute" outfit="suit" size="230" hint-size="230px,230px"></dc-import></div>
+      <span style="font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 24px">Suit + mini beard</span>
+      <span style="font-size: 14px; color: #8A4B35; text-align: center">The beard sells "Santa" instantly and sits below his mouth</span>
+      <div style="display: flex; gap: 4px; margin-top: auto">
+        <dc-import name="Mikkun" mood="naughty" outfit="suit" size="96" hint-size="96px,96px"></dc-import>
+        <dc-import name="Mikkun" mood="teary" outfit="suit" size="96" hint-size="96px,96px"></dc-import>
+        <dc-import name="Mikkun" mood="strain" outfit="suit" size="96" hint-size="96px,96px"></dc-import>
+      </div>
+    </div>
+    <div style="background: #FFFFFF; border-radius: 28px; border: 3px solid #FFC0D3; padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 6px">
+      <span style="align-self: flex-start; padding: 4px 12px; border-radius: 999px; background: #FFE6EF; font-size: 13px; font-weight: 800">Option</span>
+      <div style="margin-top: -24px"><dc-import name="Mikkun" mood="cute" outfit="suitScarf" size="230" hint-size="230px,230px"></dc-import></div>
+      <span style="font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 24px">Suit + green scarf</span>
+      <span style="font-size: 14px; color: #8A4B35; text-align: center">Younger, cuter. Less obviously Santa</span>
+      <div style="display: flex; gap: 4px; margin-top: auto">
+        <dc-import name="Mikkun" mood="naughty" outfit="suitScarf" size="96" hint-size="96px,96px"></dc-import>
+        <dc-import name="Mikkun" mood="teary" outfit="suitScarf" size="96" hint-size="96px,96px"></dc-import>
+        <dc-import name="Mikkun" mood="strain" outfit="suitScarf" size="96" hint-size="96px,96px"></dc-import>
+      </div>
+    </div>
+    <div style="background: #12060A; border-radius: 28px; border: 3px solid #FF2D55; padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 6px; color: #FFD7DE">
+      <span style="align-self: flex-start; padding: 4px 12px; border-radius: 999px; background: #FF2D55; color: #12060A; font-size: 13px; font-weight: 800">Evil form</span>
+      <div style="margin-top: -24px"><dc-import name="Mikkun" mood="evil" outfit="suit" hair="spiky" size="230" hint-size="230px,230px"></dc-import></div>
+      <span style="font-family: 'Nosifer', sans-serif; font-size: 18px; color: #FF2D55">MIKRAMPUS</span>
+      <span style="font-size: 14px; text-align: center; opacity: 0.85">Same suit, gone dark. Grey fur, glowing buckle, claws rip through the gloves, 3 spiky hairs</span>
+      <div style="display: flex; gap: 4px; margin-top: auto">
+        <dc-import name="Mikkun" mood="crack" outfit="suit" size="96" hint-size="96px,96px"></dc-import>
+        <dc-import name="Mikkun" mood="why" outfit="suit" hat="off" hair="spiky" size="96" hint-size="96px,96px"></dc-import>
+        <dc-import name="Mikkun" mood="naughty" outfit="suit" hat="off" hair="flat" size="96" hint-size="96px,96px"></dc-import>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":720}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

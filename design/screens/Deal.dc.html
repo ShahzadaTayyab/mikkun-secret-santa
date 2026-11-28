@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mikkun's secret deal, playable</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nosifer&family=DotGothic16&family=M+PLUS+Rounded+1c:wght@400;700;800&family=Gochi+Hand&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#E8590C}a:hover{color:#3A2117}
+button{font-family:inherit}
+@keyframes mk-shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-8px,4px) rotate(-.6deg)}40%{transform:translate(8px,-4px) rotate(.6deg)}60%{transform:translate(-6px,-3px)}80%{transform:translate(6px,3px)}}
+.shake{animation:mk-shake .3s linear 3}
+@keyframes mk-tremble{0%,100%{transform:translate(0,0)}25%{transform:translate(-2px,1px)}50%{transform:translate(2px,-1px)}75%{transform:translate(-1px,-1px)}}
+.tremble{animation:mk-tremble .12s linear infinite}
+@keyframes mk-glitch{0%,100%{text-shadow:4px 0 #3EF0FF,-4px 0 #FF2D55;transform:translate(0,0)}20%{text-shadow:-5px 0 #3EF0FF,5px 0 #FF2D55;transform:translate(-3px,2px) skewX(-8deg)}40%{clip-path:inset(10% 0 55% 0);transform:translate(6px,0)}60%{clip-path:inset(60% 0 5% 0);transform:translate(-6px,0)}80%{clip-path:none;text-shadow:3px 0 #3EF0FF,-3px 0 #FF2D55;transform:translate(2px,-2px)}}
+.glitch{animation:mk-glitch .32s steps(2) infinite}
+@keyframes mk-in{from{transform:translateY(14px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+.rise{animation:mk-in .32s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes mk-pop{0%{transform:scale(0);opacity:0}60%{transform:scale(1.25);opacity:1}100%{transform:scale(1);opacity:1}}
+.pop{display:inline-block;animation:mk-pop .34s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes mk-blink{50%{opacity:0}}
+.cursor{animation:mk-blink .7s steps(1) infinite}
+@media (prefers-reduced-motion:reduce){.shake,.tremble,.glitch,.rise,.pop,.cursor{animation:none}}
+@keyframes mk-catch{0%{transform:scale(0) rotate(-12deg);opacity:0}60%{transform:scale(1.3) rotate(6deg);opacity:1}100%{transform:scale(1) rotate(-4deg);opacity:1}}
+.catch{animation:mk-catch .45s cubic-bezier(.2,1.6,.4,1) both}
+@media (prefers-reduced-motion:reduce){.catch{animation:none}}
+@keyframes mk-flip{0%{transform:rotate(0)}30%{transform:rotate(-22deg) translateY(4px)}55%{transform:rotate(28deg) translateY(-12px)}75%{transform:rotate(-8deg)}100%{transform:rotate(0)}}
+.headflip{transform-origin:50% 85%;animation:mk-flip .8s cubic-bezier(.3,1.4,.4,1)}
+@keyframes mk-fall{0%{transform:translate(0,0) rotate(0)}30%{transform:translate(40px,-46px) rotate(35deg)}100%{transform:translate(110px,270px) rotate(210deg);opacity:0}}
+.fall-hat{transform-box:fill-box;transform-origin:center;animation:mk-fall 1.1s cubic-bezier(.4,0,.8,.6) forwards}
+@keyframes mk-hover{from{transform:translateY(0)}to{transform:translateY(-5px)}}
+.comb-idle{animation:mk-hover .7s ease-in-out infinite alternate}
+@keyframes mk-brush-a{0%{transform:translateX(-28px)}50%{transform:translateX(28px)}100%{transform:translateX(0)}}
+@keyframes mk-brush-b{0%{transform:translateX(-28px)}50%{transform:translateX(28px)}100%{transform:translateX(0)}}
+.brush-a{animation:mk-brush-a .5s ease-in-out}
+.brush-b{animation:mk-brush-b .5s ease-in-out}
+@media (prefers-reduced-motion:reduce){.headflip,.fall-hat,.comb-idle,.brush-a,.brush-b{animation:none}}
+</style>
+</helmet>
+<div class="{{rootClass}}" style="width: 390px; height: 844px; position: relative; overflow: hidden; box-sizing: border-box; padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 10px; font-family: 'M PLUS Rounded 1c', sans-serif; color: {{fg}}; background: {{bg}}">
+  <div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 40%, transparent 28%, rgba(160,0,30,0.75) 100%); opacity: {{vignette}}; transition: opacity {{vigDur}} ease-in"></div>
+  <sc-if value="{{evil}}" hint-placeholder-val="{{ false }}">
+    <div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(255,45,85,0.09) 0 2px, transparent 2px 5px)"></div>
+  </sc-if>
+
+  <div style="display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 6">
+    <span style="padding: 6px 12px; border-radius: 999px; background: {{pillBg}}; border: 2px solid {{pillLine}}; font-size: 12px; font-weight: 800; color: {{pillInk}}">Mikkun's secret deal</span>
+    <button onClick="{{skip}}" style="min-height: 44px; padding: 0 6px; border: 0; background: transparent; color: {{fg}}; font-size: 13px; font-weight: 800; text-decoration: underline; cursor: pointer">Skip</button>
+  </div>
+
+  <div style="height: 62px; display: flex; align-items: center; justify-content: center; position: relative; z-index: 6">
+    <sc-if value="{{evil}}" hint-placeholder-val="{{ false }}">
+      <p class="glitch" style="margin: 0; font-family: 'Nosifer', sans-serif; font-size: 44px; line-height: 1; color: #FF2D55">{{shout}}</p>
+    </sc-if>
+    <sc-if value="{{sCrack}}" hint-placeholder-val="{{ false }}">
+      <p class="tremble" style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 30px; color: #B3122E">{{crackText}}</p>
+    </sc-if>
+    <sc-if value="{{showCall}}" hint-placeholder-val="{{ false }}">
+      <p class="{{callClass}}" style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: {{callSize}}; color: {{callInk}}; text-shadow: 0 3px 0 rgba(58,33,23,0.25)">{{call}}</p>
+    </sc-if>
+  </div>
+
+  <div class="{{mkClass}}" style="height: 250px; display: flex; align-items: center; justify-content: center; flex: none; position: relative; z-index: 4">
+    <div style="transform: scale({{scale}}); transition: transform {{scaleDur}} cubic-bezier(.2,1.2,.4,1)">
+      <div class="{{flipClass}}" style="position: relative; width: 210px; height: 210px">
+        <dc-import name="Mikkun" mood="{{mood}}" hat="{{hat}}" hair="{{hair}}" size="210" hint-size="210px,210px"></dc-import>
+        <sc-if value="{{sFlip}}" hint-placeholder-val="{{ false }}">
+          <svg viewBox="0 0 200 200" width="210" height="210" aria-hidden="true" style="position: absolute; inset: 0; overflow: visible; pointer-events: none"><g class="fall-hat"><path d="M56 54 Q82 -10 150 20 Q162 27 152 36 L138 52 Z" fill="#E5384F"></path><circle cx="155" cy="25" r="12" fill="#FFFFFF"></circle><g fill="#FFFFFF" transform="rotate(-7 100 50)"><circle cx="56" cy="50" r="8"></circle><circle cx="70" cy="48" r="8.5"></circle><circle cx="85" cy="47" r="8.5"></circle><circle cx="100" cy="47" r="8.5"></circle><circle cx="115" cy="47" r="8.5"></circle><circle cx="130" cy="48" r="8.5"></circle><circle cx="144" cy="50" r="8"></circle></g></g></svg>
+        </sc-if>
+      </div>
+    </div>
+  </div>
+
+  <sc-if value="{{sOpen}}" hint-placeholder-val="{{ true }}">
+    <div class="rise" style="display: flex; flex-direction: column; gap: 12px; position: relative; z-index: 6">
+      <div style="background: #FFFFFF; border: 2px solid #FFC0D3; border-radius: 22px; padding: 14px 16px">
+        <div style="font-family: 'Fredoka', sans-serif; font-size: 21px; font-weight: 600; line-height: 1.3">Psst… got anyone you're hoping for? I could rig it. Just for you. Nobody will know~</div>
+        <div style="font-size: 12px; color: #8A4B35; margin-top: 4px">Hehe~ just between us.</div>
+      </div>
+      <button onClick="{{choosePick}}" style="min-height: 56px; border: 0; border-radius: 999px; background: #FF8A1F; color: #3A2117; box-shadow: 0 5px 0 #E8590C; font-family: 'Fredoka', sans-serif; font-size: 20px; font-weight: 700; cursor: pointer">Let me pick!</button>
+      <button onClick="{{chooseRandom}}" style="min-height: 56px; border: 2px solid #FFC0D3; border-radius: 999px; background: #FFFFFF; color: #3A2117; box-shadow: 0 5px 0 #FFC0D3; font-family: 'Fredoka', sans-serif; font-size: 20px; font-weight: 700; cursor: pointer">Nah, random is fine</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sPickList}}" hint-placeholder-val="{{ false }}">
+    <div class="rise" style="display: flex; flex-direction: column; gap: 12px; position: relative; z-index: 6">
+      <div style="background: #FFFFFF; border: 2px solid #FFC0D3; border-radius: 22px; padding: 12px 16px">
+        <div style="font-family: 'Fredoka', sans-serif; font-size: 21px; font-weight: 600">Who? Whisper it to me ♡</div>
+        <div style="font-size: 12px; color: #8A4B35">I won't tell. Pinky promise.</div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{people}}" as="p" hint-placeholder-count="8">
+          <button onClick="{{p.pick}}" style="min-height: 50px; border-radius: 16px; border: 2px solid #FFC0D3; background: #FFFFFF; color: #3A2117; cursor: pointer; font-family: 'Fredoka', sans-serif; font-size: 19px; font-weight: 600">{{p.en}}</button>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sRig}}" hint-placeholder-val="{{ false }}">
+    <div class="rise" style="display: flex; flex-direction: column; gap: 12px; position: relative; z-index: 6">
+      <div style="background: #FFFFFF; border: 2px solid #FFC0D3; border-radius: 22px; padding: 12px 16px">
+        <div style="font-family: 'Fredoka', sans-serif; font-size: 21px; font-weight: 600">Okay okay… leave it to me.</div>
+        <div style="font-size: 12px; color: #8A4B35">This is totally allowed.</div>
+      </div>
+      <div style="background: #12060A; border-radius: 18px; padding: 14px 16px; font-family: 'DotGothic16', monospace; color: #3EF0FF; display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 15px">&gt; hacking the draw…</span>
+        <span style="font-size: 15px">&gt; target: {{nameEn}}</span>
+        <span style="font-size: 15px">&gt; rigging… {{pct}}%<span class="cursor">_</span></span>
+        <div style="height: 12px; border-radius: 6px; background: #2A1016; overflow: hidden; margin-top: 4px">
+          <div style="height: 12px; width: {{pctW}}; background: #FF8A1F"></div>
+        </div>
+        <span style="font-size: 12px; color: #FF9AAD">&gt; do not tell HR</span>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sAnim}}" hint-placeholder-val="{{ false }}">
+    <div class="rise" style="background: #FFFFFF; border: 2px solid #FFC0D3; border-radius: 22px; padding: 12px 16px; text-align: center; position: relative; z-index: 6">
+      <div style="font-family: 'Fredoka', sans-serif; font-size: 21px; font-weight: 600">{{animLine}}</div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sPickTroll}}" hint-placeholder-val="{{ false }}">
+    <div class="rise" style="background: #1E0A0F; border: 2px solid #FF2D55; border-radius: 22px; padding: 14px 16px; position: relative; z-index: 6">
+      <div style="font-family: 'Fredoka', sans-serif; font-size: 21px; font-weight: 600; line-height: 1.3; color: #FFD7DE">Noted. I'll try my VERY best to make sure you DON'T get {{nameEn}}.</div>
+      <div style="font-size: 12px; color: #FF9AAD; margin-top: 4px">Muahahaha.</div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sTempt}}" hint-placeholder-val="{{ false }}">
+    <div class="rise" style="display: flex; flex-direction: column; gap: 12px; position: relative; z-index: 6">
+      <div style="background: #FFFFFF; border: 2px solid #FFC0D3; border-radius: 22px; padding: 14px 16px; display: flex; align-items: flex-start; gap: 8px">
+        <div style="flex: 1">
+          <div style="font-family: 'Fredoka', sans-serif; font-size: 24px; font-weight: 600">Hmm… what about {{nameEn}}?</div>
+          <div style="font-size: 12px; color: #8A4B35">Think carefully.</div>
+        </div>
+        <span style="font-size: 12px; font-weight: 800; color: #8A4B35">{{tries}}</span>
+      </div>
+      <button onClick="{{temptYes}}" style="min-height: 56px; border: 0; border-radius: 999px; background: #FF8A1F; color: #3A2117; box-shadow: 0 5px 0 #E8590C; font-family: 'Fredoka', sans-serif; font-size: 20px; font-weight: 700; cursor: pointer">Yes!</button>
+      <button onClick="{{temptNo}}" style="min-height: 56px; border: 2px solid #FFC0D3; border-radius: 999px; background: #FFFFFF; color: #3A2117; box-shadow: 0 5px 0 #FFC0D3; font-family: 'Fredoka', sans-serif; font-size: 20px; font-weight: 700; cursor: pointer">Nope</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sGotcha}}" hint-placeholder-val="{{ false }}">
+    <div class="rise" style="background: #1E0A0F; border: 2px solid #FF2D55; border-radius: 22px; padding: 14px 16px; position: relative; z-index: 6">
+      <div style="font-family: 'Fredoka', sans-serif; font-size: 21px; font-weight: 600; line-height: 1.3; color: #FFD7DE">I'll make sure you DON'T get {{nameEn}}.</div>
+      <div style="font-size: 12px; color: #FF9AAD; margin-top: 4px">So predictable.</div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sSure}}" hint-placeholder-val="{{ false }}">
+    <div class="rise" style="display: flex; flex-direction: column; gap: 12px; position: relative; z-index: 6">
+      <div style="background: #FFFFFF; border: 2px solid #FFC0D3; border-radius: 22px; padding: 14px 16px">
+        <div style="font-family: 'Fredoka', sans-serif; font-size: 22px; font-weight: 600; line-height: 1.3">Are you sure you don't want to pick {{nameEn}}?</div>
+        <div style="font-size: 12px; color: #8A4B35">Last chance~</div>
+      </div>
+      <button onClick="{{sureYes}}" style="min-height: 56px; border: 0; border-radius: 999px; background: #FF8A1F; color: #3A2117; box-shadow: 0 5px 0 #E8590C; font-family: 'Fredoka', sans-serif; font-size: 20px; font-weight: 700; cursor: pointer">…okay, maybe I do</button>
+      <button onClick="{{sureNo}}" style="min-height: 56px; border: 2px solid #FFC0D3; border-radius: 999px; background: #FFFFFF; color: #3A2117; box-shadow: 0 5px 0 #FFC0D3; font-family: 'Fredoka', sans-serif; font-size: 20px; font-weight: 700; cursor: pointer">Still no</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sHate}}" hint-placeholder-val="{{ false }}">
+    <div class="rise" style="display: flex; flex-direction: column; gap: 12px; position: relative; z-index: 6">
+      <div style="background: #FFFFFF; border: 2px solid #8A4B35; border-radius: 22px; padding: 14px 16px">
+        <div style="font-family: 'Fredoka', sans-serif; font-size: 23px; font-weight: 600">Do you… secretly hate them?</div>
+        <div style="font-size: 12px; color: #8A4B35">You can tell Mikkun.</div>
+      </div>
+      <button onClick="{{hateNo}}" style="min-height: 56px; border: 0; border-radius: 999px; background: #FF8A1F; color: #3A2117; box-shadow: 0 5px 0 #E8590C; font-family: 'Fredoka', sans-serif; font-size: 20px; font-weight: 700; cursor: pointer">No!!</button>
+      <button onClick="{{hateYes}}" style="min-height: 56px; border: 2px solid #FFC0D3; border-radius: 999px; background: #FFFFFF; color: #3A2117; box-shadow: 0 5px 0 #FFC0D3; font-family: 'Fredoka', sans-serif; font-size: 20px; font-weight: 700; cursor: pointer">…maybe</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sWhy}}" hint-placeholder-val="{{ false }}">
+    <div aria-hidden="true" style="position: absolute; inset: 0; z-index: 5; pointer-events: none">
+      <sc-for list="{{whys}}" as="w" hint-placeholder-count="14">
+        <span style="position: absolute; left: {{w.x}}%; top: {{w.y}}%; transform: rotate({{w.r}}deg)">
+          <span class="pop" style="animation-delay: {{w.d}}s; padding: 4px 10px; border-radius: 14px; background: #FFFFFF; border: 2px solid #FF4F7B; color: #FF4F7B; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: {{w.s}}px; white-space: nowrap; box-shadow: 0 4px 10px rgba(255,79,123,0.25)">{{w.word}}</span>
+        </span>
+      </sc-for>
+    </div>
+    <div class="rise" style="display: flex; flex-direction: column; gap: 12px; position: relative; z-index: 6">
+      <div style="background: #FFFFFF; border: 2px solid #FF4F7B; border-radius: 22px; padding: 14px 16px">
+        <div style="font-family: 'Fredoka', sans-serif; font-size: 23px; font-weight: 700; line-height: 1.3">Then WHY? Why? Why why why?</div>
+        <div style="font-size: 12px; color: #8A4B35">Nani?! Nani?!</div>
+      </div>
+      <button onClick="{{whyStop}}" style="min-height: 56px; border: 0; border-radius: 999px; background: #FF4F7B; color: #3A2117; box-shadow: 0 5px 0 #D63462; font-family: 'Fredoka', sans-serif; font-size: 22px; font-weight: 700; cursor: pointer">STOP!!</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sPickFor}}" hint-placeholder-val="{{ false }}">
+    <div class="rise" style="background: #1E0A0F; border: 2px solid #FF2D55; border-radius: 22px; padding: 14px 16px; position: relative; z-index: 6">
+      <div style="font-family: 'Fredoka', sans-serif; font-size: 22px; font-weight: 600; line-height: 1.3; color: #FFD7DE">You know what? I'll pick {{nameEn}} FOR you.</div>
+      <div style="font-size: 12px; color: #FF9AAD; margin-top: 4px">Hahahahaha.</div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sAmends}}" hint-placeholder-val="{{ false }}">
+    <div class="rise" style="display: flex; flex-direction: column; gap: 12px; position: relative; z-index: 6">
+      <div style="background: #FFFFFF; border: 2px solid #FFC0D3; border-radius: 22px; padding: 14px 16px">
+        <div style="font-family: 'Fredoka', sans-serif; font-size: 21px; font-weight: 600; line-height: 1.3">Time to make up! Say one nice thing about {{nameEn}}. Out loud. Right now.</div>
+        <div style="font-size: 12px; color: #8A4B35; margin-top: 4px">Mikkun is listening.</div>
+      </div>
+      <button onClick="{{amendsDone}}" style="min-height: 56px; border: 0; border-radius: 999px; background: #FF8A1F; color: #3A2117; box-shadow: 0 5px 0 #E8590C; font-family: 'Fredoka', sans-serif; font-size: 20px; font-weight: 700; cursor: pointer">I said it</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ended}}" hint-placeholder-val="{{ false }}">
+    <div class="rise" style="display: flex; flex-direction: column; gap: 12px; position: relative; z-index: 6">
+      <div style="background: #FFFFFF; border: 2px solid #FFC0D3; border-radius: 22px; padding: 14px 16px">
+        <div style="font-family: 'Fredoka', sans-serif; font-size: 22px; font-weight: 600; line-height: 1.3">{{endA}}</div>
+        <div style="font-size: 12px; color: #8A4B35; margin-top: 4px">{{endB}}</div>
+      </div>
+      <a href="Waiting.dc.html" style="min-height: 56px; border-radius: 999px; background: #FF8A1F; color: #3A2117; text-decoration: none; display: flex; align-items: center; justify-content: center; box-shadow: 0 5px 0 #E8590C; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 20px">To the waiting room</a>
+      <button onClick="{{restart}}" style="min-height: 48px; border: 2px solid #FFC0D3; border-radius: 999px; background: #FFFFFF; color: #3A2117; font-size: 15px; font-weight: 800; cursor: pointer">Play again</button>
+    </div>
+  </sc-if>
+
+  <p style="margin: auto 0 0; text-align: center; font-size: 11px; font-weight: 700; opacity: 0.75; position: relative; z-index: 6">Fine print: your answers might nudge the odds a tiny bit. They are deleted right after the draw.</p>
+
+  <sc-if value="{{flash}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: #FFFFFF; z-index: 50"></div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"evilSeconds":{"editor":"float","default":2.8,"min":1,"max":6,"step":0.2,"unit":"s"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { step: 'open', person: null, used: [], tried: 0, pct: 0, flash: false, endA: '', endB: '', bigDone: false, bigTurn: false, taps: 0, stroke: '', flips: 0 };
+    this.timers = [];
+    this.iv = null;
+  }
+  componentWillUnmount() {
+    this.clearAll();
+  }
+  clearAll() {
+    this.timers.forEach((t) => clearTimeout(t));
+    this.timers = [];
+    if (this.iv) { clearInterval(this.iv); this.iv = null; }
+  }
+  later(fn, ms) {
+    this.timers.push(setTimeout(fn, ms));
+  }
+  people() {
+    return ['Haruka', 'Kenji', 'Aiko', 'Mei', 'Ryo', 'Yuki', 'Sofia', 'Omar'].map((en) => ({ en }));
+  }
+  pickRandom(used) {
+    const pool = this.people().filter((p) => used.indexOf(p.en) < 0);
+    const list = pool.length ? pool : this.people();
+    return list[Math.floor(Math.random() * list.length)];
+  }
+  goEvil(step, next) {
+    const ms = (Number(this.props.evilSeconds ?? 2.8) || 2.8) * 1000;
+    this.finishEvil(step, next, ms, 0, 900);
+  }
+  finishEvil(step, next, ms, t, turn) {
+    this.later(() => this.setState({ step: 'crack' }), t);
+    this.later(() => this.setState({ step, flash: true, flips: this.state.flips + 1 }), t + turn);
+    this.later(() => this.setState({ flash: false }), t + turn + 120);
+    this.later(() => this.setState(next), t + turn + ms);
+  }
+  end(endA, endB) {
+    this.setState({ step: 'end', endA, endB });
+  }
+  renderVals() {
+    const s = this.state;
+    const step = s.step;
+    const person = s.person || { en: 'Haruka' };
+    const evil = step === 'pickTroll' || step === 'gotcha' || step === 'pickFor';
+    const undressed = evil || step === 'crack';
+    const calls = { reach: ['Hnngh…', 'tremble', '30px', '#B3122E'], flip: ['HUP!', 'catch', '46px', '#FF4F7B'], tooMuch: ['TOO MUCH!!', 'catch', '44px', '#FF4F7B'] };
+    const call = calls[step];
+    const moods = { open: 'naughty', pickList: 'naughty', rig: 'naughty', reach: 'strain', flip: 'why', brush: s.taps ? 'cute' : 'naughty', tooMuch: 'why', crack: 'crack', pickTroll: 'evil', tempt: 'sus', gotcha: 'evil', sure: 'teary', hate: 'sus', why: 'why', pickFor: 'evil', amends: 'cute', end: 'cute' };
+    const shouts = { pickTroll: 'HAHAHA', gotcha: 'GOTCHA', pickFor: 'DECIDED' };
+    const whyPos = [
+      [6, 14, -8, 18], [58, 10, 6, 22], [30, 24, -4, 16], [70, 30, 10, 20], [4, 40, 5, 24],
+      [52, 44, -10, 18], [18, 56, 8, 20], [64, 60, -6, 26], [36, 70, 4, 16], [8, 78, -12, 22],
+      [60, 80, 9, 18], [40, 6, -3, 20], [76, 50, -8, 16], [26, 88, 6, 24]
+    ];
+    const seeYou = 'See you on draw night.';
+    return {
+      evil,
+      flash: s.flash,
+      sCrack: step === 'crack',
+      crackText: 'Ho… ho…',
+      showCall: !!call,
+      call: call ? call[0] : '',
+      callClass: call ? call[1] : '',
+      callSize: call ? call[2] : '30px',
+      callInk: call ? call[3] : '#3A2117',
+      sFlip: step === 'crack',
+      taps: s.taps,
+      combClass: s.stroke || 'comb-idle',
+      flipClass: step === 'crack' ? 'headflip' : '',
+      sAnim: step === 'crack',
+      animLine: 'Something is very wrong.',
+      hat: undressed ? 'off' : 'on',
+      hair: 'spiky',
+      scaleDur: '.4s',
+      vigDur: '.8s',
+      mood: moods[step] || 'cute',
+      scale: evil ? '1.22' : (step === 'crack' ? '1.08' : '1'),
+      mkClass: step === 'crack' ? 'tremble' : '',
+      shout: s.flips === 1 ? 'HO HO HO' : (shouts[step] || ''),
+      rootClass: (evil || step === 'tooMuch') ? 'shake' : '',
+      vignette: step === 'crack' ? '1' : '0',
+      bg: evil ? 'radial-gradient(circle at 50% 32%, #5A0A16 0%, #12060A 68%)' : 'radial-gradient(#FFC9DA 2.5px, transparent 3px) 0 0 / 22px 22px, #FFE6EF',
+      fg: evil ? '#FFD7DE' : '#3A2117',
+      pillBg: evil ? '#1E0A0F' : '#FFFFFF',
+      pillLine: evil ? '#FF2D55' : '#FFC0D3',
+      pillInk: evil ? '#FFD7DE' : '#3A2117',
+      sOpen: step === 'open',
+      sPickList: step === 'pickList',
+      sRig: step === 'rig',
+      sPickTroll: step === 'pickTroll',
+      sTempt: step === 'tempt',
+      sGotcha: step === 'gotcha',
+      sSure: step === 'sure',
+      sHate: step === 'hate',
+      sWhy: step === 'why',
+      sPickFor: step === 'pickFor',
+      sAmends: step === 'amends',
+      ended: step === 'end',
+      endA: s.endA,
+      endB: s.endB,
+      nameEn: person.en,
+      tries: s.tried + ' of 3',
+      pct: s.pct,
+      pctW: s.pct + '%',
+      whys: whyPos.map((w, i) => ({ x: w[0], y: w[1], r: w[2], s: w[3], d: (i * 0.09).toFixed(2), word: i % 3 === 1 ? 'NANI?!' : 'WHY?' })),
+      people: this.people().map((p) => ({
+        en: p.en,
+        pick: () => {
+          this.setState({ step: 'rig', person: p, pct: 0 });
+          if (this.iv) clearInterval(this.iv);
+          this.iv = setInterval(() => {
+            const n = Math.min(99, this.state.pct + 3 + Math.floor(Math.random() * 9));
+            this.setState({ pct: n });
+            if (n >= 99) {
+              clearInterval(this.iv);
+              this.iv = null;
+              this.later(() => this.goEvil('pickTroll', { step: 'end', endA: '…jk ♡ Or am I?', endB: seeYou }), 450);
+            }
+          }, 110);
+        }
+      })),
+      choosePick: () => this.setState({ step: 'pickList' }),
+      chooseRandom: () => {
+        const p = this.pickRandom([]);
+        this.setState({ step: 'tempt', person: p, used: [p.en], tried: 1 });
+      },
+      temptYes: () => this.goEvil('gotcha', { step: 'end', endA: '…kidding~ ♡', endB: seeYou }),
+      temptNo: () => this.setState({ step: 'sure' }),
+      sureYes: () => this.goEvil('gotcha', { step: 'end', endA: 'Called it. So obvious ♡', endB: seeYou }),
+      sureNo: () => this.setState({ step: 'hate' }),
+      hateNo: () => this.setState({ step: 'why' }),
+      hateYes: () => this.goEvil('pickFor', { step: 'amends' }),
+      whyStop: () => {
+        if (this.state.tried < 3) {
+          const p = this.pickRandom(this.state.used);
+          this.setState({ step: 'tempt', person: p, used: this.state.used.concat([p.en]), tried: this.state.tried + 1 });
+        } else {
+          this.end('Fine, fine. Fully random it is…', 'Probably.');
+        }
+      },
+      amendsDone: () => this.end('Good. Mikkun is a little teary now.', 'Arigatou. Are you crying too?'),
+      skip: () => { this.clearAll(); this.setState({ flash: false }); this.end('Okay okay. Mata ne~', seeYou); },
+      restart: () => { this.clearAll(); this.setState({ step: 'open', person: null, used: [], tried: 0, pct: 0, flash: false, endA: '', endB: '', bigDone: false, bigTurn: false, taps: 0, stroke: '', flips: 0 }); this.pending = null; }
+    };
+  }
+}
+</script>
+</body>
+</html>

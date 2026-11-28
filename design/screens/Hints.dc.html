@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Your person's wishlist and hint mission</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nosifer&family=DotGothic16&family=M+PLUS+Rounded+1c:wght@400;700;800&family=Gochi+Hand&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#E8590C}a:hover{color:#3A2117}
+button,input{font-family:inherit}
+@keyframes mk-in{from{transform:translateY(10px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+.rise{animation:mk-in .35s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes mk-dots{0%,20%{opacity:.2}50%{opacity:1}100%{opacity:.2}}
+.dot{animation:mk-dots 1s infinite}
+@media (prefers-reduced-motion:reduce){.rise,.dot{animation:none}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; box-sizing: border-box; padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 10px; font-family: 'M PLUS Rounded 1c', sans-serif; color: #3A2117; background: radial-gradient(#FFC9DA 2.5px, transparent 3px) 0 0 / 22px 22px, #FFE6EF">
+  <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px">
+    <div>
+      <h1 style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 28px; line-height: 1.1">Haruka's wishlist</h1>
+      <span style="font-size: 12px; color: #8A4B35">Your person. Don't let them see your screen.</span>
+    </div>
+    <span style="flex: none; padding: 6px 10px; border-radius: 999px; background: #3A2117; color: #FFE6EF; font-size: 11px; font-weight: 800">Only you</span>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <div style="min-height: 48px; box-sizing: border-box; background: #FFFFFF; border: 2px solid #FFC0D3; border-radius: 16px; padding: 4px 8px 4px 12px; display: flex; align-items: center; gap: 8px">
+      <span style="flex: 1; font-size: 15px; font-weight: 800">A nice hand cream</span>
+      <span style="font-weight: 800; white-space: nowrap">¥1,500</span>
+      <a href="https://www.amazon.co.jp/s?k=hand+cream" style="min-height: 38px; padding: 0 12px; border-radius: 999px; background: #FFE6EF; color: #3A2117; text-decoration: none; display: flex; align-items: center; font-size: 13px; font-weight: 800">Amazon</a>
+    </div>
+    <div style="min-height: 48px; box-sizing: border-box; background: #FFFFFF; border: 2px solid #FFC0D3; border-radius: 16px; padding: 4px 8px 4px 12px; display: flex; align-items: center; gap: 8px">
+      <span style="flex: 1; font-size: 15px; font-weight: 800">Fuzzy winter socks</span>
+      <span style="font-weight: 800; white-space: nowrap">¥1,000</span>
+      <a href="https://www.amazon.co.jp/s?k=fuzzy+socks" style="min-height: 38px; padding: 0 12px; border-radius: 999px; background: #FFE6EF; color: #3A2117; text-decoration: none; display: flex; align-items: center; font-size: 13px; font-weight: 800">Amazon</a>
+    </div>
+    <div style="min-height: 48px; box-sizing: border-box; background: #FFFFFF; border: 2px solid #FFC0D3; border-radius: 16px; padding: 4px 8px 4px 12px; display: flex; align-items: center; gap: 8px">
+      <span style="flex: 1; font-size: 15px; font-weight: 800">Matcha KitKat</span>
+      <span style="font-weight: 800; white-space: nowrap">¥800</span>
+      <a href="https://www.amazon.co.jp/s?k=matcha+kitkat" style="min-height: 38px; padding: 0 12px; border-radius: 999px; background: #FFE6EF; color: #3A2117; text-decoration: none; display: flex; align-items: center; font-size: 13px; font-weight: 800">Amazon</a>
+    </div>
+  </div>
+
+  <div style="display: flex; align-items: center; gap: 8px; background: #FFFFFF; border: 2px solid #FFC0D3; border-radius: 16px; padding: 6px 8px 6px 12px">
+    <span style="flex: 1; font-size: 13px; font-weight: 800">Got the gift yet? <span style="color: #8A4B35; font-weight: 700">14 days left</span></span>
+    <button style="min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: #FF8A1F; color: #3A2117; box-shadow: 0 3px 0 #E8590C; font-size: 13px; font-weight: 800; cursor: pointer">Yatta! Bought it</button>
+  </div>
+
+  <section style="flex: 1; min-height: 0; background: #FFFFFF; border: 2px solid #FFC0D3; border-radius: 20px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px">
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <h2 style="margin: 0; font-family: 'Fredoka', sans-serif; font-size: 20px; font-weight: 600">Hint mission</h2>
+      <span style="padding: 4px 10px; border-radius: 999px; background: #FFE6EF; font-size: 12px; font-weight: 800">{{left}} questions left</span>
+    </div>
+
+    <sc-if value="{{busy}}" hint-placeholder-val="{{ false }}">
+      <div class="rise" style="display: flex; align-items: center; gap: 6px; background: #FFF6F9; border-radius: 14px; padding: 4px 10px 4px 4px">
+        <dc-import name="Mikkun" mood="{{busyMood}}" size="48" hint-size="48px,48px"></dc-import>
+        <span style="font-size: 13px; font-weight: 800">{{busyText}}<span class="dot">.</span><span class="dot" style="animation-delay: .2s">.</span><span class="dot" style="animation-delay: .4s">.</span></span>
+      </div>
+    </sc-if>
+
+    <div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px">
+      <sc-for list="{{hints}}" as="h" hint-placeholder-count="1">
+        <div class="{{h.cls}}" style="background: #FFF1E2; border-radius: 14px; padding: 8px 10px">
+          <div style="font-size: 11px; font-weight: 800; color: #B85A0B">You asked: {{h.q}}</div>
+          <div style="font-size: 14px; font-weight: 700; line-height: 1.4">{{h.a}}</div>
+        </div>
+      </sc-for>
+    </div>
+
+    <sc-if value="{{canAsk}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-wrap: wrap; gap: 6px">
+        <sc-for list="{{questions}}" as="q" hint-placeholder-count="4">
+          <button onClick="{{q.ask}}" style="min-height: 38px; padding: 0 12px; border-radius: 999px; border: 2px solid #FFC0D3; background: #FFFFFF; color: #B3122E; font-size: 13px; font-weight: 800; cursor: pointer">{{q.label}}</button>
+        </sc-for>
+      </div>
+      <span style="font-size: 11px; color: #8A4B35">Mikkun asks in his own words, so your writing can't give you away.</span>
+    </sc-if>
+    <sc-if value="{{outOfQs}}" hint-placeholder-val="{{ false }}">
+      <span style="font-size: 13px; font-weight: 800; color: #8A4B35">Out of questions. Mikkun needs a nap. Go shopping!</span>
+    </sc-if>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"maxQuestions":{"editor":"int","default":3,"min":1,"max":6},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      phase: 'idle',
+      asked: ['salty'],
+      hints: [{ q: 'Sweet or salty?', a: 'Your person said SWEET. Like, aggressively sweet. Chocolate is a safe bet.' }],
+      fresh: -1
+    };
+    this.timers = [];
+  }
+  componentWillUnmount() {
+    this.timers.forEach((t) => clearTimeout(t));
+  }
+  bank() {
+    return [
+      { id: 'color', label: 'Favorite color?', a: 'Pink. Mikkun asked twice. Still pink. VERY pink.' },
+      { id: 'cozy', label: 'Cozy or cute?', a: 'COZY. Think blankets, socks, warm drinks. They typed "cozy forever".' },
+      { id: 'drink', label: 'Tea or coffee?', a: 'Coffee… but they said "matcha latte counts". Interesting.' },
+      { id: 'surprise', label: 'Surprise me, Mikkun', a: 'Mikkun asked what makes their day. Answer: a good snack and a warm drink. Easy mode, Santa.' }
+    ];
+  }
+  renderVals() {
+    const max = Number(this.props.maxQuestions ?? 3) || 3;
+    const { phase, asked, hints, fresh } = this.state;
+    const left = Math.max(0, max - asked.length);
+    const busy = phase !== 'idle';
+    return {
+      left,
+      busy,
+      busyMood: phase === 'sending' ? 'naughty' : 'sus',
+      busyText: phase === 'sending' ? 'Mikkun is sneaking your question over' : 'Your person is thinking',
+      hints: hints.map((h, i) => ({ q: h.q, a: h.a, cls: i === fresh ? 'rise' : '' })),
+      canAsk: !busy && left > 0,
+      outOfQs: !busy && left === 0,
+      questions: this.bank().filter((b) => asked.indexOf(b.id) < 0).map((b) => ({
+        label: b.label,
+        ask: () => {
+          this.setState({ phase: 'sending', asked: this.state.asked.concat([b.id]) });
+          this.timers.push(setTimeout(() => this.setState({ phase: 'waiting' }), 1500));
+          this.timers.push(setTimeout(() => this.setState({ phase: 'idle', hints: [{ q: b.label, a: b.a }].concat(this.state.hints), fresh: 0 }), 3200));
+        }
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

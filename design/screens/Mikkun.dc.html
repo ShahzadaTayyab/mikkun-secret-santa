@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mikkun</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: {{px}}; height: {{px}}; display: flex; align-items: center; justify-content: center">
+<svg viewBox="0 0 200 200" width="100%" height="100%" role="img" aria-label="{{label}}" style="overflow: visible">
+<defs>
+<radialGradient id="mk-peel" cx="36%" cy="28%" r="80%">
+<stop offset="0%" style="stop-color: #FFD27A"></stop>
+<stop offset="45%" style="stop-color: #FF9A2E"></stop>
+<stop offset="85%" style="stop-color: #F2701A"></stop>
+<stop offset="100%" style="stop-color: #D9530B"></stop>
+</radialGradient>
+<radialGradient id="mk-peel-evil" cx="40%" cy="26%" r="84%">
+<stop offset="0%" style="stop-color: #FF7A2E"></stop>
+<stop offset="40%" style="stop-color: #C2152F"></stop>
+<stop offset="80%" style="stop-color: #4A0612"></stop>
+<stop offset="100%" style="stop-color: #22020A"></stop>
+</radialGradient>
+<radialGradient id="mk-eye" cx="40%" cy="35%" r="70%">
+<stop offset="0%" style="stop-color: #7A4428"></stop>
+<stop offset="60%" style="stop-color: #3A1D10"></stop>
+<stop offset="100%" style="stop-color: #1E0D06"></stop>
+</radialGradient>
+<linearGradient id="mk-flame" x1="0" y1="1" x2="0" y2="0">
+<stop offset="0%" style="stop-color: #FFE15A"></stop>
+<stop offset="40%" style="stop-color: #FF6A1F"></stop>
+<stop offset="80%" style="stop-color: #E0102F; stop-opacity: 0.8"></stop>
+<stop offset="100%" style="stop-color: #E0102F; stop-opacity: 0"></stop>
+</linearGradient>
+<linearGradient id="mk-hat" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" style="stop-color: #FF5A6E"></stop>
+<stop offset="100%" style="stop-color: #C81E3C"></stop>
+</linearGradient>
+<filter id="mk-glow" x="-60%" y="-60%" width="220%" height="220%">
+<feGaussianBlur stdDeviation="2.6" result="blur"></feGaussianBlur>
+<feMerge><feMergeNode in="blur"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>
+</filter>
+<clipPath id="mk-body-clip"><circle cx="100" cy="112" r="70"></circle></clipPath>
+<filter id="mk-soft" x="-50%" y="-50%" width="200%" height="200%">
+<feGaussianBlur stdDeviation="6"></feGaussianBlur>
+</filter>
+</defs>
+
+<ellipse cx="100" cy="191" rx="58" ry="7" fill="#3A2117" opacity="0.16"></ellipse>
+
+<g>
+<animateTransform attributeName="transform" type="{{animType}}" values="{{animVals}}" dur="{{animDur}}" repeatCount="indefinite"></animateTransform>
+
+<g display="{{dEvil}}">
+<circle cx="100" cy="112" r="92" fill="#FF2D55" opacity="0.35" filter="url(#mk-soft)">
+<animate attributeName="opacity" values="0.25;0.55;0.3;0.6;0.25" dur="0.9s" repeatCount="indefinite"></animate>
+</circle>
+<g transform="translate(100 112) rotate(-70) translate(0 -60)"><path d="M-13 0 C-16 -20 -4 -30 0 -50 C6 -30 18 -20 13 0 Z" fill="url(#mk-flame)"><animateTransform attributeName="transform" type="scale" values="1 1;1.1 1.35;0.95 0.9;1 1.2;1 1" dur="0.55s" repeatCount="indefinite"></animateTransform></path></g>
+<g transform="translate(100 112) rotate(-35) translate(0 -62)"><path d="M-15 0 C-18 -24 -4 -36 0 -60 C7 -36 20 -24 15 0 Z" fill="url(#mk-flame)"><animateTransform attributeName="transform" type="scale" values="1 1;0.9 1.3;1.08 0.92;1 1.15;1 1" dur="0.45s" repeatCount="indefinite"></animateTransform></path></g>
+<g transform="translate(100 112) rotate(0) translate(0 -64)"><path d="M-16 0 C-20 -26 -4 -40 0 -66 C8 -40 22 -26 16 0 Z" fill="url(#mk-flame)"><animateTransform attributeName="transform" type="scale" values="1 1;1.08 1.25;0.94 0.95;1 1.3;1 1" dur="0.6s" repeatCount="indefinite"></animateTransform></path></g>
+<g transform="translate(100 112) rotate(35) translate(0 -62)"><path d="M-15 0 C-18 -24 -4 -36 0 -60 C7 -36 20 -24 15 0 Z" fill="url(#mk-flame)"><animateTransform attributeName="transform" type="scale" values="1 1;1.05 1.35;0.92 0.9;1 1.1;1 1" dur="0.5s" repeatCount="indefinite"></animateTransform></path></g>
+<g transform="translate(100 112) rotate(70) translate(0 -60)"><path d="M-13 0 C-16 -20 -4 -30 0 -50 C6 -30 18 -20 13 0 Z" fill="url(#mk-flame)"><animateTransform attributeName="transform" type="scale" values="1 1;0.92 1.3;1.06 0.94;1 1.2;1 1" dur="0.58s" repeatCount="indefinite"></animateTransform></path></g>
+<g transform="translate(100 112) rotate(-105) translate(0 -58)"><path d="M-11 0 C-14 -16 -4 -24 0 -40 C5 -24 15 -16 11 0 Z" fill="url(#mk-flame)"><animateTransform attributeName="transform" type="scale" values="1 1;1.1 1.3;0.95 0.9;1 1" dur="0.5s" repeatCount="indefinite"></animateTransform></path></g>
+<g transform="translate(100 112) rotate(105) translate(0 -58)"><path d="M-11 0 C-14 -16 -4 -24 0 -40 C5 -24 15 -16 11 0 Z" fill="url(#mk-flame)"><animateTransform attributeName="transform" type="scale" values="1 1;0.9 1.35;1.05 0.9;1 1" dur="0.47s" repeatCount="indefinite"></animateTransform></path></g>
+<circle cx="96" cy="112" r="70" fill="#3EF0FF" opacity="0"><animate attributeName="opacity" values="0;0.45;0;0;0.35;0" dur="0.7s" repeatCount="indefinite"></animate></circle>
+<circle cx="104" cy="112" r="70" fill="#FF2D55" opacity="0"><animate attributeName="opacity" values="0;0;0.5;0;0;0.4" dur="0.7s" repeatCount="indefinite"></animate></circle>
+</g>
+
+<g display="{{dFeet}}">
+<ellipse cx="78" cy="180" rx="15" ry="8" fill="{{footFill}}"></ellipse>
+<ellipse cx="122" cy="180" rx="15" ry="8" fill="{{footFill}}"></ellipse>
+<ellipse cx="74" cy="177" rx="6" ry="2.5" fill="{{footShine}}" opacity="0.6"></ellipse>
+<ellipse cx="118" cy="177" rx="6" ry="2.5" fill="{{footShine}}" opacity="0.6"></ellipse>
+</g>
+<g display="{{dEvil}}">
+<path d="M64 176 L58 192 L70 184 L74 194 L82 182 L86 190 L90 176 Z" fill="#2A0509" stroke="#FF2D55" style="stroke-width: 1.2"></path>
+<path d="M110 176 L114 190 L118 182 L126 194 L130 184 L142 192 L136 176 Z" fill="#2A0509" stroke="#FF2D55" style="stroke-width: 1.2"></path>
+</g>
+
+<g display="{{dArms}}">
+<g>
+<ellipse cx="34" cy="122" rx="13" ry="10" fill="{{armFill}}" stroke="{{armLine}}" transform="rotate(-25 34 122)" style="stroke-width: 1.2"></ellipse>
+<g display="{{dGloves}}">
+<circle cx="27" cy="113" r="4.5" fill="#FFFFFF" stroke="#E6DDE8" style="stroke-width: 1"></circle>
+<ellipse cx="45" cy="127" rx="5" ry="9.5" fill="#E5384F" transform="rotate(-25 45 127)"></ellipse>
+</g>
+</g>
+<g>
+<animateTransform attributeName="transform" type="rotate" values="{{waveVals}}" dur="{{waveDur}}" repeatCount="indefinite"></animateTransform>
+<ellipse cx="166" cy="118" rx="13" ry="10" fill="{{armFill}}" stroke="{{armLine}}" transform="rotate(25 166 118)" style="stroke-width: 1.2"></ellipse>
+<g display="{{dGloves}}">
+<circle cx="173" cy="109" r="4.5" fill="#FFFFFF" stroke="#E6DDE8" style="stroke-width: 1"></circle>
+<ellipse cx="155" cy="123" rx="5" ry="9.5" fill="#E5384F" transform="rotate(25 155 123)"></ellipse>
+</g>
+</g>
+</g>
+
+<circle cx="100" cy="112" r="70" fill="url(#{{peel}})"></circle>
+<ellipse cx="100" cy="152" rx="54" ry="26" fill="#B8400A" opacity="{{bellyShade}}"></ellipse>
+<path d="M146 66 A70 70 0 0 1 168 118" fill="none" stroke="#FFFFFF" opacity="0.3" style="stroke-width: 3; stroke-linecap: round"></path>
+<g fill="#FFFFFF" opacity="0.22">
+<circle cx="68" cy="142" r="1.8"></circle><circle cx="80" cy="156" r="1.5"></circle><circle cx="128" cy="152" r="1.8"></circle>
+<circle cx="144" cy="134" r="1.5"></circle><circle cx="54" cy="120" r="1.5"></circle><circle cx="148" cy="98" r="1.7"></circle>
+<circle cx="112" cy="166" r="1.5"></circle><circle cx="92" cy="164" r="1.3"></circle><circle cx="138" cy="80" r="1.3"></circle>
+<circle cx="58" cy="100" r="1.3"></circle><circle cx="120" cy="140" r="1.2"></circle><circle cx="84" cy="146" r="1.2"></circle>
+</g>
+<ellipse cx="70" cy="78" rx="23" ry="12" fill="#FFFFFF" opacity="0.55" transform="rotate(-32 70 78)"></ellipse>
+<circle cx="95" cy="60" r="3.5" fill="#FFFFFF" opacity="0.75"></circle>
+
+<g display="{{dCrackLines}}">
+<path d="M100 44 L92 62 L104 72 L95 88" fill="none" stroke="{{crackInk}}" filter="url(#mk-glow)" style="stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round"><animate attributeName="opacity" values="1;0.4;1;0.7;1" dur="0.4s" repeatCount="indefinite"></animate></path>
+<path d="M44 108 L58 112 L54 124 L66 132" fill="none" stroke="{{crackInk}}" filter="url(#mk-glow)" style="stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round"><animate attributeName="opacity" values="0.6;1;0.5;1;0.6" dur="0.35s" repeatCount="indefinite"></animate></path>
+<path d="M156 96 L144 104 L150 116 L138 124" fill="none" stroke="{{crackInk}}" filter="url(#mk-glow)" style="stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round"><animate attributeName="opacity" values="1;0.5;1;0.4;1" dur="0.45s" repeatCount="indefinite"></animate></path>
+<path d="M118 176 L114 162 L124 154" fill="none" stroke="{{crackInk}}" filter="url(#mk-glow)" style="stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round"></path>
+</g>
+<g display="{{dCrack}}">
+<circle cx="100" cy="112" r="70" fill="#FF2D55" opacity="0"><animate attributeName="opacity" values="0;0.28;0.05;0.35;0" dur="0.6s" repeatCount="indefinite"></animate></circle>
+</g>
+
+<g display="{{dSuit}}" style="clip-path: url(#mk-body-clip)">
+<path d="M20 136 Q100 160 180 136 L190 200 L10 200 Z" fill="{{suitFill}}"></path>
+<path d="M22 158 Q100 182 178 158 L178 168 Q100 192 22 168 Z" fill="{{beltFill}}"></path>
+<rect x="90" y="166" width="20" height="15" rx="3" fill="none" stroke="{{buckle}}" style="stroke-width: 3"></rect>
+<g fill="{{trimFill}}"><circle cx="20.0" cy="136.0" r="7.5"></circle><circle cx="36.0" cy="140.3" r="7.5"></circle><circle cx="52.0" cy="143.7" r="7.5"></circle><circle cx="68.0" cy="146.1" r="7.5"></circle><circle cx="84.0" cy="147.5" r="7.5"></circle><circle cx="100.0" cy="148.0" r="7.5"></circle><circle cx="116.0" cy="147.5" r="7.5"></circle><circle cx="132.0" cy="146.1" r="7.5"></circle><circle cx="148.0" cy="143.7" r="7.5"></circle><circle cx="164.0" cy="140.3" r="7.5"></circle><circle cx="180.0" cy="136.0" r="7.5"></circle></g>
+</g>
+<g display="{{dScarf}}">
+<path d="M30 128 Q100 158 170 128 L167 142 Q100 172 33 142 Z" fill="#2E9A57"></path>
+<path d="M33 135 Q100 165 167 135" fill="none" stroke="#FFFFFF" opacity="0.75" style="stroke-width: 2.5; stroke-dasharray: 8 7"></path>
+<path d="M128 152 L142 182 L129 185 L119 157 Z" fill="#2E9A57"></path>
+<path d="M131 184 l-1 6 M136 183 l1 6 M141 182 l2 5" stroke="#2E9A57" style="stroke-width: 2; stroke-linecap: round"></path>
+</g>
+
+<g display="{{dLeaf}}" transform="{{leafTf}}">
+<path d="M136 46 C148 26 174 26 182 40 C172 54 150 56 136 46 Z" fill="#43B26B"></path>
+<path d="M136 46 C150 36 166 34 180 40 C170 50 152 52 136 46 Z" fill="#2E9A57" opacity="0.5"></path>
+<path d="M138 46 C152 40 164 38 178 40" fill="none" stroke="#25804A" style="stroke-width: 2; stroke-linecap: round"></path>
+</g>
+
+<g display="{{dHat}}">
+<path d="M56 54 Q82 -10 150 20 Q162 27 152 36 L138 52 Z" fill="url(#mk-hat)"></path>
+<path d="M104 30 Q130 16 150 24 L140 40 Q122 32 104 44 Z" fill="#9E1530" opacity="0.4"></path>
+<path d="M70 40 Q86 14 112 10" fill="none" stroke="#FFFFFF" opacity="0.35" style="stroke-width: 3; stroke-linecap: round"></path>
+<circle cx="155" cy="25" r="12" fill="#FFFFFF"></circle>
+<circle cx="159" cy="30" r="6" fill="#E9E2F0" opacity="0.8"></circle>
+<circle cx="151" cy="20" r="3.5" fill="#FFFFFF"></circle>
+<g fill="#FFFFFF" transform="rotate(-7 100 50)">
+<circle cx="56" cy="50" r="8"></circle><circle cx="70" cy="48" r="8.5"></circle><circle cx="85" cy="47" r="8.5"></circle>
+<circle cx="100" cy="47" r="8.5"></circle><circle cx="115" cy="47" r="8.5"></circle><circle cx="130" cy="48" r="8.5"></circle><circle cx="144" cy="50" r="8"></circle>
+</g>
+<g fill="#E9E2F0" opacity="0.8" transform="rotate(-7 100 50)">
+<circle cx="62" cy="55" r="3"></circle><circle cx="92" cy="54" r="3"></circle><circle cx="122" cy="54" r="3"></circle>
+</g>
+</g>
+
+<g display="{{dHairFlat}}" fill="none" stroke="#3A2117" style="stroke-width: 2.6; stroke-linecap: round">
+<path d="M93 44 C86 40 86 32 92 32 C96 32 96 37 92 37"></path>
+<path d="M100 42 C100 34 106 30 110 34 C113 38 107 41 105 37"></path>
+<path d="M107 44 C114 40 121 42 119 48"></path>
+</g>
+<g display="{{dHairSpiky}}" fill="none" stroke="#3A2117" style="stroke-width: 3.2; stroke-linecap: round">
+<path d="M92 44 Q87 26 84 10"></path>
+<path d="M100 42 Q102 22 100 2"></path>
+<path d="M108 44 Q114 26 118 10"></path>
+<path d="M99 10 L100 4" stroke="#FFFFFF" opacity="0.6" style="stroke-width: 1.4"></path>
+</g>
+
+<g display="{{dEvil}}">
+<path d="M66 54 C48 36 50 12 66 0 C64 20 74 36 88 46 Z" fill="#1A0306" stroke="#FF2D55" style="stroke-width: 1.6"></path>
+<path d="M134 54 C152 36 150 12 134 0 C136 20 126 36 112 46 Z" fill="#1A0306" stroke="#FF2D55" style="stroke-width: 1.6"></path>
+<path d="M60 30 l8 2 M58 20 l8 1 M140 30 l-8 2 M142 20 l-8 1" stroke="#FF2D55" opacity="0.7" style="stroke-width: 1.4; stroke-linecap: round"></path>
+<path d="M28 126 L12 98 L26 106 L22 86 L34 102 L40 86 L42 108 L44 124 Z" fill="#1A0306" stroke="#FF2D55" style="stroke-width: 1.4; stroke-linejoin: round"></path>
+<path d="M172 126 L188 98 L174 106 L178 86 L166 102 L160 86 L158 108 L156 124 Z" fill="#1A0306" stroke="#FF2D55" style="stroke-width: 1.4; stroke-linejoin: round"></path>
+</g>
+
+<g display="{{dCheeks}}">
+<ellipse cx="58" cy="132" rx="12" ry="7" fill="#FF4F7B" opacity="0.4"></ellipse>
+<ellipse cx="142" cy="132" rx="12" ry="7" fill="#FF4F7B" opacity="0.4"></ellipse>
+<path d="M52 134 l4 -6 M58 135 l4 -6 M64 136 l4 -6 M136 136 l4 -6 M142 135 l4 -6 M148 134 l4 -6" stroke="#FF4F7B" opacity="0.65" style="stroke-width: 1.6; stroke-linecap: round"></path>
+</g>
+
+<g display="{{dCute}}">
+<ellipse cx="76" cy="108" rx="11" ry="14" fill="url(#mk-eye)"><animate attributeName="ry" values="14;14;1.5;14" keyTimes="0;0.92;0.96;1" dur="4s" repeatCount="indefinite"></animate></ellipse>
+<ellipse cx="124" cy="108" rx="11" ry="14" fill="url(#mk-eye)"><animate attributeName="ry" values="14;14;1.5;14" keyTimes="0;0.92;0.96;1" dur="4s" repeatCount="indefinite"></animate></ellipse>
+<circle cx="72" cy="101" r="4.6" fill="#FFFFFF"></circle><circle cx="80" cy="115" r="2" fill="#FFFFFF"></circle><circle cx="81" cy="103" r="1.3" fill="#FFFFFF"></circle>
+<circle cx="120" cy="101" r="4.6" fill="#FFFFFF"></circle><circle cx="128" cy="115" r="2" fill="#FFFFFF"></circle><circle cx="129" cy="103" r="1.3" fill="#FFFFFF"></circle>
+<path d="M68 117 Q76 122 84 117 M116 117 Q124 122 132 117" fill="none" stroke="#FFB98A" opacity="0.7" style="stroke-width: 2; stroke-linecap: round"></path>
+<path d="M90 128 Q100 144 110 128 Q100 133 90 128 Z" fill="#7A1E1E"></path>
+<ellipse cx="100" cy="136" rx="5" ry="3" fill="#FF7A98"></ellipse>
+</g>
+
+<g display="{{dTeary}}">
+<path d="M56 86 L84 79 M144 86 L116 79" stroke="#3A2117" style="stroke-width: 3.2; stroke-linecap: round"></path>
+<ellipse cx="76" cy="108" rx="15.5" ry="18.5" fill="url(#mk-eye)"></ellipse>
+<ellipse cx="124" cy="108" rx="15.5" ry="18.5" fill="url(#mk-eye)"></ellipse>
+<ellipse cx="76" cy="118" rx="13" ry="8" fill="#8FD3FF" opacity="0.38"></ellipse>
+<ellipse cx="124" cy="118" rx="13" ry="8" fill="#8FD3FF" opacity="0.38"></ellipse>
+<g>
+<animateTransform attributeName="transform" type="translate" values="0 0;0.9 -0.7;-0.6 0.4;0 0" dur="0.5s" repeatCount="indefinite"></animateTransform>
+<circle cx="69" cy="99" r="6.8" fill="#FFFFFF"></circle><circle cx="84" cy="117" r="3.4" fill="#FFFFFF"></circle><circle cx="85" cy="100" r="2.2" fill="#FFFFFF"></circle><circle cx="69" cy="116" r="1.7" fill="#FFFFFF"></circle>
+<circle cx="117" cy="99" r="6.8" fill="#FFFFFF"></circle><circle cx="132" cy="117" r="3.4" fill="#FFFFFF"></circle><circle cx="133" cy="100" r="2.2" fill="#FFFFFF"></circle><circle cx="117" cy="116" r="1.7" fill="#FFFFFF"></circle>
+</g>
+<path d="M59 120 Q76 136 93 120 Q76 127 59 120 Z" fill="#8FD3FF" opacity="0.95"></path>
+<path d="M107 120 Q124 136 141 120 Q124 127 107 120 Z" fill="#8FD3FF" opacity="0.95"></path>
+<path d="M62 126 q-6 10 0 14 q6 -4 0 -14 Z" fill="#8FD3FF"><animateTransform attributeName="transform" type="translate" values="0 0;-3 34" dur="1s" repeatCount="indefinite"></animateTransform><animate attributeName="opacity" values="1;1;0" keyTimes="0;0.7;1" dur="1s" repeatCount="indefinite"></animate></path>
+<path d="M138 126 q-6 10 0 14 q6 -4 0 -14 Z" fill="#8FD3FF"><animateTransform attributeName="transform" type="translate" values="0 0;3 34" dur="0.85s" repeatCount="indefinite"></animateTransform><animate attributeName="opacity" values="1;1;0" keyTimes="0;0.7;1" dur="0.85s" repeatCount="indefinite"></animate></path>
+<path d="M88 145 Q94 138 100 145 Q106 138 112 145" fill="none" stroke="#3A2117" style="stroke-width: 3; stroke-linecap: round; stroke-linejoin: round"><animateTransform attributeName="transform" type="translate" values="0 0;0 1.2;0 0" dur="0.25s" repeatCount="indefinite"></animateTransform></path>
+</g>
+
+<g display="{{dSus}}">
+<path d="M62 94 L88 98 M112 90 L138 84" stroke="#3A2117" style="stroke-width: 3.5; stroke-linecap: round"></path>
+<ellipse cx="78" cy="112" rx="12" ry="9" fill="#FFFFFF"></ellipse>
+<ellipse cx="124" cy="112" rx="12" ry="9" fill="#FFFFFF"></ellipse>
+<circle cx="86" cy="113" r="5.5" fill="url(#mk-eye)"></circle>
+<circle cx="132" cy="113" r="5.5" fill="url(#mk-eye)"></circle>
+<path d="M64 106 L92 106 M110 106 L138 106" stroke="#3A2117" style="stroke-width: 5; stroke-linecap: round"></path>
+<path d="M92 136 Q103 132 114 128" fill="none" stroke="#3A2117" style="stroke-width: 3; stroke-linecap: round"></path>
+<path d="M158 64 q-8 11 0 15 q8 -4 0 -15 Z" fill="#8FD3FF"><animateTransform attributeName="transform" type="translate" values="0 0;0 6;0 0" dur="1.4s" repeatCount="indefinite"></animateTransform></path>
+</g>
+
+<g display="{{dCrack}}">
+<circle cx="76" cy="108" r="13" fill="#FFFFFF" stroke="#3A2117" style="stroke-width: 2"></circle>
+<circle cx="124" cy="108" r="13" fill="#FFFFFF" stroke="#3A2117" style="stroke-width: 2"></circle>
+<g><animateTransform attributeName="transform" type="translate" values="0 0;-1.5 1;1.5 -1;-1 -1;0 0" dur="0.12s" repeatCount="indefinite"></animateTransform>
+<circle cx="76" cy="108" r="2.2" fill="#3A2117"></circle><circle cx="124" cy="108" r="2.2" fill="#3A2117"></circle>
+</g>
+<path d="M86 138 L92 134 L98 138 L104 134 L110 138 L116 134" fill="none" stroke="#3A2117" style="stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round"></path>
+<path d="M40 82 q-7 10 0 14 q7 -4 0 -14 Z M160 76 q-7 10 0 14 q7 -4 0 -14 Z" fill="#8FD3FF"></path>
+</g>
+
+<g display="{{dEvil}}">
+<path d="M54 86 L96 102 M146 86 L104 102" stroke="#1A0306" style="stroke-width: 7; stroke-linecap: round"></path>
+<path d="M58 100 Q78 90 96 106 Q76 114 58 100 Z" fill="#12060A"></path>
+<path d="M142 100 Q122 90 104 106 Q124 114 142 100 Z" fill="#12060A"></path>
+<g filter="url(#mk-glow)">
+<ellipse cx="80" cy="103" rx="2.6" ry="6.5" fill="#FF2D55"><animate attributeName="opacity" values="1;0.35;1;1;0.6;1" dur="0.5s" repeatCount="indefinite"></animate></ellipse>
+<ellipse cx="120" cy="103" rx="2.6" ry="6.5" fill="#FF2D55"><animate attributeName="opacity" values="1;1;0.4;1;0.7;1" dur="0.5s" repeatCount="indefinite"></animate></ellipse>
+</g>
+<path d="M48 118 Q100 190 152 118 Q100 134 48 118 Z" fill="#1A0306"></path>
+<ellipse cx="100" cy="150" rx="30" ry="9" fill="#FF2D55" opacity="0.45" filter="url(#mk-glow)"><animate attributeName="opacity" values="0.3;0.7;0.3" dur="0.6s" repeatCount="indefinite"></animate></ellipse>
+<polygon points="52,120 148,120 144,128 137,123 131,134 124,126 117,137 110,127 103,138 96,127 89,137 82,126 75,135 68,124 62,131 56,123" fill="#FFF0F2"></polygon>
+<g>
+<animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0" dur="0.28s" repeatCount="indefinite"></animateTransform>
+<polygon points="66,140 72,131 78,146 86,136 93,152 100,140 107,152 114,136 122,146 128,131 134,140 128,150 100,166 72,150" fill="#FFF0F2"></polygon>
+</g>
+<path d="M64 136 q-3 8 0 16 q3 -4 0 -16 Z" fill="#B3122E"><animateTransform attributeName="transform" type="translate" values="0 0;0 22" dur="1.3s" repeatCount="indefinite"></animateTransform><animate attributeName="opacity" values="1;1;0" keyTimes="0;0.75;1" dur="1.3s" repeatCount="indefinite"></animate></path>
+</g>
+
+<g display="{{dNaughty}}">
+<path d="M60 94 L88 99" stroke="#3A2117" style="stroke-width: 3.5; stroke-linecap: round"></path>
+<path d="M110 88 Q124 78 140 84" fill="none" stroke="#3A2117" style="stroke-width: 3.5; stroke-linecap: round"></path>
+<path d="M62 112 Q76 100 90 112" fill="none" stroke="#3A2117" style="stroke-width: 4.5; stroke-linecap: round"></path>
+<path d="M64 116 l-6 4 M70 118 l-3 5" stroke="#3A2117" style="stroke-width: 2; stroke-linecap: round"></path>
+<ellipse cx="124" cy="108" rx="11.5" ry="14.5" fill="url(#mk-eye)"></ellipse>
+<circle cx="119" cy="100" r="4.8" fill="#FFFFFF"></circle>
+<circle cx="128" cy="115" r="2" fill="#FFFFFF"></circle>
+<circle cx="129" cy="102" r="1.3" fill="#FFFFFF"></circle>
+<path d="M146 92 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2 Z" fill="#FFD84D"><animate attributeName="opacity" values="1;0.2;1" dur="0.9s" repeatCount="indefinite"></animate></path>
+<path d="M92 134 Q100 140 106 132" fill="none" stroke="#3A2117" style="stroke-width: 2.6; stroke-linecap: round"></path>
+<circle cx="111" cy="133" r="5.2" fill="#7A1E1E" stroke="#3A2117" style="stroke-width: 2"></circle>
+<circle cx="111" cy="133" r="2" fill="#FF7A98"></circle>
+<text x="126" y="140" fill="#3A2117" style="font: 700 16px 'Fredoka', 'M PLUS Rounded 1c', sans-serif">♪<animateTransform attributeName="transform" type="translate" values="0 0;10 -14;18 -26" dur="1.6s" repeatCount="indefinite"></animateTransform><animate attributeName="opacity" values="0;1;0" dur="1.6s" repeatCount="indefinite"></animate></text>
+<text x="132" y="128" fill="#FF4F7B" style="font: 700 20px 'Fredoka', 'M PLUS Rounded 1c', sans-serif">♫<animateTransform attributeName="transform" type="translate" values="0 0;12 -12;22 -24" dur="1.6s" begin="0.8s" repeatCount="indefinite"></animateTransform><animate attributeName="opacity" values="0;1;0" dur="1.6s" begin="0.8s" repeatCount="indefinite"></animate></text>
+</g>
+
+<g display="{{dStrain}}">
+<path d="M62 92 L86 98 M138 92 L114 98" stroke="#3A2117" style="stroke-width: 3.2; stroke-linecap: round"></path>
+<path d="M64 101 L84 109 L64 117 M136 101 L116 109 L136 117" fill="none" stroke="#3A2117" style="stroke-width: 4; stroke-linecap: round; stroke-linejoin: round"></path>
+<rect x="88" y="127" width="24" height="11" rx="4" fill="#FFFFFF" stroke="#3A2117" style="stroke-width: 2.4"></rect>
+<path d="M94 127 v11 M100 127 v11 M106 127 v11" stroke="#3A2117" style="stroke-width: 1.4"></path>
+<path d="M42 84 q-7 10 0 14 q7 -4 0 -14 Z M160 70 q-7 10 0 14 q7 -4 0 -14 Z" fill="#8FD3FF"></path>
+<path d="M150 46 l6 -6 M158 52 l8 -3 M146 40 l2 -8" stroke="#FF4F7B" style="stroke-width: 2.4; stroke-linecap: round"><animate attributeName="opacity" values="1;0.2;1" dur="0.3s" repeatCount="indefinite"></animate></path>
+</g>
+
+<g display="{{dWhy}}">
+<circle cx="76" cy="108" r="14" fill="#FFFFFF" stroke="#3A2117" style="stroke-width: 2.5"></circle>
+<circle cx="124" cy="108" r="14" fill="#FFFFFF" stroke="#3A2117" style="stroke-width: 2.5"></circle>
+<circle cx="76" cy="108" r="3.2" fill="#3A2117"></circle>
+<circle cx="124" cy="108" r="3.2" fill="#3A2117"></circle>
+<path d="M62 88 L86 92 M138 88 L114 92" stroke="#3A2117" style="stroke-width: 3; stroke-linecap: round"></path>
+<ellipse cx="100" cy="138" rx="7" ry="9" fill="#7A1E1E"></ellipse>
+<text x="162" y="74" fill="#FF4F7B" style="font: 800 32px 'Fredoka', 'M PLUS Rounded 1c', sans-serif">?<animateTransform attributeName="transform" type="translate" values="0 0;0 -6;0 0" dur="0.8s" repeatCount="indefinite"></animateTransform></text>
+<text x="24" y="82" fill="#FF4F7B" style="font: 800 24px 'Fredoka', 'M PLUS Rounded 1c', sans-serif">?<animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0" dur="0.7s" repeatCount="indefinite"></animateTransform></text>
+<text x="150" y="40" fill="#FF8A1F" style="font: 800 20px 'Fredoka', 'M PLUS Rounded 1c', sans-serif">!</text>
+</g>
+
+<g display="{{dSorry}}">
+<path d="M62 92 L86 88 M138 92 L114 88" stroke="#3A2117" style="stroke-width: 3; stroke-linecap: round"></path>
+<path d="M64 101 L84 109 L64 117 M136 101 L116 109 L136 117" fill="none" stroke="#3A2117" style="stroke-width: 4; stroke-linecap: round; stroke-linejoin: round"></path>
+<path d="M90 136 Q95 131 100 136 Q105 131 110 136" fill="none" stroke="#3A2117" style="stroke-width: 3; stroke-linecap: round; stroke-linejoin: round"></path>
+<g transform="rotate(-28 128 74)">
+<rect x="110" y="68" width="36" height="13" rx="5" fill="#F3D3A8"></rect>
+<rect x="122" y="68" width="12" height="13" fill="#E8BE88"></rect>
+<circle cx="116" cy="72" r="0.9" fill="#C99A62"></circle><circle cx="116" cy="77" r="0.9" fill="#C99A62"></circle><circle cx="140" cy="72" r="0.9" fill="#C99A62"></circle><circle cx="140" cy="77" r="0.9" fill="#C99A62"></circle>
+</g>
+<path d="M40 84 q-7 10 0 14 q7 -4 0 -14 Z" fill="#8FD3FF"></path>
+</g>
+
+<g display="{{dSleep}}">
+<path d="M64 110 Q76 118 88 110 M112 110 Q124 118 136 110" fill="none" stroke="#3A2117" style="stroke-width: 3.5; stroke-linecap: round"></path>
+<ellipse cx="100" cy="136" rx="4" ry="5" fill="#7A1E1E"></ellipse>
+<circle cx="114" cy="130" r="6" fill="#CFEFFF" opacity="0.85" stroke="#8FD3FF" style="stroke-width: 1"><animate attributeName="r" values="3;11;3" dur="2.8s" repeatCount="indefinite"></animate></circle>
+<text x="152" y="66" fill="#8A4B35" style="font: 800 24px 'Fredoka', 'M PLUS Rounded 1c', sans-serif">Z<animate attributeName="opacity" values="0;1;0" dur="2.8s" repeatCount="indefinite"></animate></text>
+<text x="172" y="42" fill="#8A4B35" style="font: 800 17px 'Fredoka', 'M PLUS Rounded 1c', sans-serif">z<animate attributeName="opacity" values="0;0;1;0" dur="2.8s" repeatCount="indefinite"></animate></text>
+</g>
+<g display="{{dBeard}}">
+<ellipse cx="100" cy="160" rx="28" ry="12" fill="#E9E2EE"></ellipse>
+<g fill="#FFFFFF"><circle cx="78" cy="153" r="7"></circle><circle cx="88" cy="160" r="7.5"></circle><circle cx="100" cy="163" r="8"></circle><circle cx="112" cy="160" r="7.5"></circle><circle cx="122" cy="153" r="7"></circle><circle cx="94" cy="169" r="5.5"></circle><circle cx="106" cy="169" r="5.5"></circle><circle cx="100" cy="174" r="4"></circle></g>
+</g>
+</g>
+</svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mood":{"editor":"enum","options":["cute","naughty","strain","teary","sus","crack","evil","why","sorry","sleep"],"default":"cute"},"size":{"editor":"int","default":240,"min":40,"max":800,"unit":"px"},"outfit":{"editor":"enum","options":["suit","suitScarf","none"],"default":"suit"},"hat":{"editor":"enum","options":["on","off"],"default":"on"},"hair":{"editor":"enum","options":["none","flat","spiky"],"default":"none"},"$preview":{"width":240,"height":240}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const m = this.props.mood ?? 'cute';
+    const n = Number(this.props.size ?? 240) || 240;
+    const show = (k) => (m === k ? 'inline' : 'none');
+    const anims = {
+      cute: ['translate', '0 0; 0 -8; 0 0', '1.3s'],
+      naughty: ['rotate', '-5 100 184; 5 100 184; -5 100 184', '1.6s'],
+      strain: ['translate', '0 0; 0 -12; 0 0', '0.66s'],
+      teary: ['translate', '0 0; -1.5 0; 1.5 0; 0 0', '0.4s'],
+      sus: ['rotate', '0 100 184; -6 100 184; 0 100 184', '2.4s'],
+      crack: ['translate', '0 0; -2 1; 2 -1; -1.5 -1; 1.5 1; 0 0', '0.14s'],
+      evil: ['translate', '0 0; -4 2; 4 -2; -3 -1; 3 1; 0 -3; 0 0', '0.26s'],
+      why: ['rotate', '-10 100 184; 10 100 184; -10 100 184', '0.8s'],
+      sorry: ['rotate', '0 100 188; 12 100 188; 0 100 188', '1.8s'],
+      sleep: ['translate', '0 0; 0 3; 0 0', '3s']
+    };
+    const a = anims[m] || anims.cute;
+    const labels = { cute: 'Mikkun, cute', naughty: 'Mikkun, winking and whistling', strain: 'Mikkun straining to reach his hat', teary: 'Mikkun, teary', sus: 'Mikkun, suspicious', crack: 'Mikkun, cracking', evil: 'Mikkun, evil', why: 'Mikkun asking why', sorry: 'Mikkun apologizing', sleep: 'Mikkun asleep' };
+    const evil = m === 'evil';
+    const crack = m === 'crack';
+    const outfit = this.props.outfit ?? 'suit';
+    const hatOff = (this.props.hat ?? 'on') === 'off';
+    const hair = this.props.hair ?? 'none';
+    return {
+      px: n + 'px',
+      label: labels[m] || 'Mikkun',
+      animType: a[0],
+      animVals: a[1],
+      animDur: a[2],
+      peel: evil ? 'mk-peel-evil' : 'mk-peel',
+      bellyShade: evil ? '0' : '0.18',
+      dEvil: evil ? 'inline' : 'none',
+      dHat: (evil || hatOff) ? 'none' : 'inline',
+      dHairFlat: (hair === 'flat' && (evil || hatOff)) ? 'inline' : 'none',
+      dHairSpiky: (hair === 'spiky' && (evil || hatOff)) ? 'inline' : 'none',
+      dSuit: outfit !== 'none' ? 'inline' : 'none',
+      suitFill: evil ? '#2A0509' : '#E5384F',
+      beltFill: evil ? '#12060A' : '#3A2117',
+      buckle: evil ? '#FF2D55' : '#FFD84D',
+      trimFill: evil ? '#5E5560' : '#FFFFFF',
+      dScarf: (!evil && outfit === 'suitScarf') ? 'inline' : 'none',
+      dBeard: (!evil && outfit === 'suit') ? 'inline' : 'none',
+      dGloves: outfit !== 'none' ? 'inline' : 'none',
+      footFill: outfit !== 'none' ? '#2A1B14' : '#E0600F',
+      footShine: outfit !== 'none' ? '#8A7A70' : '#FFB060',
+      armFill: outfit !== 'none' ? '#FFFFFF' : '#F27A1E',
+      armLine: outfit !== 'none' ? '#E6DDE8' : '#F27A1E',
+      dLeaf: evil ? 'none' : 'inline',
+      dArms: evil ? 'none' : 'inline',
+      dFeet: evil ? 'none' : 'inline',
+      waveVals: m === 'cute' ? '0 152 118; -30 152 118; 0 152 118' : (m === 'strain' ? '0 152 118; -80 152 118; -60 152 118; -85 152 118; 0 152 118' : '0 152 118; 0 152 118'),
+      waveDur: m === 'strain' ? '0.66s' : '0.9s',
+      dStrain: show('strain'),
+      leafTf: (m === 'sus' || m === 'sorry' || crack) ? 'rotate(38 136 46)' : 'rotate(0 136 46)',
+      dCheeks: (m === 'cute' || m === 'naughty' || m === 'teary' || m === 'sorry' || m === 'why' || m === 'sleep') ? 'inline' : 'none',
+      dNaughty: show('naughty'),
+      dCrackLines: (evil || crack) ? 'inline' : 'none',
+      crackInk: evil ? '#FF8A1F' : '#FF2D55',
+      dCute: show('cute'),
+      dTeary: show('teary'),
+      dSus: show('sus'),
+      dCrack: show('crack'),
+      dWhy: show('why'),
+      dSorry: show('sorry'),
+      dSleep: show('sleep')
+    };
+  }
+}
+</script>
+</body>
+</html>

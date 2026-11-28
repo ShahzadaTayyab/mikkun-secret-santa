@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Teaser, Mikkun asleep</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nosifer&family=DotGothic16&family=M+PLUS+Rounded+1c:wght@400;700;800&family=Gochi+Hand&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#E8590C}a:hover{color:#3A2117}
+button{font-family:inherit}
+@keyframes mk-shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-7px,3px)}40%{transform:translate(7px,-3px)}60%{transform:translate(-5px,-2px)}80%{transform:translate(5px,2px)}}
+.shake{animation:mk-shake .38s linear 2}
+@keyframes mk-glitch{0%,100%{text-shadow:3px 0 #3EF0FF,-3px 0 #FF2D55;transform:translate(0,0)}25%{text-shadow:-4px 0 #3EF0FF,4px 0 #FF2D55;transform:translate(-2px,1px)}50%{text-shadow:2px 0 #3EF0FF,-2px 0 #FF2D55;transform:translate(2px,-1px) skewX(-6deg)}75%{text-shadow:-3px 0 #3EF0FF,3px 0 #FF2D55;transform:translate(-1px,0)}}
+.glitch{animation:mk-glitch .26s steps(2) infinite}
+@keyframes mk-in{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+.rise{animation:mk-in .3s ease-out both}
+@media (prefers-reduced-motion:reduce){.shake,.glitch,.rise{animation:none}}
+</style>
+</helmet>
+<div class="{{rootClass}}" style="width: 390px; height: 844px; position: relative; overflow: hidden; box-sizing: border-box; padding: 20px 20px 28px; display: flex; flex-direction: column; gap: 16px; font-family: 'M PLUS Rounded 1c', sans-serif; color: {{fg}}; background: {{bg}}">
+  <div style="display: flex; align-items: center; justify-content: space-between">
+    <div style="display: flex; flex-direction: column; line-height: 1.05">
+      <span style="font-size: 12px; font-weight: 800; opacity: 0.8">Mikkun's</span>
+      <span style="font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 24px">Secret Santa</span>
+    </div>
+    <span style="padding: 6px 12px; border-radius: 999px; border: 2px solid #FFC0D3; background: #FFFFFF; color: #3A2117; font-size: 13px; font-weight: 800">Sound on</span>
+  </div>
+
+  <div style="position: relative; height: 392px; flex: none">
+    <sc-if value="{{evil}}" hint-placeholder-val="{{ false }}">
+      <p class="glitch" style="position: absolute; left: 0; right: 0; top: 6px; margin: 0; text-align: center; font-family: 'Nosifer', sans-serif; font-size: 30px; line-height: 1.15; color: #FF2D55; z-index: 3">LET ME<br>SLEEP!!!</p>
+    </sc-if>
+    <sc-if value="{{calm}}" hint-placeholder-val="{{ true }}">
+      <div class="rise" style="position: absolute; left: 50%; top: 6px; transform: translateX(-50%); padding: 8px 16px; border-radius: 18px; background: #FFFFFF; border: 2px solid #FFC0D3; white-space: nowrap; text-align: center; z-index: 3">
+        <div style="font-size: 16px; font-weight: 800; color: #3A2117">{{bubbleJa}}</div>
+        <div style="font-size: 12px; color: #8A4B35">{{bubbleEn}}</div>
+      </div>
+    </sc-if>
+    <button onClick="{{tap}}" aria-label="Tap Mikkun" style="position: absolute; left: 85px; top: 70px; width: 220px; height: 220px; padding: 0; border: 0; background: transparent; cursor: pointer; z-index: 1">
+      <dc-import name="Mikkun" mood="{{mood}}" size="220" hint-size="220px,220px"></dc-import>
+    </button>
+    <svg viewBox="0 0 390 180" width="390" height="180" aria-hidden="true" style="position: absolute; left: -20px; top: 222px; z-index: 2">
+      <defs>
+        <pattern id="quilt" width="28" height="28" patternUnits="userSpaceOnUse">
+          <rect width="28" height="28" fill="#FF7FA3"></rect>
+          <rect width="14" height="14" fill="#FF9CB8"></rect>
+          <rect x="14" y="14" width="14" height="14" fill="#FF9CB8"></rect>
+        </pattern>
+      </defs>
+      <path d="M18 40 Q60 30 100 42 Q150 30 195 42 Q245 30 290 42 Q335 30 372 40 L390 180 L0 180 Z" fill="url(#quilt)"></path>
+      <path d="M18 40 Q60 30 100 42 Q150 30 195 42 Q245 30 290 42 Q335 30 372 40" fill="none" stroke="#E85A84" style="stroke-width: 3"></path>
+      <rect x="34" y="8" width="322" height="26" rx="8" fill="#C27C45"></rect>
+      <rect x="34" y="26" width="322" height="8" rx="4" fill="#9C5A2C"></rect>
+      <rect x="34" y="8" width="322" height="5" rx="2.5" fill="#E2A066"></rect>
+      <circle cx="66" cy="-4" r="13" fill="#FF8A1F"></circle>
+      <circle cx="90" cy="-2" r="11" fill="#FF9A33"></circle>
+      <circle cx="78" cy="-20" r="11" fill="#FFA845"></circle>
+      <path d="M78 -31 q6 -6 12 -2" fill="none" stroke="#43B26B" style="stroke-width: 3; stroke-linecap: round"></path>
+      <rect x="292" y="-18" width="30" height="26" rx="6" fill="#FFFFFF" stroke="#E85A84" style="stroke-width: 2"></rect>
+      <path d="M322 -10 q10 2 0 12" fill="none" stroke="#E85A84" style="stroke-width: 2.5"></path>
+      <path d="M300 -26 q4 -6 0 -12 M310 -26 q4 -6 0 -12" fill="none" stroke="#D9B7C2" style="stroke-width: 2; stroke-linecap: round"></path>
+    </svg>
+  </div>
+
+  <div style="background: {{cardBg}}; border: 2px solid {{cardLine}}; border-radius: 24px; padding: 18px 20px; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center">
+    <span style="font-size: 14px; font-weight: 800">Registration opens in</span>
+    <span style="font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 46px; line-height: 1.1; font-variant-numeric: tabular-nums">2d 14:22:09</span>
+    <span style="font-size: 12px; opacity: 0.8">Thursday, December 3</span>
+  </div>
+
+  <div style="display: flex; flex-direction: column; align-items: center; gap: 8px">
+    <span style="font-size: 15px; font-weight: 800">Tap Mikkun 5 times…</span>
+    <div style="display: flex; gap: 8px" aria-label="{{tapsLabel}}">
+      <sc-for list="{{dots}}" as="d" hint-placeholder-count="5">
+        <span style="width: 14px; height: 14px; border-radius: 50%; background: {{d.fill}}; border: 2px solid #FF8A1F"></span>
+      </sc-for>
+    </div>
+    <span style="font-size: 12px; opacity: 0.8">Go on. He won't mind. Probably.</span>
+  </div>
+
+  <a href="Join.dc.html" style="margin-top: auto; min-height: 56px; border-radius: 999px; background: #FF8A1F; color: #3A2117; text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.2; box-shadow: 0 5px 0 #E8590C; font-weight: 800; font-size: 17px">
+    Peek at registration
+    <span style="font-size: 12px; font-weight: 700">Opens Thursday</span>
+  </a>
+
+  <sc-if value="{{flash}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: #FFFFFF; z-index: 20"></div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { taps: 0, evil: false, flash: false };
+    this.timers = [];
+  }
+  componentWillUnmount() {
+    this.timers.forEach((t) => clearTimeout(t));
+  }
+  later(fn, ms) {
+    this.timers.push(setTimeout(fn, ms));
+  }
+  renderVals() {
+    const { taps, evil, flash } = this.state;
+    const sweetBg = 'radial-gradient(#FFC9DA 2.5px, transparent 3px) 0 0 / 22px 22px, #FFE6EF';
+    const scaryBg = 'radial-gradient(circle at 50% 30%, #4A0812 0%, #12060A 70%)';
+    let mood = 'sleep';
+    let bubbleJa = 'Zzz…';
+    let bubbleEn = 'Mikkun is napping in the kotatsu';
+    if (taps >= 1 && taps <= 2) { mood = 'teary'; bubbleJa = 'Mmm… five more minutes…'; bubbleEn = 'Onegai…'; }
+    if (taps >= 3) { mood = 'sus'; bubbleJa = '…what do you want?'; bubbleEn = 'Hmm…'; }
+    if (evil) mood = 'evil';
+    return {
+      evil,
+      calm: !evil,
+      flash,
+      mood,
+      bubbleJa,
+      bubbleEn,
+      rootClass: evil ? 'shake' : '',
+      bg: evil ? scaryBg : sweetBg,
+      fg: evil ? '#FFD7DE' : '#3A2117',
+      cardBg: evil ? '#1E0A0F' : '#FFFFFF',
+      cardLine: evil ? '#FF2D55' : '#FFC0D3',
+      tapsLabel: taps + ' of 5 taps',
+      dots: [0, 1, 2, 3, 4].map((i) => ({ fill: (evil || i < taps) ? '#FF8A1F' : '#FFFFFF' })),
+      tap: () => {
+        if (this.state.evil) return;
+        const n = this.state.taps + 1;
+        if (n >= 5) {
+          this.setState({ taps: 5, evil: true, flash: true });
+          this.later(() => this.setState({ flash: false }), 120);
+          this.later(() => this.setState({ evil: false, taps: 0 }), 2200);
+        } else {
+          this.setState({ taps: n });
+        }
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

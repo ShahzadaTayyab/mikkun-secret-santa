@@ -1,0 +1,5 @@
+# Minimal config for the Supabase CLI (used by .github/workflows/database.yml).
+project_id = "mikkun-secret-santa"
+
+[db]
+major_version = 17

@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+/* Design tokens from design/HANDOFF.md ("Look"). */
+@theme {
+  --color-bg: #FFE6EF;
+  --color-dot: #FFC9DA;
+  --color-ink: #3A2117;
+  --color-muted: #8A4B35;
+  --color-mikan: #FF8A1F;
+  --color-mikan-shadow: #E8590C;
+  --color-strawberry: #FF4F7B;
+  --color-line: #FFC0D3;
+  --color-tear: #8FD3FF;
+  --color-ribbon: #FFD84D;
+
+  --color-scary-deep: #12060A;
+  --color-scary-edge: #5A0A16;
+  --color-blood: #FF2D55;
+  --color-pale: #FFD7DE;
+  --color-glitch: #3EF0FF;
+
+  --font-heading: "Fredoka", "M PLUS Rounded 1c", sans-serif;
+  --font-body: "M PLUS Rounded 1c", sans-serif;
+  --font-evil: "Nosifer", sans-serif;
+  --font-terminal: "DotGothic16", monospace;
+  --font-tag: "Gochi Hand", cursive;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-family: var(--font-body);
+  color: var(--color-ink);
+  background: radial-gradient(var(--color-dot) 2.5px, transparent 3px) 0 0 / 22px 22px, var(--color-bg);
+}
+button { font-family: inherit; }
+
+.bg-sweet { background: radial-gradient(#FFC9DA 2.5px, transparent 3px) 0 0 / 22px 22px, #FFE6EF; color: var(--color-ink); }
+.bg-scary { background: radial-gradient(circle at 50% 38%, #5A0A16 0%, #12060A 66%); color: var(--color-pale); }
+
+/* Pill button: >= 56px tall, solid 5px drop shadow in a darker shade. */
+.btn-pill {
+  min-height: 56px; border: 0; border-radius: 999px; padding: 0 22px; cursor: pointer;
+  font-family: var(--font-heading); font-size: 19px; font-weight: 700; color: var(--color-ink);
+  background: var(--btn-bg, var(--color-mikan)); box-shadow: 0 5px 0 var(--btn-shadow, var(--color-mikan-shadow));
+  transition: transform .08s, box-shadow .08s;
+}
+.btn-pill:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--btn-shadow, var(--color-mikan-shadow)); }
+.btn-pill:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; }
+
+/* The evil flip (design/screens/Transform.dc.html). */
+@keyframes mk-shake { 0%,100% { transform: translate(0,0) } 20% { transform: translate(-8px,4px) rotate(-.6deg) } 40% { transform: translate(8px,-4px) rotate(.6deg) } 60% { transform: translate(-6px,-3px) } 80% { transform: translate(6px,3px) } }
+.mk-shake { animation: mk-shake .3s linear 3; }
+@keyframes mk-tremble { 0%,100% { transform: translate(0,0) } 25% { transform: translate(-2px,1px) } 50% { transform: translate(2px,-1px) } 75% { transform: translate(-1px,-1px) } }
+.mk-tremble { animation: mk-tremble .12s linear infinite; }
+@keyframes mk-glitch { 0%,100% { text-shadow: 4px 0 #3EF0FF,-4px 0 #FF2D55; transform: translate(0,0) } 20% { text-shadow: -5px 0 #3EF0FF,5px 0 #FF2D55; transform: translate(-3px,2px) skewX(-8deg) } 40% { clip-path: inset(10% 0 55% 0); transform: translate(6px,0) } 60% { clip-path: inset(60% 0 5% 0); transform: translate(-6px,0) } 80% { clip-path: none; text-shadow: 3px 0 #3EF0FF,-3px 0 #FF2D55; transform: translate(2px,-2px) } }
+.mk-glitch { animation: mk-glitch .32s steps(2) infinite; }
+@keyframes mk-in { from { transform: translateY(12px) scale(.9); opacity: 0 } to { transform: none; opacity: 1 } }
+.mk-rise { animation: mk-in .3s cubic-bezier(.2,1.5,.4,1) both; }
+@keyframes mk-flip { 0% { transform: rotate(0) } 30% { transform: rotate(-22deg) translateY(4px) } 55% { transform: rotate(28deg) translateY(-12px) } 75% { transform: rotate(-8deg) } 100% { transform: rotate(0) } }
+.mk-headflip { transform-origin: 50% 85%; animation: mk-flip .8s cubic-bezier(.3,1.4,.4,1); }
+@keyframes mk-fall { 0% { transform: translate(0,0) rotate(0) } 30% { transform: translate(40px,-46px) rotate(35deg) } 100% { transform: translate(110px,270px) rotate(210deg); opacity: 0 } }
+.mk-fall-hat { transform-box: fill-box; transform-origin: center; animation: mk-fall 1s cubic-bezier(.4,0,.8,.6) forwards; }
+@keyframes mk-fade { from { opacity: 0 } to { opacity: 1 } }
+@keyframes mk-fade-out { from { opacity: 1 } to { opacity: 0 } }
+
+/* Reduced motion: shakes and glitches become simple fades. */
+@media (prefers-reduced-motion: reduce) {
+  .mk-shake, .mk-tremble, .mk-headflip { animation: none; }
+  .mk-glitch, .mk-rise { animation: mk-fade .3s ease-out both; text-shadow: 3px 0 #3EF0FF, -3px 0 #FF2D55; }
+  .mk-fall-hat { animation: mk-fade-out .4s ease-out forwards; }
+}

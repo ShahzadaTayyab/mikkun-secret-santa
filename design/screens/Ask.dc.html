@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mikkun asks your person a question</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nosifer&family=DotGothic16&family=M+PLUS+Rounded+1c:wght@400;700;800&family=Gochi+Hand&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#E8590C}a:hover{color:#3A2117}
+button,input{font-family:inherit}
+@keyframes mk-drop{0%{transform:translateY(-80px);opacity:0}60%{transform:translateY(6px);opacity:1}100%{transform:none;opacity:1}}
+.drop{animation:mk-drop .5s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes mk-in{from{transform:translateY(14px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+.rise{animation:mk-in .35s cubic-bezier(.2,1.4,.4,1) both}
+@media (prefers-reduced-motion:reduce){.drop,.rise{animation:none}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; box-sizing: border-box; padding: 18px 20px 24px; display: flex; flex-direction: column; gap: 14px; font-family: 'M PLUS Rounded 1c', sans-serif; color: #3A2117; background: radial-gradient(#FFC9DA 2.5px, transparent 3px) 0 0 / 22px 22px, #FFE6EF">
+  <div class="drop" style="display: flex; align-items: center; gap: 10px; background: #3A2117; color: #FFE6EF; border-radius: 18px; padding: 10px 14px">
+    <span style="width: 10px; height: 10px; border-radius: 50%; background: #FF8A1F; flex: none"></span>
+    <span style="font-size: 14px; font-weight: 800">Mikkun has a question for you</span>
+  </div>
+
+  <sc-if value="{{incoming}}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; justify-content: center; height: 230px; align-items: center">
+      <dc-import name="Mikkun" mood="naughty" size="220" hint-size="220px,220px"></dc-import>
+    </div>
+    <div class="rise" style="background: #FFFFFF; border: 2px solid #FFC0D3; border-radius: 22px; padding: 14px 16px">
+      <div style="font-size: 13px; font-weight: 800; color: #8A4B35">Psst! Someone wants to know…</div>
+      <div style="font-family: 'Fredoka', sans-serif; font-size: 30px; font-weight: 700; line-height: 1.15; margin-top: 4px">Cozy or cute?</div>
+      <div style="font-size: 12px; color: #8A4B35; margin-top: 4px">Answer fast. They're very impatient. Hehe.</div>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+      <sc-for list="{{options}}" as="o" hint-placeholder-count="3">
+        <button onClick="{{o.pick}}" style="min-height: 56px; border: 0; border-radius: 18px; background: #FF8A1F; color: #3A2117; box-shadow: 0 4px 0 #E8590C; font-family: 'Fredoka', sans-serif; font-size: 19px; font-weight: 700; cursor: pointer">{{o.label}}</button>
+      </sc-for>
+    </div>
+    <div style="display: flex; gap: 8px">
+      <label style="flex: 1; display: flex">
+        <span style="position: absolute; left: -9999px">Or type your answer</span>
+        <input placeholder="…or type it" style="flex: 1; min-height: 46px; box-sizing: border-box; border-radius: 12px; border: 2px solid #FFD3E0; padding: 0 10px; font-size: 16px; color: #3A2117; background: #FFFFFF">
+      </label>
+      <button onClick="{{typed}}" style="min-height: 46px; padding: 0 14px; border: 0; border-radius: 12px; background: #3A2117; color: #FFE6EF; font-size: 14px; font-weight: 800; cursor: pointer">Send</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{answered}}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; justify-content: center; height: 230px; align-items: center">
+      <dc-import name="Mikkun" mood="cute" size="220" hint-size="220px,220px"></dc-import>
+    </div>
+    <div class="rise" style="background: #FFFFFF; border: 2px solid #FFC0D3; border-radius: 22px; padding: 14px 16px">
+      <div style="font-family: 'Fredoka', sans-serif; font-size: 24px; font-weight: 600; line-height: 1.25">Arigatou! "{{answer}}". I'll pass it on… in my own way. Hehe~</div>
+      <div style="font-size: 13px; color: #8A4B35; margin-top: 6px">Who asked? Mikkun will never tell.</div>
+    </div>
+    <div style="background: rgba(255,255,255,0.7); border-radius: 16px; padding: 10px 12px; font-size: 12px; color: #8A4B35; line-height: 1.5">Your Santa gets Mikkun's version of your answer, not a chat with you. Nobody else sees it.</div>
+    <button onClick="{{again}}" style="min-height: 48px; border: 2px solid #FFC0D3; border-radius: 999px; background: #FFFFFF; color: #3A2117; font-size: 15px; font-weight: 800; cursor: pointer">Replay</button>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { answer: '' };
+  }
+  renderVals() {
+    const { answer } = this.state;
+    const pick = (a) => () => this.setState({ answer: a });
+    return {
+      incoming: !answer,
+      answered: !!answer,
+      answer,
+      options: [{ label: 'Cozy', pick: pick('Cozy') }, { label: 'Cute', pick: pick('Cute') }, { label: 'Both!!', pick: pick('Both!!') }],
+      typed: () => this.setState({ answer: 'cozy forever' }),
+      again: () => this.setState({ answer: '' })
+    };
+  }
+}
+</script>
+</body>
+</html>
