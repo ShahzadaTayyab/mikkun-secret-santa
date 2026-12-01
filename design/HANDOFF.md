@@ -130,3 +130,13 @@ Steps 1–5 must be live before draw night. Steps 6–7 can follow.
 - Data is wiped 14 days after exchange day: admin "Wipe all data" button; the keep-alive workflow fails (GitHub emails a reminder) once the wipe is due.
 - Backups: `npm run backup` on the organizer's laptop only. Never committed, never a workflow artifact.
 - Security: HTTPS, Supabase encryption at rest, RLS on every table with no policies, all access through security-definer RPCs. No extra crypto.
+
+## Build progress (Dec 1) — read this first in a new session
+
+- **Done and on `main`:** steps 1–3. Vite app, Supabase migrations + SQL tests (`supabase/tests`), deploy / database / keep-alive workflows, Mikkun component (`src/components/mikkun`, generated from `design/screens/Mikkun.dc.html` by `npm run port:mikkun`), `useEvilFlip()`, `#/dev/mikkun` lab, invite code, Teaser, Join, Wishlist, Santa HQ (admin), FAQ + menu.
+- **Placeholders to replace:** `src/screens/ComingSoon.tsx` — `DealSoon` (step 4), `WaitingSoon` and `BoxSoon` (step 5). Until step 4 ships nobody can finish the deal, so the draw stays blocked.
+- **Next:** step 4, the secret deal (port `design/screens/Deal.dc.html`; the chat stays on the phone; at the end call `api.finishDeal()` with at most one nudge, 0.5 for "pick them", 2 for "hate them", or nothing for skip). Registration opens about Dec 3.
+- **Then:** step 5 (waiting room, live draw night with Supabase Realtime, unwrap), 6 (hints + Gemini Edge Function), 7 (exchange-day TV), 8 (test checklist).
+- **All RPCs already exist** (`supabase/migrations`, typed wrappers in `src/lib/api.ts`), including the draw, board, hints, guesses, forgive votes and TV reveal. New screens mostly just call them.
+- **Supabase project not created yet.** The organizer will do the README "One-time setup". Until then the live site shows a "still getting dressed" page, and the Database workflow skips the migration.
+- **Testing without Supabase:** load the migrations into a local Postgres, run `node scripts/dev-api.mjs`, and start Vite with `VITE_SUPABASE_URL=http://localhost:54321 VITE_SUPABASE_PUBLISHABLE_KEY=dev` (see README). Check every screen at 360px wide.
