@@ -18,6 +18,11 @@ end $$;
 create table t.tok (name text primary key, id uuid, token text);
 create function t.tk(n text) returns text language sql as $$ select token from t.tok where name = n $$;
 create function t.pid(n text) returns uuid language sql as $$ select id from public.participants where first_name = n $$;
+-- Every table's rows, sorted, so two snapshots compare equal whatever the row order.
+create function t.norm(tabs jsonb) returns jsonb language sql as $$
+  select coalesce(jsonb_object_agg(k, (select coalesce(jsonb_agg(x order by x::text), '[]') from jsonb_array_elements(v) x)), '{}')
+    from jsonb_each(tabs) e(k, v)
+$$;
 
 \echo '1. setup, invite code, admin join during teaser'
 select app_private.setup_event('mikan-test 2026', 'Tayyab');
@@ -66,6 +71,10 @@ select t.fails(format($$ select public.save_wishlist_item(%L, %L, 'hijack', 100)
 select public.mark_wishlist_done(t.tk(name)) from t.tok;
 
 \echo '5. deal nudges + draw readiness'
+select public.admin_add_person(t.tk('Tayyab'), 'Ghost');
+select public.admin_remove_person(t.tk('Tayyab'), t.pid('Ghost'));
+select t.ok(exists (select 1 from app_private.snapshots where reason = 'before removing Ghost'
+                     and data->'tables'->'participants' @> '[{"first_name": "Ghost"}]'), 'snapshot before removing a person');
 select public.admin_add_exclusion(t.tk('Tayyab'), t.pid('Aiko'), t.pid('Kenji'), 'couple');
 select public.admin_add_exclusion(t.tk('Tayyab'), t.pid('Mei'), t.pid('Ryo'), 'same desk');
 select t.fails($$ select public.finish_deal(t.tk('Mei'), t.pid('Mei'), 2) $$, 'bad_target');
@@ -93,9 +102,12 @@ select t.ok(not exists (
   'overview has no match/nudge fields');
 
 \echo '7. the draw'
+create temp table nudges_before as select count(*) n from public.nudges;
 select t.ok((public.admin_run_draw(t.tk('Tayyab'))->>'people')::int = 12, 'draw ran');
 select t.fails($$ select public.admin_run_draw(t.tk('Tayyab')) $$, 'already_drawn');
-select t.ok((select count(*) from public.nudges) = 0, 'nudges deleted in the draw');
+select t.ok((select count(*) from public.nudges) = (select n from nudges_before) and (select n from nudges_before) = 2, 'nudges kept after the draw');
+select t.ok((select jsonb_array_length(data->'tables'->'assignments') = 0 and jsonb_array_length(data->'tables'->'participants') = 12
+               from app_private.snapshots where reason = 'before draw'), 'snapshot taken before the draw');
 select t.ok((select count(*) from public.assignments) = 12, '12 assignments');
 select t.ok(not exists (select 1 from public.assignments where giver_id = receiver_id), 'nobody gets themselves');
 select t.ok(not exists (select 1 from public.assignments a join public.exclusions x
@@ -186,6 +198,51 @@ select t.ok(not exists (
    where n.nspname = 'public' and p.prosecdef
      and not exists (select 1 from unnest(p.proconfig) c where c like 'search_path=%')),
   'every security definer function pins search_path');
+
+\echo '13b. snapshots, backup download, restore'
+select t.fails($$ select public.admin_download_backup(t.tk('Haruka')) $$, 'not_admin');
+select t.fails($$ select public.admin_backups(t.tk('Haruka')) $$, 'not_admin');
+create temp table bk as select public.admin_download_backup(t.tk('Tayyab')) b;
+select t.ok((select b ? 'about' and b->>'app' = 'mikkun-secret-santa' from bk), 'backup has about');
+select t.ok((select not (b->'tables' ? 'sessions') from bk), 'backup has no sessions');
+select t.ok((select bool_and(x->'pin_hash' = 'null') from bk, jsonb_array_elements(b->'tables'->'participants') x), 'backup has no PIN hashes');
+select t.ok((select jsonb_array_length(b->'tables'->'assignments') = 12 and jsonb_array_length(b->'tables'->'nudges') = 2 from bk), 'backup has pairs and nudges');
+select t.ok((select b->'tables'->'admin_audit' @> '[{"action": "download_backup"}]' from bk), 'download is logged (and in the file)');
+select t.ok(public.admin_backups(t.tk('Tayyab'))->>'last_download_at' is not null, 'last download time shown');
+select t.ok(jsonb_array_length(public.admin_backups(t.tk('Tayyab'))->'snapshots') >= 2, 'snapshots listed');
+-- Snapshot round trip: change things, restore, everything is back exactly.
+create temp table snap as select app_private.take_snapshot('test') id, t.norm(app_private.snapshot_data()->'tables') d;
+delete from public.wishlist_items where participant_id = t.pid('Haruka');
+update public.participants set first_name = 'Broken' where first_name = 'Kenji';
+select t.ok(app_private.restore_snapshot((select id from snap)) like 'restored % tables. The state from before is snapshot %', 'restore_snapshot runs');
+select t.ok(t.norm(app_private.snapshot_data()->'tables') = (select d from snap), 'snapshot restore is exact');
+select t.ok(exists (select 1 from app_private.snapshots where reason = 'before restore'), 'restore snapshots the state first');
+-- File round trip: wipe, restore the downloaded file, everything but PINs and sessions is back.
+update public.event set exchange_at = now() - interval '15 days';
+select public.admin_wipe_all(t.tk('Tayyab'), 'WIPE');
+select t.ok((select count(*) from public.participants) = 0, 'wiped before the file restore');
+select app_private.restore_from_backup((select b from bk));
+select t.ok(t.norm((app_private.snapshot_data()->'tables') - 'sessions') = (select t.norm(b->'tables') from bk), 'file restore is exact');
+select t.ok((select count(*) from public.assignments) = 12, 'pairs are back');
+select t.fails($$ select public.get_me(t.tk('Tayyab')) $$, 'not_logged_in');
+update t.tok set token = public.join('MIKANTEST2026', t.pid('Tayyab'), '1234')->>'token' where name = 'Tayyab';
+select t.ok((public.get_me(t.tk('Tayyab'))->>'is_admin')::boolean, 'after a file restore you just set a new PIN');
+select t.fails($$ select app_private.restore_from_backup('{"tables": {}}') $$, 'not a Mikkun backup: it needs tables.event with exactly one row');
+-- Daily snapshot through ping(): at most one per 20 hours, newest 30 kept.
+update app_private.snapshots set taken_at = now() - interval '21 hours';
+select public.ping();
+select public.ping();
+select t.ok((select count(*) from app_private.snapshots where reason = 'daily') = 1, 'ping takes one daily snapshot');
+insert into app_private.snapshots (taken_at, reason, size_bytes, data)
+  select now() - make_interval(days => i), 'daily', 2, '{}' from generate_series(1, 35) i;
+select app_private.take_snapshot('daily');
+select t.ok((select count(*) from app_private.snapshots where reason = 'daily') = 30, 'only the newest 30 daily snapshots kept');
+select t.ok(exists (select 1 from app_private.snapshots where reason = 'before draw'), 'event snapshots are not pruned');
+set role anon;
+select t.fails($$ select app_private.restore_snapshot(1) $$, 'permission denied for schema app_private');
+select t.fails($$ select * from app_private.snapshots $$, 'permission denied for schema app_private');
+select t.ok((public.ping()->>'ok')::boolean, 'anon can still ping');
+reset role;
 
 \echo '14. wipe'
 select t.fails($$ select public.admin_wipe_all(t.tk('Tayyab'), 'please') $$, 'type_wipe_to_confirm');
