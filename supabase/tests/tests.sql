@@ -356,6 +356,22 @@ select t.ok(not exists (
      and not exists (select 1 from unnest(p.proconfig) c where c like 'search_path=%')),
   'every security definer function pins search_path');
 
+\echo '13a. every write has a WHERE (Supabase refuses UPDATE/DELETE without one: pg-safeupdate)'
+select t.ok(not exists (
+  select 1
+    from pg_proc p join pg_namespace n on n.oid = p.pronamespace,
+         regexp_split_to_table(p.prosrc, ';') stmt
+   where n.nspname in ('public', 'app_private')
+     and stmt ~* '(^|[^a-z_])(update\s+[a-z_.]+\s+set|delete\s+from\s+[a-z_.%]+)'
+     and stmt !~* '\swhere\s'
+     and stmt !~* 'on\s+conflict'
+), 'no UPDATE or DELETE without WHERE in any function: ' || coalesce((
+  select string_agg(distinct p.proname, ', ')
+    from pg_proc p join pg_namespace n on n.oid = p.pronamespace,
+         regexp_split_to_table(p.prosrc, ';') stmt
+   where n.nspname in ('public', 'app_private')
+     and stmt ~* '(^|[^a-z_])(update\s+[a-z_.]+\s+set|delete\s+from\s+[a-z_.%]+)'
+     and stmt !~* '\swhere\s' and stmt !~* 'on\s+conflict'), ''));
 \echo '13b. snapshots, backup download, restore'
 select t.fails($$ select public.admin_download_backup(t.tk('Haruka')) $$, 'not_admin');
 select t.fails($$ select public.admin_backups(t.tk('Haruka')) $$, 'not_admin');
