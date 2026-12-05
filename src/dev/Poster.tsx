@@ -52,35 +52,35 @@ function StoryPoster() {
     <div className="relative flex h-[1350px] w-[1080px] flex-col items-center px-20 pt-12 text-center">
       <span className="font-heading text-[50px] font-semibold text-muted">Mikkun&rsquo;s</span>
       <span className="font-heading text-[120px] font-bold leading-[0.95]">Secret Santa</span>
-      <span className="mt-5 rounded-full bg-strawberry px-10 py-4 font-heading text-[56px] font-bold text-white shadow-[0_9px_0_#C9284F]">
-        Registration is OPEN!
+      <span className="mt-5 rounded-full bg-strawberry px-10 py-4 font-heading text-[50px] font-bold text-white shadow-[0_9px_0_#C9284F]">
+        Opens Sun Dec 6, 00:00
       </span>
 
       <div className="relative mt-2 flex w-full items-end justify-center">
-        <div className="absolute left-[20px] top-[30px] rotate-[-5deg] rounded-[28px] border-[3px] border-line bg-white px-6 py-3 text-left shadow-[0_7px_0_#FFC0D3]">
-          <div className="font-heading text-[36px] font-bold">Zzz… mikan mochi…</div>
-          <div className="text-[24px] text-muted">tap me 5 times. or don&rsquo;t. onegai~</div>
+        <div className="absolute left-[10px] top-[24px] rotate-[-5deg] rounded-[28px] border-[3px] border-line bg-white px-6 py-3 text-left shadow-[0_7px_0_#FFC0D3]">
+          <div className="font-heading text-[38px] font-bold">Hehe~ I&rsquo;m your host!</div>
+          <div className="text-[25px] text-muted">come join, onegai~ I made it kawaii for you</div>
         </div>
-        <Mikkun mood="sleep" size={400} />
-        <div className="absolute bottom-[10px] right-[30px] flex flex-col items-center rounded-[28px] bg-scary-deep px-5 pb-3 pt-2 shadow-[0_7px_0_#3A0610]">
-          <Mikkun mood="evil" size={150} hat="off" hair="spiky" />
-          <span className="text-[22px] font-extrabold text-[#FFB3C3]">…or meet him</span>
+        <Mikkun mood="naughty" size={400} />
+        <div className="absolute bottom-[14px] right-[20px] flex flex-col items-center rounded-[28px] border-[3px] border-[#FF9DB8] bg-white px-4 pb-3 pt-1 shadow-[0_7px_0_#FFC0D3]">
+          <Mikkun mood="angry" size={150} animated={false} />
+          <span className="text-[22px] font-extrabold text-[#E0102F]">don&rsquo;t tap me 5 times!</span>
         </div>
       </div>
 
       <div className="mt-3 w-full rounded-[40px] border-[3px] border-mikan bg-[#FFF8EE] px-12 py-7 text-left shadow-[0_8px_0_#FFC79A]">
-        <div className="font-heading text-[48px] font-bold">Today&rsquo;s mission~</div>
-        <ol className="m-0 mt-3 flex list-none flex-col gap-3 p-0 text-[36px] font-bold leading-snug">
-          <li><span className="text-mikan-shadow">1.</span> Open the link, type the secret code</li>
-          <li><span className="text-mikan-shadow">2.</span> Type your first name, pick a 4-digit PIN</li>
-          <li><span className="text-mikan-shadow">3.</span> Add 3 to 5 wishes, ¥3,000 max each</li>
+        <div className="font-heading text-[48px] font-bold">How to join~</div>
+        <ol className="m-0 mt-3 flex list-none flex-col gap-3 p-0 text-[35px] font-bold leading-snug">
+          <li><span className="text-mikan-shadow">1.</span> Tap the link, type the secret code</li>
+          <li><span className="text-mikan-shadow">2.</span> Your first name + a 4-digit PIN</li>
+          <li><span className="text-mikan-shadow">3.</span> Add 3 or more wishes (¥3,000 max)</li>
+          <li><span className="text-mikan-shadow">4.</span> Play with Mikkun, explore the app!</li>
         </ol>
-        <div className="mt-4 text-[28px] text-muted">Then Mikkun has a secret deal for you… ehehe. Kawaii gifts only, onegai shimasu!</div>
       </div>
 
       <div className="mt-auto mb-10 flex flex-col items-center gap-1">
         <span className="font-heading text-[44px] font-bold">mikkun-santa.vercel.app</span>
-        <span className="text-[28px] font-extrabold text-muted">Secret code: in the group chat · Takes 2 minutes</span>
+        <span className="text-[28px] font-extrabold text-muted">Secret code: in the message · Takes 2 minutes</span>
       </div>
     </div>
   );
