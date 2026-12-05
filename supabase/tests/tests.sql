@@ -286,7 +286,7 @@ select t.ok(exists (select 1 from app_private.snapshots where reason = 'before r
 -- File round trip: wipe, restore the downloaded file, everything but PINs and sessions is back.
 update public.event set exchange_at = now() - interval '15 days';
 select public.admin_wipe_all(t.tk('Tayyab'), 'WIPE');
-select t.ok((select count(*) from public.participants) = 0, 'wiped before the file restore');
+select t.ok((select count(*) from public.participants) = 0 and (select count(*) from app_private.snapshots) = 0, 'wiped before the file restore (snapshots too)');
 select app_private.restore_from_backup((select b from bk));
 select t.ok(t.norm((app_private.snapshot_data()->'tables') - 'sessions') = (select t.norm(b->'tables') from bk), 'file restore is exact');
 select t.ok((select count(*) from public.assignments) = 12, 'pairs are back');
@@ -299,23 +299,42 @@ update app_private.snapshots set taken_at = now() - interval '21 hours';
 select public.ping();
 select public.ping();
 select t.ok((select count(*) from app_private.snapshots where reason = 'daily') = 1, 'ping takes one daily snapshot');
+select app_private.take_snapshot('before something risky');
 insert into app_private.snapshots (taken_at, reason, size_bytes, data)
   select now() - make_interval(days => i), 'daily', 2, '{}' from generate_series(1, 35) i;
 select app_private.take_snapshot('daily');
 select t.ok((select count(*) from app_private.snapshots where reason = 'daily') = 30, 'only the newest 30 daily snapshots kept');
-select t.ok(exists (select 1 from app_private.snapshots where reason = 'before draw'), 'event snapshots are not pruned');
+select t.ok(exists (select 1 from app_private.snapshots where reason = 'before something risky'), 'event snapshots are not pruned');
 set role anon;
 select t.fails($$ select app_private.restore_snapshot(1) $$, 'permission denied for schema app_private');
 select t.fails($$ select * from app_private.snapshots $$, 'permission denied for schema app_private');
 select t.ok((public.ping()->>'ok')::boolean, 'anon can still ping');
 reset role;
 
-\echo '14. wipe'
+\echo '14. exchange day rules, wipe locked until 14 days after'
+update public.event set exchange_at = null;
+select t.fails($$ select public.admin_wipe_all(t.tk('Tayyab'), 'WIPE') $$, 'no_exchange_day');
+select t.fails($$ select public.admin_update_event(t.tk('Tayyab'), p_exchange_at => now() - interval '1 day') $$, 'exchange_in_past');
+select public.admin_update_event(t.tk('Tayyab'), p_exchange_at => now() + interval '10 days');
+select public.admin_update_event(t.tk('Tayyab'), p_exchange_at => now() + interval '3 days');   -- earlier, still future: fine
+select t.ok((select count(*) from public.admin_audit where action = 'change_exchange_day') = 2, 'exchange day changes logged');
+select t.ok((select reason from public.admin_audit where action = 'change_exchange_day' order by id desc limit 1)
+              ~ '^from \w{3} \w{3} \d{2} \d{2}:\d{2} to \w{3} \w{3} \d{2} \d{2}:\d{2} \(Japan time\)$', 'log has old and new value');
 select t.fails($$ select public.admin_wipe_all(t.tk('Tayyab'), 'please') $$, 'type_wipe_to_confirm');
+select t.fails($$ select public.admin_wipe_all(t.tk('Tayyab'), 'WIPE') $$, 'wipe_not_due');
+update public.event set exchange_at = now() - interval '13 days 23 hours';
+select t.fails($$ select public.admin_wipe_all(t.tk('Tayyab'), 'WIPE') $$, 'wipe_not_due');
+-- After exchange day, re-saving the settings (same exchange day) still works.
+select public.admin_update_event(t.tk('Tayyab'), p_budget_yen => null, p_exchange_at => (select exchange_at from public.event));
+update public.event set exchange_at = now() - interval '14 days 1 minute';
+select app_private.take_snapshot('before wipe test');
 select public.admin_wipe_all(t.tk('Tayyab'), 'WIPE');
 select t.ok((select count(*) from public.participants) + (select count(*) from public.assignments)
           + (select count(*) from public.wishlist_items) + (select count(*) from public.sessions)
-          + (select count(*) from public.hint_questions) = 0, 'everything wiped');
+          + (select count(*) from public.hint_questions) + (select count(*) from public.nudges)
+          + (select count(*) from public.admin_audit) + (select count(*) from public.app_events)
+          + (select count(*) from app_private.snapshots) = 0, 'everything wiped, logs and snapshots too');
+select t.ok((select exchange_at is null and invite_hash is null and stage = 'teaser' from public.event), 'event reset');
 select t.fails($$ select public.get_public_state('MIKANTEST2026') $$, 'bad_invite');
 
 \echo '15. 1,000 draws: always one loop, never yourself, exclusions respected'

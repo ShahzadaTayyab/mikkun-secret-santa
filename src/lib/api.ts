@@ -1,5 +1,5 @@
 // Typed wrappers for every RPC in supabase/migrations. The app never touches tables.
-import { reportError } from "./report";
+import { connectionWorks, reportError } from "./report";
 import { storage } from "./storage";
 import { supabase } from "./supabase";
 
@@ -33,6 +33,7 @@ async function call<T>(fn: string, args: Record<string, unknown> = {}): Promise<
     if (!ROUTINE.has(code)) reportError(code, `${fn} failed: ${code}`, { fn, pg_code: error.code, details: error.details, hint: error.hint });
     throw new ApiError(code);
   }
+  connectionWorks();
   return data as T;
 }
 

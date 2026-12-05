@@ -1,15 +1,19 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { useSession } from "../app/sessionContext";
 import { Mikkun } from "../components/mikkun";
 import { Header, MikkunSays, PillButton, Screen } from "../components/ui";
 import { amazonSearchUrl, api, type WishItem } from "../lib/api";
-import { friendlyError } from "../lib/errors";
+import { errorCode, friendlyError } from "../lib/errors";
 import { yen } from "../lib/time";
+import { afterAdd, afterSent, applyOps, enqueue, isFinal, loadForm, loadQueue, newTempId, saveForm, saveQueue, type WishOp } from "../lib/wishQueue";
 
 // 3 Wishlist (design/screens/Wishlist.dc.html): 3 to 5 things, budget max each.
 // Every change saves itself. Tap an item to edit or remove it. Locks after the draw.
+// Changes go into a queue kept on the phone (lib/wishQueue.ts) and a loop sends them,
+// retrying on a bad connection, so nothing typed is ever lost.
 type SaveState = "saved" | "saving" | "error";
+const RETRY_MS = [2000, 5000, 10000, 20000, 30000, 60000];
 
 const digits = (s: string) => Number(String(s).replace(/[^0-9]/g, "")) || 0;
 
@@ -18,50 +22,148 @@ export function Wishlist() {
   const navigate = useNavigate();
   const budget = me?.budget_yen ?? 3000;
   const locked = Boolean(me?.drawn);
+  const pid = me?.id ?? "anon";
 
   const [items, setItems] = useState<WishItem[] | null>(null);
-  const [save, setSave] = useState<SaveState>("saved");
+  const [queue, setQueueState] = useState<WishOp[]>(() => loadQueue(pid));
+  const [save, setSave] = useState<SaveState>(() => (loadQueue(pid).length ? "saving" : "saved"));
   const [error, setError] = useState<string | null>(null);
-  const [draft, setDraft] = useState("");
-  const [price, setPrice] = useState("");
+  const [draft, setDraft] = useState(() => loadForm(pid).title);
+  const [price, setPrice] = useState(() => loadForm(pid).price);
   const [fresh, setFresh] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [busyDone, setBusyDone] = useState(false);
 
-  useEffect(() => {
-    api.myWishlist().then(setItems, (e) => setError(friendlyError(e)));
-  }, []);
+  // The queue lives in a ref for the send loop, in state for rendering, and on the phone.
+  const queueRef = useRef<WishOp[]>(queue);
+  const setQueue = useCallback(
+    (fn: (q: WishOp[]) => WishOp[]) => {
+      queueRef.current = fn(queueRef.current);
+      saveQueue(pid, queueRef.current);
+      setQueueState(queueRef.current);
+    },
+    [pid],
+  );
+  const running = useRef(false);
+  const retryTimer = useRef<number | undefined>(undefined);
+  const failures = useRef(0);
+  const flushRef = useRef<() => Promise<void>>(async () => {});
 
-  const track = useCallback(async <T,>(p: Promise<T>): Promise<T | undefined> => {
-    setSave("saving");
-    setError(null);
+  useEffect(() => saveForm(pid, draft, price), [pid, draft, price]);
+
+  /** Sends waiting changes one by one. Stops on a bad connection and tries again later. */
+  const flush = useCallback(async () => {
+    if (running.current) return;
+    running.current = true;
+    window.clearTimeout(retryTimer.current);
     try {
-      const r = await p;
+      while (queueRef.current.length) {
+        const op = queueRef.current[0];
+        setSave("saving");
+        try {
+          if (op.kind === "add") {
+            const saved = await api.saveWish({ title: op.title, price_yen: op.price_yen });
+            setItems((prev) => [...(prev ?? []), saved]);
+            setFresh(saved.id);
+            setQueue((q) => afterAdd(q, op, saved.id));
+          } else if (op.kind === "edit") {
+            const saved = await api.saveWish({ id: op.id, title: op.title, price_yen: op.price_yen });
+            setItems((prev) => prev?.map((x) => (x.id === saved.id ? saved : x)) ?? null);
+            setQueue((q) => afterSent(q, op));
+          } else {
+            await api.deleteWish(op.id);
+            setItems((prev) => prev?.filter((x) => x.id !== op.id) ?? null);
+            setQueue((q) => afterSent(q, op));
+          }
+          failures.current = 0;
+          setError(null);
+        } catch (e) {
+          const code = errorCode(e);
+          if (code === "not_logged_in") {
+            // Keep the queue (it's saved per person). Logging in again sends it.
+            setSave("error");
+            void refresh();
+            return;
+          }
+          if (isFinal(code)) {
+            // This change can never be saved. Drop it, say so, and put an add back in the form.
+            setQueue((q) => q.filter((x) => x !== op));
+            const what = op.kind === "delete" ? "That change" : `“${op.title}”`;
+            setError(`${what} wasn't saved. ${friendlyError(e)}`);
+            if (op.kind === "add") {
+              setDraft((d) => d || op.title);
+              setPrice((pr) => pr || String(op.price_yen));
+            }
+            api.myWishlist().then(setItems, () => {});
+            continue;
+          }
+          // Bad connection or a hiccup: keep everything and try again soon.
+          setSave("error");
+          const wait = RETRY_MS[Math.min(failures.current, RETRY_MS.length - 1)];
+          failures.current++;
+          retryTimer.current = window.setTimeout(() => void flushRef.current(), wait);
+          return;
+        }
+      }
       setSave("saved");
-      return r;
-    } catch (e) {
-      setSave("error");
-      setError(friendlyError(e));
-      return undefined;
+    } finally {
+      running.current = false;
     }
-  }, []);
+  }, [refresh, setQueue]);
 
-  const list = items ?? [];
+  useEffect(() => {
+    flushRef.current = flush;
+  }, [flush]);
+
+  useEffect(() => {
+    api.myWishlist().then(
+      (list) => {
+        setItems(list);
+        void flush();
+      },
+      (e) => setError(friendlyError(e)),
+    );
+    const online = () => void flush();
+    window.addEventListener("online", online);
+    return () => {
+      window.removeEventListener("online", online);
+      window.clearTimeout(retryTimer.current);
+    };
+  }, [flush]);
+
+  const change = useCallback(
+    (op: WishOp) => {
+      setQueue((q) => enqueue(q, op));
+      void flush();
+    },
+    [flush, setQueue],
+  );
+
+  const list = useMemo(() => applyOps(items ?? [], queue), [items, queue]);
   const isFull = list.length >= 5;
   const p = digits(price);
   const over = !isFull && p > budget;
   const ok = !isFull && p > 0 && !over && draft.trim().length > 0;
 
-  const add = async () => {
+  const add = () => {
     if (!ok) return;
-    const saved = await track(api.saveWish({ title: draft.trim(), price_yen: p }));
-    if (saved) {
-      setItems((prev) => [...(prev ?? []), saved]);
-      setFresh(saved.id);
-      setDraft("");
-      setPrice("");
-    }
+    const tempId = newTempId();
+    change({ kind: "add", tempId, title: draft.trim(), price_yen: p });
+    setFresh(tempId);
+    setDraft("");
+    setPrice("");
   };
+
+  // Used by "I'm done", which needs every change saved first.
+  const track = useCallback(async <T,>(pr: Promise<T>): Promise<T | undefined> => {
+    setError(null);
+    try {
+      return await pr;
+    } catch (e) {
+      setError(friendlyError(e));
+      return undefined;
+    }
+  }, []);
 
   const done = async () => {
     setBusyDone(true);
@@ -73,11 +175,34 @@ export function Wishlist() {
     }
   };
 
-  const status = { saved: ["Saved ✓", "#1E7A4C"], saving: ["Saving…", "#8A4B35"], error: ["Not saved", "#C40F2B"] }[save];
+  const status = { saved: ["Saved ✓", "#1E7A4C"], saving: ["Saving…", "#8A4B35"], error: ["Not saved, tap to retry", "#C40F2B"] }[save];
+  const pending = queue.length > 0;
 
   return (
     <Screen className="gap-3">
-      <Header back="/" step={2} right={<span className="text-[12px] font-extrabold" style={{ color: status[1] }} aria-live="polite">{status[0]}</span>} />
+      <Header
+        back="/"
+        step={2}
+        right={
+          save === "error" ? (
+            <button
+              onClick={() => {
+                failures.current = 0;
+                void flush();
+              }}
+              className="min-h-11 border-0 bg-transparent p-0 text-right text-[12px] font-extrabold"
+              style={{ color: status[1] }}
+              aria-live="polite"
+            >
+              {status[0]}
+            </button>
+          ) : (
+            <span className="text-[12px] font-extrabold" style={{ color: status[1] }} aria-live="polite">
+              {status[0]}
+            </span>
+          )
+        }
+      />
 
       <div>
         <h1 className="m-0 font-heading text-[32px] font-bold leading-[1.1]">Your wishlist</h1>
@@ -95,16 +220,10 @@ export function Wishlist() {
               n={i + 1}
               item={it}
               budget={budget}
-              onSave={async (next) => {
-                const saved = await track(api.saveWish({ id: it.id, title: next.title, price_yen: next.price_yen }));
-                if (saved) setItems((prev) => prev?.map((x) => (x.id === it.id ? saved : x)) ?? null);
-              }}
-              onRemove={async () => {
-                const r = await track(api.deleteWish(it.id).then(() => true));
-                if (r) {
-                  setItems((prev) => prev?.filter((x) => x.id !== it.id) ?? null);
-                  setEditing(null);
-                }
+              onSave={(next) => change({ kind: "edit", id: it.id, title: next.title, price_yen: next.price_yen })}
+              onRemove={() => {
+                change({ kind: "delete", id: it.id });
+                setEditing(null);
               }}
               onClose={() => setEditing(null)}
             />
@@ -182,10 +301,10 @@ export function Wishlist() {
       {!locked && (
         <PillButton
           className="mt-auto font-heading text-[20px]"
-          disabled={list.length < 3 || save === "saving"}
+          disabled={list.length < 3 || pending}
           busy={busyDone}
           onClick={done}
-          sub={list.length < 3 ? `Add ${3 - list.length} more first` : "Mikkun wants a word…"}
+          sub={list.length < 3 ? `Add ${3 - list.length} more first` : pending ? "Saving your list first…" : "Mikkun wants a word…"}
         >
           I&rsquo;m done
         </PillButton>
@@ -211,8 +330,8 @@ function EditRow({
   n: number;
   item: WishItem;
   budget: number;
-  onSave: (v: { title: string; price_yen: number }) => Promise<void>;
-  onRemove: () => Promise<void>;
+  onSave: (v: { title: string; price_yen: number }) => void;
+  onRemove: () => void;
   onClose: () => void;
 }) {
   const [title, setTitle] = useState(item.title);
@@ -222,13 +341,31 @@ function EditRow({
   const over = p > budget;
   const valid = title.trim().length > 0 && p > 0 && !over;
 
+  // A change waiting for the 700 ms pause. Closing the row (Done, or tapping another
+  // item) saves it right away instead of dropping it.
+  const waiting = useRef<{ title: string; price_yen: number } | null>(null);
+  const onSaveRef = useRef(onSave);
   useEffect(() => {
-    if (!valid || (title.trim() === item.title && p === item.price_yen)) return;
+    onSaveRef.current = onSave;
+  });
+  const saveNow = () => {
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => void onSave({ title: title.trim(), price_yen: p }), 700);
-    return () => window.clearTimeout(timer.current);
+    if (waiting.current) onSaveRef.current(waiting.current);
+    waiting.current = null;
+  };
+
+  useEffect(() => {
+    if (!valid || (title.trim() === item.title && p === item.price_yen)) {
+      waiting.current = null;
+      return;
+    }
+    waiting.current = { title: title.trim(), price_yen: p };
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(saveNow, 700);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [title, p]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => () => saveNow(), []);
 
   return (
     <div className="flex flex-col gap-2 rounded-[18px] border-2 border-mikan bg-white px-3 py-2.5">
@@ -260,10 +397,23 @@ function EditRow({
         >
           Amazon
         </a>
-        <button onClick={onRemove} className="min-h-11 rounded-xl border-2 border-line bg-white px-3 text-[13px] font-extrabold text-[#C40F2B]">
+        <button
+          onClick={() => {
+            waiting.current = null; // removing it: don't save the half-typed edit first
+            window.clearTimeout(timer.current);
+            onRemove();
+          }}
+          className="min-h-11 rounded-xl border-2 border-line bg-white px-3 text-[13px] font-extrabold text-[#C40F2B]"
+        >
           Remove
         </button>
-        <button onClick={onClose} className="min-h-11 rounded-xl border-0 bg-mikan px-4 text-[14px] font-extrabold text-ink">
+        <button
+          onClick={() => {
+            saveNow();
+            onClose();
+          }}
+          className="min-h-11 rounded-xl border-0 bg-mikan px-4 text-[14px] font-extrabold text-ink"
+        >
           Done
         </button>
       </div>

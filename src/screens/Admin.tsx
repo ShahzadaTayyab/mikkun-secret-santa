@@ -28,6 +28,7 @@ const ACTIONS: Record<string, string> = {
   set_stage: "Stage",
   change_invite_code: "Changed the invite code",
   download_backup: "Downloaded a backup",
+  change_exchange_day: "Moved exchange day",
 };
 
 const MISSING: Record<string, string> = { join: "join", wishlist: "3+ wishlist items", deal: "Mikkun's deal" };
@@ -182,7 +183,7 @@ export function Admin() {
             </div>
 
             <div className="flex flex-wrap items-start gap-[18px]">
-              <Wipe busy={busy} run={run} />
+              <Wipe busy={busy} run={run} dueAt={e!.wipe_due_at} />
             </div>
           </>
         )}
@@ -729,16 +730,23 @@ function ageText(hours: number) {
   return `${Math.floor(hours / 24)} days ago`;
 }
 
-function Wipe({ busy, run }: { busy: boolean; run: RunFn }) {
+function Wipe({ busy, run, dueAt }: { busy: boolean; run: RunFn; dueAt: string | null }) {
   const [typed, setTyped] = useState("");
+  const [now] = useState(() => Date.now());
+  const due = dueAt !== null && new Date(dueAt).getTime() <= now;
   return (
     <Section title="Wipe all data" className="flex-[1_1_280px] !border-[#E0102F]">
+      {!due && (
+        <span className="text-[13px] font-extrabold text-[#C40F2B]">
+          {dueAt ? `Locked until ${shortDateTime(dueAt)} (14 days after exchange day).` : "Locked until exchange day is set (it unlocks 14 days after)."}
+        </span>
+      )}
       <span className="text-[13px] text-muted">
         Due 14 days after exchange day. Deletes every person, wishlist, match, hint and vote, and the invite code. Can&rsquo;t be undone. Download a full backup first if you want one (Backups, above).
       </span>
-      <input value={typed} onChange={(ev) => setTyped(ev.target.value)} placeholder="Type WIPE" aria-label="Type WIPE to confirm" className={field} />
+      <input value={typed} onChange={(ev) => setTyped(ev.target.value)} disabled={!due} placeholder="Type WIPE" aria-label="Type WIPE to confirm" className={field} />
       <button
-        disabled={busy || typed !== "WIPE"}
+        disabled={busy || !due || typed !== "WIPE"}
         onClick={() => void run(() => api.admin.wipeAll(), "Everything is wiped. Mata ne!")}
         className="min-h-11 rounded-full border-0 bg-[#C40F2B] font-extrabold text-white disabled:opacity-40"
       >

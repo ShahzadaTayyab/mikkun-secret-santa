@@ -138,7 +138,8 @@ Steps 1–5 must be live before draw night. Steps 6–7 can follow.
 - **A2 done:** the staging copy builds into `/staging/` (banner, its own phone storage), `npm run seed:staging` (refuses anything but the staging ref), database workflow migrates staging on push and production only by hand with `PRODUCTION`, keep-alive pings both. Project refs go in `supabase/projects.json`.
 - **A3 done:** snapshots (daily via `ping()`, before the draw, removing a person, restores and migrations), restore functions (SQL editor only), the "Download full backup" button. The draw keeps nudges now.
 - **A4 done:** `app_events` log (triggers plus a few RPCs), device and browser parsed on the phone and sent in the `x-mikkun-client` header, `report_error` and `log_view`, error boundary. All fire-and-forget.
-- **Next:** A5 (wishlist local draft, wipe lock). A1 is Tayyab's (projects, refs, secrets).
+- **A5 done:** wishlist changes queue on the phone and retry ("Not saved, tap to retry"), the add form survives a reload, the wipe is locked until 14 days after exchange day, and exchange day can't be backdated.
+- **Next:** A6 (copy changes, tests). A1 is Tayyab's (projects, refs, secrets).
 
 ## Build progress (Dec 1)
 

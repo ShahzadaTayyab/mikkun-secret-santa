@@ -17,7 +17,7 @@ Build order and plan: [`HANDOVER.md`](HANDOVER.md) section 8.
 | A2. Staging site, seed script, manual production migrate | Done |
 | A3. Snapshots, restore, backup download | Done (staging round trip waits for the staging project) |
 | A4. Event logging, error reporting | Done |
-| A5. Wishlist local draft, wipe lock | |
+| A5. Wishlist local draft, wipe lock | Done |
 | A6. Copy changes, test updates | |
 | A7. Check on production, post the invite code | |
 | B. The secret deal, Santa HQ person drawer, pairs, health | |
@@ -139,7 +139,7 @@ Supabase Free has no automatic backups, so the app keeps its own.
   ```
 
 - **Round trip check** (on staging, before registration opens): seed staging, download a backup in Santa HQ, wipe (or delete a few rows by hand in the SQL editor), run `restore_from_backup` with the file, then check Santa HQ shows the same people, wishlists and settings, and log in again with a new PIN. `supabase/tests/tests.sql` (section 13b) runs the same round trip on every push.
-- **Wipe:** everything is deleted 14 days after exchange day. Press **Wipe all data** on the admin page (type `WIPE`). From that day on, the **Keep-alive** workflow fails on purpose so GitHub emails you a reminder.
+- **Wipe:** everything is deleted 14 days after exchange day, including the logs and snapshots. The server refuses it any earlier, and exchange day can't be moved into the past. Press **Wipe all data** on the admin page (type `WIPE`). From that day on, the **Keep-alive** workflow fails on purpose so GitHub emails you a reminder.
 - **Laptop backup (optional):** `npm run backup` writes `backups/mikkun-<date>.sql` with `pg_dump`. It needs `SUPABASE_DB_URL` in `.env` and the PostgreSQL 17 client tools. Never commit or upload it.
 - **Keep-alive:** free Supabase projects pause after a week of low activity, so a GitHub Actions cron calls `ping()` on both projects every day.
 

@@ -29,8 +29,15 @@ function loadQueue(): Report[] {
     return [];
   }
 }
+let queued = loadQueue().length > 0;
 function saveQueue(q: Report[]) {
+  queued = q.length > 0;
   storage.set(QUEUE, q.length ? JSON.stringify(q.slice(-MAX_QUEUE)) : null);
+}
+
+/** Called after any successful request: the connection is back, so send what waited. */
+export function connectionWorks(): void {
+  if (queued) void flushReports();
 }
 
 function timeout<T>(p: PromiseLike<T>, ms: number): Promise<T> {
