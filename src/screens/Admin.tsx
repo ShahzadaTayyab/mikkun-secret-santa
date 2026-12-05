@@ -580,6 +580,7 @@ function Settings({ data, busy, run }: { data: AdminOverview; busy: boolean; run
         className="grid grid-cols-1 gap-3 sm:grid-cols-2"
         onSubmit={async (ev) => {
           ev.preventDefault();
+          if (code.trim() && !window.confirm("Change the invite code? Everyone (you too, on other phones) will need the new code to get in.")) return;
           const ok = await run(
             () =>
               api.admin.updateEvent({
@@ -607,7 +608,7 @@ function Settings({ data, busy, run }: { data: AdminOverview; busy: boolean; run
           <input type="datetime-local" value={exch} onChange={(ev) => setExch(ev.target.value)} className={field} />
         </Field>
         <Field label={`New invite code ${e.invite_set ? "(leave empty to keep the current one)" : ""}`}>
-          <input value={code} onChange={(ev) => setCode(ev.target.value)} autoComplete="off" placeholder="8+ letters or numbers" className={field} />
+          <input value={code} onChange={(ev) => setCode(ev.target.value)} name="mk-new-invite" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} data-1p-ignore data-lpignore="true" placeholder="8+ letters or numbers" className={field} />
         </Field>
         <div className="flex items-end">
           <button type="submit" disabled={busy} className="min-h-11 w-full rounded-full border-0 bg-mikan font-heading text-[16px] font-bold text-ink shadow-[0_4px_0_#E8590C] disabled:opacity-60">
