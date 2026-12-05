@@ -99,3 +99,9 @@ export function deviceId(): string {
   }
   return id;
 }
+
+/** True inside LINE, Instagram and other in-app browsers (they can't add to home screen). */
+export function isInAppBrowser(): boolean {
+  const b = clientInfo().browser;
+  return IN_APP.some(([, name]) => b.startsWith(name));
+}

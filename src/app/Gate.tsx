@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from "react";
 import { Navigate, Outlet, useLocation } from "react-router";
+import { InstallPrompt } from "../components/InstallPrompt";
 import { TourBar } from "../components/TourBar";
 import { MikkunMessage } from "../components/ui";
 import { isStaging } from "../lib/build";
@@ -23,6 +24,7 @@ export function Root() {
       <ViewLogger />
       <Outlet />
       <TourBar />
+      <InstallPrompt />
     </SessionProvider>
   );
 }

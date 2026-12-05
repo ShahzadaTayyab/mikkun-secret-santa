@@ -3,14 +3,24 @@ import { Mikkun } from "../components/mikkun";
 // Shareable images, rendered from the real Mikkun art and saved as PNGs:
 //   #/dev/mikkun?poster=og     1200x630 link preview (public/og.png, used by index.html)
 //   #/dev/mikkun?poster=story  1080x1350 poster for the group chat
+//   #/dev/mikkun?poster=icon   512x512 app icon (public/icon-512.png, icon-192.png, apple-touch-icon.png)
 // Render: headless Chrome screenshot of these pages at exactly that size.
 
 const DOTS = "radial-gradient(#FFC9DA 5px, transparent 5.5px) 0 0 / 40px 40px, #FFE6EF";
 
-export function Poster({ kind }: { kind: "og" | "story" }) {
+export function Poster({ kind }: { kind: "og" | "story" | "icon" }) {
   return (
     <div className="fixed inset-0 z-[3000] overflow-hidden text-ink" style={{ background: DOTS }}>
-      {kind === "og" ? <OgCard /> : <StoryPoster />}
+      {kind === "og" ? <OgCard /> : kind === "icon" ? <AppIcon /> : <StoryPoster />}
+    </div>
+  );
+}
+
+/** 512x512 app icon (home screen). Mikkun stays inside the middle 80% so Android can crop it to any shape. */
+function AppIcon() {
+  return (
+    <div className="grid h-[512px] w-[512px] place-items-center" style={{ background: "radial-gradient(circle at 50% 40%, #FFF3F7 0%, #FFD3E0 75%)" }}>
+      <div className="translate-y-[6px]"><Mikkun mood="naughty" size={360} animated={false} /></div>
     </div>
   );
 }
