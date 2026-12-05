@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { DryRunButton, EnvSwitch, HealthTab, NeedsAttention, PersonDrawer, Tabs, useHealth, type Tab } from "./AdminDashboard";
+import { field, Section, smallBtn, Tile, type RunFn } from "./adminUi";
 import { Link } from "react-router";
 import { useSession } from "../app/sessionContext";
 import { Mikkun } from "../components/mikkun";
@@ -39,6 +41,9 @@ export function Admin() {
   const [data, setData] = useState<AdminOverview | null>(null);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<{ text: string; bad?: boolean } | null>(null);
+  const [tab, setTab] = useState<Tab>("overview");
+  const [openId, setOpenId] = useState<string | null>(null);
+  const health = useHealth();
 
   const load = useCallback(async () => {
     try {
@@ -60,6 +65,7 @@ export function Admin() {
         await fn();
         if (ok) setToast({ text: ok });
         await load();
+        void health.load();
         await refreshSession();
         return true;
       } catch (e) {
@@ -69,7 +75,7 @@ export function Admin() {
         setBusy(false);
       }
     },
-    [load, refreshSession],
+    [load, refreshSession, health.load],
   );
 
   if (!me?.is_admin) {
@@ -94,8 +100,8 @@ export function Admin() {
 
   return (
     <div className="flex min-h-dvh flex-wrap bg-[#FFF6F9] text-ink">
-      <nav aria-label="Stages" className="box-border flex max-w-full flex-[1_1_220px] flex-col gap-1.5 bg-bg px-[18px] py-6">
-        <div className="mb-3.5 flex items-center justify-between gap-2">
+      <nav aria-label="Stages" className="box-border flex max-w-full flex-[1_1_220px] flex-col gap-1.5 bg-bg px-[18px] pb-3 pt-6 sm:py-6">
+        <div className="mb-1 flex items-center justify-between gap-2 sm:mb-3.5">
           <div className="flex items-center gap-2">
             <Mikkun mood="sus" size={54} />
             <div className="flex flex-col leading-[1.1]">
@@ -106,6 +112,7 @@ export function Admin() {
           <Menu />
         </div>
         <span className="mx-1.5 my-1 text-[12px] font-extrabold text-muted">Stage</span>
+        <div className="-mx-[18px] flex gap-1.5 overflow-x-auto px-[18px] pb-1 sm:mx-0 sm:flex-col sm:overflow-visible sm:px-0 sm:pb-0">
         {STAGES.map(([s, name], i) => {
           const now = s === e?.stage;
           return (
@@ -113,7 +120,7 @@ export function Admin() {
               key={s}
               disabled={busy || now}
               onClick={() => void run(() => api.admin.setStage(s), `Stage: ${name}`)}
-              className="flex min-h-11 items-center justify-between rounded-xl border-2 px-3 text-left text-[15px] font-extrabold text-ink disabled:cursor-default"
+              className="flex min-h-11 shrink-0 items-center justify-between gap-2 rounded-xl border-2 px-3 text-left text-[15px] font-extrabold text-ink disabled:cursor-default"
               style={{ background: now ? "#FF8A1F" : "#FFFFFF", borderColor: now ? "#E8590C" : "#FFD3E0" }}
             >
               {name}
@@ -121,7 +128,8 @@ export function Admin() {
             </button>
           );
         })}
-        <p className="mx-1.5 mt-3.5 text-[12px] leading-normal text-muted">Switching stage moves every phone to that part of the app.</p>
+        </div>
+        <p className="mx-1.5 mt-1 text-[12px] leading-normal text-muted sm:mt-3.5">Switching stage moves every phone to that part of the app.</p>
       </nav>
 
       <main className="box-border flex min-w-0 flex-[999_1_560px] flex-col gap-[18px] px-4 py-6 sm:px-7">
@@ -133,8 +141,17 @@ export function Admin() {
               {e?.exchange_at ? ` Exchange day ${shortDay(e.exchange_at)}.` : " Exchange day not set yet."}
             </p>
           </div>
-          <span className="rounded-xl bg-ink px-3.5 py-2 text-[13px] font-extrabold text-bg">Pairs stay hidden. Every look is logged.</span>
+          <EnvSwitch />
         </div>
+
+        <Tabs
+          tab={tab}
+          setTab={setTab}
+          alerts={{
+            health: (health.health?.system.errors_24h ?? 0) + (health.health?.draw.integrity?.filter((c) => !c.ok).length ?? 0),
+            people: health.health?.activity.filter((p) => p.stuck.length > 0).length ?? 0,
+          }}
+        />
 
         {toast && (
           <div
@@ -155,84 +172,75 @@ export function Admin() {
 
         {!data ? (
           <p className="text-muted">Loading…</p>
-        ) : (
+        ) : tab === "overview" ? (
           <>
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
               <Tile label="Joined" value={`${t!.joined} / ${t!.total}`} note={notJoined.length ? `${listNames(notJoined)} missing` : "Everyone's in"} />
               <Tile label="Wishlists done" value={String(t!.wishlists_done)} note={shortLists.length ? `${listNames(shortLists)} under 3 items` : "All lists have 3+"} />
               <Tile label="Deals done" value={String(t!.deals_done)} note="Finished or skipped" />
               <Tile label="Boxes opened" value={String(t!.boxes_opened)} note={e!.drawn_at ? "Since the draw" : "After draw night"} />
               <Tile label="Gifts bought" value={String(t!.gifts_bought)} note={e!.drawn_at ? "Santas who tapped “bought it”" : "After draw night"} />
+              <Tile
+                label="Errors (24 h)"
+                value={String(health.health?.system.errors_24h ?? "…")}
+                note={health.health?.system.errors_24h ? "See Health" : "All quiet"}
+                tone={health.health ? (health.health.system.errors_24h ? "bad" : "good") : undefined}
+              />
             </div>
-
             <div className="flex flex-wrap items-start gap-[18px]">
-              <People data={data} busy={busy} run={run} meId={me.id} />
+              <div className="flex min-w-0 flex-[3_1_460px] flex-col gap-3.5">
+                <NeedsAttention health={health.health} onOpen={setOpenId} />
+                <People data={data} busy={busy} run={run} meId={me.id} onOpen={setOpenId} compact />
+              </div>
               <div className="flex min-w-0 flex-[1_1_280px] flex-col gap-3.5">
                 <TheDraw data={data} busy={busy} run={run} />
                 <Pairs data={data} busy={busy} run={run} />
               </div>
             </div>
-
-            <div className="flex flex-wrap items-start gap-[18px]">
-              <Matches drawn={Boolean(e!.drawn_at)} onViewed={load} />
-              <AuditLog data={data} />
-            </div>
-
+          </>
+        ) : tab === "people" ? (
+          <People data={data} busy={busy} run={run} meId={me.id} onOpen={setOpenId} />
+        ) : tab === "health" ? (
+          <HealthTab h={health} onOpen={setOpenId} />
+        ) : tab === "pairs" ? (
+          <div className="flex flex-wrap items-start gap-[18px]">
+            <Matches drawn={Boolean(e!.drawn_at)} onViewed={load} />
+            <AuditLog data={data} />
+          </div>
+        ) : (
+          <>
             <div className="flex flex-wrap items-start gap-[18px]">
               <Backups stage={e!.stage} onDownloaded={load} />
               <Settings data={data} busy={busy} run={run} />
             </div>
-
             <div className="flex flex-wrap items-start gap-[18px]">
               <Wipe busy={busy} run={run} dueAt={e!.wipe_due_at} />
             </div>
           </>
         )}
       </main>
+      {openId && data && (
+        <PersonDrawer id={openId} data={data} run={run} busy={busy} meId={me.id} onClose={() => setOpenId(null)} />
+      )}
     </div>
   );
 }
-
-type RunFn = (fn: () => Promise<unknown>, ok?: string) => Promise<boolean>;
 
 function listNames(names: string[]) {
   return names.length <= 3 ? names.join(", ") : `${names.slice(0, 3).join(", ")} +${names.length - 3}`;
 }
 
-function Tile({ label, value, note }: { label: string; value: string; note: string }) {
-  return (
-    <div className="flex flex-col gap-0.5 rounded-[18px] border-2 border-[#FFD3E0] bg-white px-4 py-3.5">
-      <span className="text-[13px] font-extrabold text-muted">{label}</span>
-      <span className="font-heading text-[34px] font-bold leading-[1.1]">{value}</span>
-      <span className="text-[12px] text-muted">{note}</span>
-    </div>
-  );
-}
-
-function Section({ title, children, className = "", right }: { title: string; children: ReactNode; className?: string; right?: ReactNode }) {
-  return (
-    <section className={`flex min-w-0 flex-col gap-2 rounded-[18px] border-2 border-[#FFD3E0] bg-white px-4 py-3.5 ${className}`}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="m-0 font-heading text-[20px] font-semibold">{title}</h2>
-        {right}
-      </div>
-      {children}
-    </section>
-  );
-}
-
-const smallBtn = "min-h-10 rounded-full border-2 border-line bg-white px-3.5 text-[13px] font-extrabold text-ink disabled:opacity-50";
-const field = "min-h-11 rounded-xl border-2 border-[#FFD3E0] bg-[#FFF7FA] px-3 text-[16px] text-ink outline-none focus:border-mikan";
-
-function People({ data, busy, run, meId }: { data: AdminOverview; busy: boolean; run: RunFn; meId: string }) {
+function People({ data, busy, run, meId, onOpen, compact }: {
+  data: AdminOverview; busy: boolean; run: RunFn; meId: string; onOpen: (id: string) => void; compact?: boolean;
+}) {
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState("");
   const drawn = Boolean(data.event.drawn_at);
 
   return (
     <Section
-      title="People"
-      className="flex-[3_1_460px]"
+      title={compact ? `People (${data.people.length})` : "People"}
+      className={compact ? "" : "flex-[3_1_460px]"}
       right={
         !drawn && (
           <button className={smallBtn} onClick={() => setAdding((a) => !a)}>
@@ -242,7 +250,7 @@ function People({ data, busy, run, meId }: { data: AdminOverview; busy: boolean;
       }
     >
       <p className="m-0 mx-1.5 text-[12px] text-muted">
-        People sign themselves up on the Join screen while the stage is Registration. You can also add a name here; they claim it when they join. Tap a name to fix it.
+        People sign themselves up on the Join screen while the stage is Registration. You can also add a name here; they claim it when they join. Tap a name to see everything about them and fix things.
       </p>
       {adding && (
         <form
@@ -266,7 +274,7 @@ function People({ data, busy, run, meId }: { data: AdminOverview; busy: boolean;
               <th className="px-1.5 py-2 font-extrabold">Joined</th>
               <th className="px-1.5 py-2 font-extrabold">Wishlist</th>
               <th className="px-1.5 py-2 font-extrabold">Deal</th>
-              <th className="px-1.5 py-2 text-right font-extrabold">PIN</th>
+              {!compact && <th className="px-1.5 py-2 text-right font-extrabold">PIN</th>}
             </tr>
           </thead>
           <tbody>
@@ -274,13 +282,9 @@ function People({ data, busy, run, meId }: { data: AdminOverview; busy: boolean;
               <tr key={p.id} className="border-t border-[#FFE0EA]">
                 <td className="px-1.5 py-2 font-extrabold">
                   <button
-                    disabled={busy}
-                    title="Rename"
+                    title="See everything"
                     className="border-0 bg-transparent p-0 text-left font-extrabold text-ink underline decoration-dotted decoration-[#FFB3C8] underline-offset-4"
-                    onClick={() => {
-                      const n = window.prompt(`Rename ${p.first_name} to:`, p.first_name)?.trim();
-                      if (n && n !== p.first_name) void run(() => api.admin.renamePerson(p.id, n), `Renamed ${p.first_name} to ${n}`);
-                    }}
+                    onClick={() => onOpen(p.id)}
                   >
                     {p.first_name}
                   </button>
@@ -294,6 +298,7 @@ function People({ data, busy, run, meId }: { data: AdminOverview; busy: boolean;
                   {p.wishlist_count ? `${p.wishlist_count} item${p.wishlist_count === 1 ? "" : "s"}` : p.joined ? "Empty" : "—"}
                 </td>
                 <td className="px-1.5 py-2 text-muted">{p.deal_done ? "Finished" : "—"}</td>
+                {!compact && (
                 <td className="whitespace-nowrap px-1.5 py-2 text-right">
                   {p.has_pin && (
                     <button
@@ -321,6 +326,7 @@ function People({ data, busy, run, meId }: { data: AdminOverview; busy: boolean;
                     </button>
                   )}
                 </td>
+                )}
               </tr>
             ))}
           </tbody>
@@ -349,6 +355,7 @@ function TheDraw({ data, busy, run }: { data: AdminOverview; busy: boolean; run:
         <>
           <span className="text-[14px]">{e.draw_at ? `Scheduled for ${shortDateTime(e.draw_at)}` : "No date set yet (see Settings)"}</span>
           <span className="text-[12px] text-[#FFB3C3]">Runs once. Can&rsquo;t be undone. One big loop, nobody gets themselves.</span>
+          <DryRunButton />
           {!confirming ? (
             <button
               disabled={busy || !ready}

@@ -138,6 +138,22 @@ select t.ok(not exists (
    where k #>> '{}' in ('receiver_id','receiver','target_id','weight','santa','person','giver_id')),
   'overview has no match/nudge fields');
 
+\echo '6b. drawer fix tools: unlock, skip deal, wishlist for someone (organizer only, logged)'
+select t.fails($$ select public.admin_unlock(t.tk('Haruka'), t.pid('Kenji')) $$, 'not_admin');
+begin; select set_config('mikkun.no_log', 'on', true);  -- a fake lock, kept out of the event counts below
+update public.participants set failed_pins = 5, locked_until = now() + interval '10 minutes' where id = t.pid('Kenji');
+commit;
+select public.admin_unlock(t.tk('Tayyab'), t.pid('Kenji'));
+select t.ok((select locked_until is null and failed_pins = 0 from public.participants where id = t.pid('Kenji')), 'unlocked');
+create temp table fixw as select (public.admin_save_wishlist_item(t.tk('Tayyab'), t.pid('Kenji'), null, 'Organizer adds this', 1000)->>'id')::uuid id;
+select t.ok(exists (select 1 from public.wishlist_items where id = (select id from fixw) and participant_id = t.pid('Kenji')), 'organizer added an item for Kenji');
+select t.fails(format($$ select public.admin_save_wishlist_item(t.tk('Tayyab'), t.pid('Kenji'), %L, 'x', 999999) $$, (select id from fixw)), 'over_budget');
+select public.admin_save_wishlist_item(t.tk('Tayyab'), t.pid('Kenji'), (select id from fixw), 'Organizer fixed this', 900);
+select t.ok((select title from public.wishlist_items where id = (select id from fixw)) = 'Organizer fixed this', 'organizer edited it');
+select t.ok(exists (select 1 from public.app_events where participant_id = t.pid('Kenji') and kind = 'wishlist_edit'), 'edit is in Kenji''s history');
+select public.admin_delete_wishlist_item(t.tk('Tayyab'), t.pid('Kenji'), (select id from fixw));
+select t.ok(not exists (select 1 from public.wishlist_items where id = (select id from fixw)), 'organizer removed it');
+select t.ok((select count(*) from public.admin_audit where action in ('unlock', 'edit_wishlist')) >= 4, 'fixes logged');
 \echo '7. the draw'
 create temp table nudges_before as select count(*) n from public.nudges;
 select t.ok((public.admin_run_draw(t.tk('Tayyab'))->>'people')::int = 12, 'draw ran');
@@ -164,6 +180,34 @@ select t.fails($$ select public.admin_remove_person(t.tk('Tayyab'), t.pid('Dan')
 select t.fails($$ select public.admin_set_stage(t.tk('Tayyab'), 'waiting') $$, 'already_drawn');
 
 select t.fails($$ select public.join_new('MIKANTEST2026', 'Latecomer', '1234') $$, 'registration_closed');
+\echo '7b. Santa HQ dashboard: person drawer, health, dry run, integrity (never pairs)'
+select t.fails($$ select public.admin_person(t.tk('Haruka'), t.pid('Kenji')) $$, 'not_admin');
+select t.fails($$ select public.admin_health(t.tk('Haruka')) $$, 'not_admin');
+select t.fails($$ select public.admin_dry_run(t.tk('Haruka')) $$, 'not_admin');
+select t.fails(format($$ select public.admin_person(t.tk('Tayyab'), %L) $$, gen_random_uuid()), 'not_found');
+select t.ok(public.admin_person(t.tk('Tayyab'), t.pid('Mei')) ?& array['person','wishlist','wishlist_history','nudge','deal_runs','logins','timeline','errors','hints_asked','hints_answered'], 'drawer has every part');
+select t.ok(jsonb_array_length(public.admin_person(t.tk('Tayyab'), t.pid('Mei'))->'deal_runs') >= 1, 'drawer shows deal runs');
+select t.ok(jsonb_array_length(public.admin_person(t.tk('Tayyab'), t.pid('Mei'))->'wishlist_history') >= 3, 'drawer shows wishlist history');
+select t.ok(jsonb_array_length(public.admin_person(t.tk('Tayyab'), t.pid('Mei'))->'logins') >= 1, 'drawer shows logins');
+-- No pair anywhere: nobody's drawer or the health page contains the name of the person they give to.
+select t.ok(not exists (
+  select 1 from public.assignments x join public.participants r on r.id = x.receiver_id
+   where (public.admin_person(t.tk('Tayyab'), x.giver_id) - 'nudge' - 'timeline' - 'deal_runs')::text like '%"' || r.first_name || '"%'
+), 'drawer never names the person someone gives to');
+select t.ok(not (public.admin_health(t.tk('Tayyab'))::text ~ '(receiver|giver_id|santa)'), 'health has no pair fields');
+select t.ok((public.admin_health(t.tk('Tayyab'))->'system') ?& array['server_now','latest_migration','last_ping_at','newest_snapshot_at','last_backup_at'], 'health system fields');
+select t.ok(jsonb_array_length(public.admin_health(t.tk('Tayyab'))->'activity') = 12, 'activity has everyone');
+select t.ok((select bool_and((c->>'ok')::boolean) from jsonb_array_elements(public.admin_health(t.tk('Tayyab'))->'draw'->'integrity') c), 'integrity checks pass after the draw');
+select t.ok(jsonb_array_length(public.admin_health(t.tk('Tayyab'))->'draw'->'integrity') = 4, '4 integrity checks');
+select t.ok((public.admin_dry_run(t.tk('Tayyab'))->>'valid')::int > 0, 'dry run finds valid loops');
+select public.ping();
+select t.ok((select last_ping_at from app_private.heartbeat) > now() - interval '1 minute', 'ping records the heartbeat');
+-- A broken draw fails the integrity check (in a rolled-back transaction).
+begin;
+delete from public.board_pairs where giver_id = t.pid('Haruka');
+delete from public.assignments where giver_id = t.pid('Haruka');
+select t.ok(not (select bool_and((c->>'ok')::boolean) from jsonb_array_elements(app_private.draw_integrity()) c), 'integrity catches a broken draw');
+rollback;
 \echo '8. each player sees only their own match'
 select t.fails($$ select public.get_my_person(t.tk('Haruka')) $$, 'box_not_opened');
 select t.ok(public.open_my_box(t.tk(name))->>'receiver_id'

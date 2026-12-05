@@ -59,6 +59,30 @@ export type HintItem = { id: string; question: string; mikkun_text: string; hint
 export type QuestionForMe = { id: string; mikkun_text: string; answered: boolean; created_at: string };
 export type BoardPair = { santa: string; person: string; added_at: string };
 export type BackupFile = { about: string; app: string; format: number; exported_at: string; migration: string | null; tables: Record<string, unknown[]> };
+type Ev = { at: string };
+type Device = { device: string | null; os: string | null; browser: string | null };
+export type AdminPerson = {
+  person: { id: string; first_name: string; is_admin: boolean; step: Step; created_at: string; joined_at: string | null; has_pin: boolean; locked_until: string | null; failed_pins: number };
+  wishlist: WishItem[];
+  wishlist_history: (Ev & { kind: "wishlist_add" | "wishlist_edit" | "wishlist_delete"; old?: { title: string; price_yen: number } | null; new?: { title: string; price_yen: number } | null })[];
+  nudge: { target: string; weight: number } | null;
+  deal_runs: (Ev & { outcome: "pick" | "hate" | "skip"; target: string | null })[];
+  logins: (Ev & Device & { kind: string })[];
+  timeline: (Ev & { kind: string; detail: Record<string, unknown> | null; device: string | null; browser: string | null })[];
+  errors: (Ev & { screen: string | null; code: string | null; message: string | null; browser: string | null })[];
+  hints_asked: (Ev & { question: string; mikkun_text: string; answered: boolean; hint_text: string | null })[];
+  hints_answered: (Ev & { mikkun_text: string; answer: string | null })[];
+  guess: string | null; forgive_vote: boolean | null; on_board: boolean; box_opened_at: string | null; bought_at: string | null;
+};
+export type AdminHealth = {
+  system: { server_now: string; latest_migration: string | null; last_ping_at: string | null; newest_snapshot_at: string | null; snapshots: number;
+    last_backup_at: string | null; db_bytes: number; events_24h: number; errors_24h: number };
+  activity: (Device & { id: string; first_name: string; is_admin: boolean; step: Step; joined_at: string | null; created_at: string;
+    wishlist_count: number; last_seen: string | null; errors: number; stuck: string[] })[];
+  errors: (Ev & Device & { participant_id: string | null; first_name: string | null; screen: string | null; code: string | null; message: string | null; build: string | null })[];
+  draw: { drawn: boolean; drawn_at: string | null; blockers: AdminOverview["blockers"]; integrity: { check: string; ok: boolean }[] | null };
+};
+export type DryRun = { people: number; samples: number; valid: number; ok: boolean };
 export type BackupsInfo = { last_download_at: string | null; snapshots: { id: number; taken_at: string; reason: string; size_bytes: number }[] };
 export type AdminOverview = {
   event: {
@@ -123,6 +147,14 @@ export const api = {
     renamePerson: (id: string, firstName: string) =>
       call<void>("admin_rename_person", { p_token: tok(), p_participant_id: id, p_first_name: firstName }),
     resetPin: (id: string) => call<void>("admin_reset_pin", { p_token: tok(), p_participant_id: id }),
+    person: (id: string) => call<AdminPerson>("admin_person", { p_token: tok(), p_participant_id: id }),
+    health: () => call<AdminHealth>("admin_health", { p_token: tok() }),
+    dryRun: () => call<DryRun>("admin_dry_run", { p_token: tok() }),
+    unlock: (id: string) => call<void>("admin_unlock", { p_token: tok(), p_participant_id: id }),
+    skipDeal: (id: string) => call<void>("admin_skip_deal", { p_token: tok(), p_participant_id: id }),
+    saveWishFor: (personId: string, item: { id?: string | null; title: string; price_yen: number }) =>
+      call<WishItem>("admin_save_wishlist_item", { p_token: tok(), p_participant_id: personId, p_id: item.id ?? null, p_title: item.title, p_price_yen: item.price_yen }),
+    deleteWishFor: (personId: string, id: string) => call<void>("admin_delete_wishlist_item", { p_token: tok(), p_participant_id: personId, p_id: id }),
     addExclusion: (a: string, b: string, note?: string) => call<void>("admin_add_exclusion", { p_token: tok(), p_a: a, p_b: b, p_note: note ?? null }),
     removeExclusion: (a: string, b: string) => call<void>("admin_remove_exclusion", { p_token: tok(), p_a: a, p_b: b }),
     runDraw: () => call<{ ok: true; people: number }>("admin_run_draw", { p_token: tok() }),
