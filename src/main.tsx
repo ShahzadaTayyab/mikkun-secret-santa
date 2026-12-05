@@ -7,7 +7,11 @@ import { Gate, Root } from "./app/Gate";
 import { installGlobalErrorReporting } from "./lib/report";
 import { MikkunLab } from "./dev/MikkunLab";
 import { Admin } from "./screens/Admin";
-import { BoxSoon, DealSoon, WaitingSoon } from "./screens/ComingSoon";
+import { Box } from "./screens/Box";
+import { Deal } from "./screens/Deal";
+import { Draw } from "./screens/Draw";
+import { Person } from "./screens/Person";
+import { Waiting } from "./screens/Waiting";
 import { Faq } from "./screens/Faq";
 import { Home } from "./screens/Home";
 import { Join } from "./screens/Join";
@@ -27,9 +31,11 @@ const router = createHashRouter([
       { path: "/teaser", element: <Gate><Teaser /></Gate> },
       { path: "/join", element: <Gate><Join /></Gate> },
       { path: "/wishlist", element: <Gate login><Wishlist /></Gate> },
-      { path: "/deal", element: <Gate login><DealSoon /></Gate> },
-      { path: "/waiting", element: <Gate login><WaitingSoon /></Gate> },
-      { path: "/box", element: <Gate login><BoxSoon /></Gate> },
+      { path: "/deal", element: <Gate login><Deal /></Gate> },
+      { path: "/waiting", element: <Gate login><Waiting /></Gate> },
+      { path: "/draw", element: <Gate login><Draw /></Gate> },
+      { path: "/box", element: <Gate login><Box /></Gate> },
+      { path: "/person", element: <Gate login><Person /></Gate> },
       { path: "/admin", element: <Gate login><Admin /></Gate> },
       { path: "/faq", element: <Faq /> },
       { path: "/dev/mikkun", element: <MikkunLab /> },

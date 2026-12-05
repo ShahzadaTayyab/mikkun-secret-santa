@@ -10,8 +10,8 @@ function Fallback() {
   return (
     <Screen className="items-center justify-center text-center">
       <Mikkun mood="sorry" size={200} />
-      <h1 className="m-0 font-heading text-[28px] font-bold leading-tight">Gomen ne, Mikkun tripped.</h1>
-      <p className="m-0 text-[15px] text-muted">Something broke on this screen. Mikkun already told the organizer. Your saved stuff is safe.</p>
+      <h1 className="m-0 font-heading text-[28px] font-bold leading-tight">Mikkun is fixing something</h1>
+      <p className="m-0 text-[15px] text-muted">Something broke on this screen, and Mikkun already told the organizer. Try again. Everything you saved is safe.</p>
       <div className="mt-2 flex w-full flex-col gap-3">
         <PillButton onClick={() => location.reload()}>Try again</PillButton>
         <PillButton

@@ -83,3 +83,37 @@ button { font-family: inherit; }
 @keyframes mk-rage-glow { 0%,100% { box-shadow: inset 0 0 60px 10px rgba(255,45,85,.25) } 50% { box-shadow: inset 0 0 90px 24px rgba(255,45,85,.45) } }
 .mk-rage-glow { animation: mk-rage-glow .5s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .mk-rage-glow { animation: none; box-shadow: inset 0 0 60px 10px rgba(255,45,85,.3) } .mk-tremble { animation: none } }
+
+/* Deal (design/screens/Deal.dc.html): WHY? bubbles pop in, the terminal cursor blinks. */
+@keyframes mk-pop { 0% { transform: scale(0); opacity: 0 } 60% { transform: scale(1.25); opacity: 1 } 100% { transform: scale(1); opacity: 1 } }
+.mk-pop { display: inline-block; animation: mk-pop .34s cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes mk-blink { 50% { opacity: 0 } }
+.mk-cursor { animation: mk-blink .7s steps(1) infinite; }
+@media (prefers-reduced-motion: reduce) { .mk-pop, .mk-cursor { animation: none; } }
+
+/* Waiting room, draw night and unwrap (Waiting / Draw / Reveal .dc.html). */
+@keyframes mk-bob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-4px) } }
+.mk-bob { animation: mk-bob 1.6s ease-in-out infinite; }
+@keyframes mk-spin { to { transform: rotate(360deg) } }
+@keyframes mk-unspin { to { transform: rotate(-360deg) } }
+.mk-ring { animation: mk-spin 1.1s linear infinite; }
+.mk-upright { animation: mk-unspin 1.1s linear infinite; }
+@keyframes mk-pulse { 0%,100% { transform: scale(1); opacity: 1 } 50% { transform: scale(1.12); opacity: .85 } }
+.mk-count { animation: mk-pulse .9s ease-in-out infinite; }
+@keyframes mk-live { 50% { opacity: .3 } }
+.mk-live { animation: mk-live 1s steps(1) infinite; }
+@keyframes mk-box { 0%,100% { transform: rotate(0) } 20% { transform: rotate(-7deg) scale(1.03) } 40% { transform: rotate(7deg) scale(1.05) } 60% { transform: rotate(-5deg) } 80% { transform: rotate(3deg) } }
+.mk-box-a, .mk-box-b { animation: mk-box .45s ease-in-out; }
+@keyframes mk-fly { to { transform: translate(70px,-320px) rotate(38deg); opacity: 0 } }
+.mk-fly { animation: mk-fly .9s cubic-bezier(.2,.7,.3,1) forwards; }
+@keyframes mk-drop { 0% { transform: translateY(-420px) rotate(0); opacity: 0 } 30% { transform: translateY(10px) rotate(10deg); opacity: 1 } 50% { transform: translateY(0) rotate(-7deg) } 68% { transform: rotate(4deg) } 84% { transform: rotate(-2deg) } 100% { transform: translateY(0) rotate(0); opacity: 1 } }
+.mk-tag { transform-origin: 50% -60px; animation: mk-drop 1.5s cubic-bezier(.2,.9,.3,1) .25s both; }
+.mk-rays { animation: mk-spin 24s linear infinite; }
+@keyframes mk-confetti { 0% { transform: translateY(-60px) rotate(0) } 100% { transform: translateY(900px) rotate(540deg) } }
+.mk-bit { animation: mk-confetti linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .mk-bob, .mk-ring, .mk-upright, .mk-count, .mk-live, .mk-box-a, .mk-box-b, .mk-rays, .mk-bit { animation: none; }
+  .mk-fly { animation: mk-fade-out .3s forwards; }
+  .mk-tag { animation: mk-fade .3s both; }
+}
+

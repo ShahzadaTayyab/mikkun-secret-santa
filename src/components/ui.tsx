@@ -200,3 +200,16 @@ export function MikkunMessage({ mood = "cute", title, sub, children }: { mood?: 
     </Screen>
   );
 }
+
+/**
+ * Shown whenever something fails (a screen can't load, the server is unreachable).
+ * Tayyab's wording: "Mikkun is fixing something, try again". The error itself is
+ * reported in the background by the code that hit it.
+ */
+export function MikkunFixing({ onRetry, sub }: { onRetry: () => void; sub?: ReactNode }) {
+  return (
+    <MikkunMessage mood="sorry" title="Mikkun is fixing something" sub={sub ?? "Gomen ne! Try again in a moment. Everything you saved is safe."}>
+      <PillButton onClick={onRetry}>Try again</PillButton>
+    </MikkunMessage>
+  );
+}

@@ -11,9 +11,10 @@ const STOPS: { path: string; name: string; note?: string }[] = [
   { path: "/teaser", name: "Front page", note: "Tap Mikkun 5 times" },
   { path: "/join", name: "Join", note: "Type your name, set a PIN" },
   { path: "/wishlist", name: "Wishlist", note: "3 to 5 wishes, ¥3,000 max" },
-  { path: "/deal", name: "Mikkun's secret deal", note: "Coming soon" },
-  { path: "/waiting", name: "Waiting room", note: "Coming soon" },
-  { path: "/box", name: "Draw night + your box", note: "Coming soon" },
+  { path: "/deal", name: "Mikkun's secret deal", note: "Try both answers" },
+  { path: "/waiting", name: "Waiting room", note: "Mikans pile up" },
+  { path: "/draw", name: "Draw night", note: "Countdown, then the draw" },
+  { path: "/box", name: "Your box", note: "Tap it 3 times (after the draw)" },
   { path: "/faq", name: "How it works", note: "FAQ" },
   { path: "/dev/mikkun", name: "All of Mikkun's moods", note: "Including his evil form" },
 ];

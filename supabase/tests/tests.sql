@@ -113,9 +113,20 @@ select public.admin_add_exclusion(t.tk('Tayyab'), t.pid('Aiko'), t.pid('Kenji'),
 select public.admin_add_exclusion(t.tk('Tayyab'), t.pid('Mei'), t.pid('Ryo'), 'same desk');
 select t.fails($$ select public.finish_deal(t.tk('Mei'), t.pid('Mei'), 2) $$, 'bad_target');
 select t.fails($$ select public.finish_deal(t.tk('Mei'), t.pid('Dan'), 3) $$, 'bad_weight');
-select public.finish_deal(t.tk('Mei'), t.pid('Dan'), 2);
-select public.finish_deal(t.tk('Mei'), t.pid('Yuki'), 0.5);        -- replay replaces
+-- Step 8: every run is saved in deal_runs; the latest run sets the nudge.
+select t.fails($$ select public.finish_deal_run(t.tk('Mei'), 'love', t.pid('Dan')) $$, 'bad_outcome');
+select t.fails($$ select public.finish_deal_run(t.tk('Mei'), 'pick', null) $$, 'bad_target');
+select t.fails($$ select public.finish_deal_run(t.tk('Mei'), 'hate', t.pid('Mei')) $$, 'bad_target');
+select public.finish_deal_run(t.tk('Mei'), 'hate', t.pid('Dan'), '["open","random","tempt:Dan","no","sure","no","hate","maybe","amends"]', now() - interval '2 minutes');
+select t.ok((select weight from public.nudges where giver_id = t.pid('Mei')) = 2, 'hate run: nudge 2');
+select public.finish_deal_run(t.tk('Mei'), 'pick', t.pid('Yuki'), '["open","pickList","pick:Yuki"]', now() + interval '1 hour');   -- replay replaces
 select t.ok((select count(*) from public.nudges where giver_id = t.pid('Mei')) = 1, 'one nudge per giver');
+select t.ok((select weight = 0.5 and target_id = t.pid('Yuki') from public.nudges where giver_id = t.pid('Mei')), 'pick run: nudge 0.5 on the latest target');
+select t.ok((select count(*) from public.deal_runs where first_name = 'Mei') = 2, 'every run saved');
+select t.ok((select outcome = 'hate' and target_name = 'Dan' and jsonb_array_length(path) = 9 and started_at is not null
+               from public.deal_runs where first_name = 'Mei' order by id limit 1), 'run keeps outcome, target, path, start time');
+select t.ok((select started_at is null from public.deal_runs where first_name = 'Mei' order by id desc limit 1), 'a start time in the future is dropped');
+select t.ok((select step from public.participants where first_name = 'Mei') = 'deal_done', 'run finishes the deal');
 select public.finish_deal(t.tk(name)) from t.tok where name not in ('Mei', 'Omar');
 select t.ok(jsonb_array_length(public.admin_overview(t.tk('Tayyab'))->'blockers') = 1, 'Omar blocks the draw');
 select t.ok(public.admin_overview(t.tk('Tayyab'))->'blockers'->0->>'first_name' = 'Omar', 'blocker is named');
@@ -131,6 +142,7 @@ update t.tok set token = public.join('MIKANTEST2026', t.pid('Omar'), '3333')->>'
 select t.ok((public.get_me(t.tk('Omar'))->>'wishlist_count')::int = 3, 'wishlist survives PIN reset');
 select public.finish_deal(t.tk('Omar'), t.pid('Haruka'), 2);
 select t.ok(jsonb_array_length(public.admin_overview(t.tk('Tayyab'))->'blockers') = 0, 'nobody blocking');
+select t.ok((select bool_and((x->>'ready')::boolean) from jsonb_array_elements(public.get_public_state('MIKANTEST2026')->'roster') x), 'roster: everyone ready');
 
 \echo '6. no matches or nudges in the admin overview'
 select t.ok(not exists (
@@ -186,6 +198,7 @@ select t.ok((select id from walk where n = 12) <> (select id from walk where n =
         and (select count(distinct id) from walk) = 12, 'one single loop through all 12');
 select t.fails($$ select public.save_wishlist_item(t.tk('Haruka'), null, 'late', 100) $$, 'locked_after_draw');
 select t.fails($$ select public.finish_deal(t.tk('Haruka')) $$, 'locked_after_draw');
+select t.fails($$ select public.finish_deal_run(t.tk('Haruka'), 'skip') $$, 'locked_after_draw');
 select t.fails($$ select public.admin_remove_person(t.tk('Tayyab'), t.pid('Dan')) $$, 'locked_after_draw');
 select t.fails($$ select public.admin_set_stage(t.tk('Tayyab'), 'waiting') $$, 'already_drawn');
 

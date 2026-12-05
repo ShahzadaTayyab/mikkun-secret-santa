@@ -20,8 +20,8 @@ Build order and plan: [`HANDOVER.md`](HANDOVER.md) section 8.
 | A5. Wishlist local draft, wipe lock | Done |
 | A6. Copy changes, test updates | Done |
 | A7. Check on production, post the invite code | |
-| B. The secret deal, Santa HQ person drawer, pairs, health | |
-| C. Waiting room, draw night, unwrap, repair tools, rehearsal | |
+| B. The secret deal, Santa HQ person drawer, pairs, health | Done (deal: original session; HQ: fork) |
+| C. Waiting room, draw night, unwrap, repair tools, rehearsal | Screens done; repair tools and the staging rehearsal still to do |
 | D. Hints, bought it, exchange-day TV, test checklist | |
 
 ## One-time setup

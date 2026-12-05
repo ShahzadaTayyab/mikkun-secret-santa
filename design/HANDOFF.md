@@ -137,6 +137,8 @@ Steps 1–5 must be live before draw night. Steps 6–7 can follow.
 
 ## Build progress (Dec 5)
 
+- **Steps 8 and 10 done (Dec 5):** the deal (`Deal.tsx`, every run saved in `deal_runs`), waiting room, draw night (Broadcast plus polling), unwrap and the person's wishlist page. Next: undo draw and loop repair, then the full staging rehearsal on real phones.
+
 `HANDOVER.md` in the repo root is now the source of truth and the plan (Phase A to D). The Dec 1 notes below are kept for history.
 
 - **A2 done:** the staging copy builds into `/staging/` (banner, its own phone storage), `npm run seed:staging` (refuses anything but the staging ref), database workflow migrates staging on push and production only by hand with `PRODUCTION`, keep-alive pings both. Project refs go in `supabase/projects.json`.

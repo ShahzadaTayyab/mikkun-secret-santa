@@ -6,6 +6,7 @@ import { useSession } from "../app/sessionContext";
 import { Mikkun } from "../components/mikkun";
 import { Menu } from "../components/ui";
 import { api, type AdminOverview, type BackupsInfo, type Stage } from "../lib/api";
+import { announceDrawn } from "../lib/live";
 import { friendlyError } from "../lib/errors";
 import { fromJstInput, shortDateTime, shortDay, toJstInput, yen } from "../lib/time";
 
@@ -371,7 +372,8 @@ function TheDraw({ data, busy, run }: { data: AdminOverview; busy: boolean; run:
                 <button
                   disabled={busy}
                   onClick={async () => {
-                    await run(() => api.admin.runDraw(), "The draw is done! Everyone can open their box.");
+                    const ok = await run(() => api.admin.runDraw(), "The draw is done! Everyone can open their box.");
+                    if (ok) announceDrawn(); // every phone on draw night unlocks its box now
                     setConfirming(false);
                   }}
                   className="min-h-12 flex-1 rounded-full border-0 bg-ribbon font-heading text-[16px] font-bold text-ink shadow-[0_4px_0_#C9A21F]"

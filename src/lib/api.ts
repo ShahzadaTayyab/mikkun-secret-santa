@@ -40,7 +40,7 @@ async function call<T>(fn: string, args: Record<string, unknown> = {}): Promise<
 const tok = () => storage.token() ?? "";
 const inv = () => storage.invite() ?? "";
 
-export type RosterEntry = { id: string; first_name: string; joined: boolean; has_pin?: boolean };
+export type RosterEntry = { id: string; first_name: string; joined: boolean; has_pin?: boolean; ready?: boolean };
 export type PublicState = {
   stage: Stage; budget_yen: number; registration_at: string | null; draw_at: string | null;
   exchange_at: string | null; drawn: boolean; server_now: string; roster: RosterEntry[];
@@ -50,6 +50,7 @@ export type Me = {
   budget_yen: number; registration_at: string | null; draw_at: string | null; exchange_at: string | null;
   drawn: boolean; box_opened: boolean; bought: boolean; on_board: boolean; server_now: string;
 };
+export type DealOutcome = "pick" | "hate" | "skip";
 export type WishItem = { id: string; title: string; price_yen: number; sort: number };
 export type LoginResult =
   | { ok: true; token: string }
@@ -117,6 +118,12 @@ export const api = {
   // Deal: only the final nudge leaves the phone (0.5 = "pick them", 2 = "hate them"), never the chat.
   finishDeal: (nudge?: { targetId: string; weight: 0.5 | 2 }) =>
     call<void>("finish_deal", { p_token: tok(), p_target_id: nudge?.targetId ?? null, p_weight: nudge?.weight ?? null }),
+
+  /** Saves a finished deal run (every run is kept) and sets the nudge from it. */
+  finishDealRun: (r: { outcome: DealOutcome; targetId: string | null; path: string[]; startedAt: string }) =>
+    call<{ ok: true; run_id: number }>("finish_deal_run", {
+      p_token: tok(), p_outcome: r.outcome, p_target_id: r.targetId, p_path: r.path, p_started_at: r.startedAt,
+    }),
 
   // After the draw
   openMyBox: () => call<{ receiver_id: string; first_name: string }>("open_my_box", { p_token: tok() }),
