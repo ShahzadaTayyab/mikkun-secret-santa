@@ -1,8 +1,12 @@
 // Small per-device memory: the invite code and the session token.
 // Every access is wrapped: private browsing or in-app browsers can block storage.
+// Staging shares the origin with production, so it uses its own keys. Otherwise a
+// staging visit would overwrite the production invite code and session.
+import { isStaging } from "./build";
 
-const INVITE = "mk-invite";
-const TOKEN = "mk-token";
+const PREFIX = isStaging ? "mk-staging-" : "mk-";
+const INVITE = PREFIX + "invite";
+const TOKEN = PREFIX + "token";
 
 function get(k: string): string | null {
   try {

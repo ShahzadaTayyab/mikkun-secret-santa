@@ -1,5 +1,14 @@
-# Tests the SQL on a throwaway Postgres, then applies new migrations to Supabase.
-# Runs when anything under supabase/ changes on main (tests also run on pull requests).
+# Tests the SQL on a throwaway Postgres, then applies new migrations.
+#
+#   Push to main (supabase/** changed)  -> tests, then migrate STAGING only.
+#   Pull request                        -> tests only.
+#   Run by hand, input empty            -> tests, then migrate STAGING only.
+#   Run by hand, input "PRODUCTION"     -> tests, check staging already has every
+#                                          migration, then migrate PRODUCTION.
+#
+# Production never migrates on its own, not even the first schema load.
+# Every secret's project ref is checked against supabase/projects.json, so a swapped
+# secret fails the run instead of migrating the wrong project.
 name: Database
 
 on:
@@ -9,6 +18,18 @@ on:
   pull_request:
     paths: ["supabase/**"]
   workflow_dispatch:
+    inputs:
+      production:
+        description: "Type PRODUCTION to migrate the production database. Leave empty to migrate staging."
+        required: false
+        default: ""
+
+concurrency:
+  group: database-migrate
+  cancel-in-progress: false
+
+permissions:
+  contents: read
 
 jobs:
   test:
@@ -31,30 +52,88 @@ jobs:
       - name: Migrations + tests (RLS, lockout, 1,000 draws, no matches in admin output)
         run: supabase/tests/run.sh
 
-  migrate:
+  staging:
     needs: test
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.production == '')
     runs-on: ubuntu-latest
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.STAGING_SUPABASE_DB_PASSWORD }}
+      REF: ${{ secrets.STAGING_SUPABASE_PROJECT_REF }}
     steps:
-      - name: Check the Supabase secrets are set
+      - uses: actions/checkout@v4
+      - name: Check the staging secrets
         id: check
         run: |
-          if [ -z "$SUPABASE_ACCESS_TOKEN" ] || [ -z "$SUPABASE_DB_PASSWORD" ] || [ -z "${{ secrets.SUPABASE_PROJECT_REF }}" ]; then
-            echo "::notice::Supabase secrets not set yet, skipping the migration. See README → One-time setup."
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "ready=true" >> "$GITHUB_OUTPUT"
+          set -euo pipefail
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ] || [ -z "$SUPABASE_DB_PASSWORD" ] || [ -z "$REF" ]; then
+            echo "::notice::Staging secrets not set yet, skipping the migration. See README, One-time setup."
+            echo "ready=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
-      - if: steps.check.outputs.ready == 'true'
-        uses: actions/checkout@v4
+          staging_ref=$(jq -r .staging supabase/projects.json)
+          prod_ref=$(jq -r .production supabase/projects.json)
+          if [ -z "$staging_ref" ] || [ "$REF" != "$staging_ref" ] || [ "$REF" = "$prod_ref" ]; then
+            echo "::error::STAGING_SUPABASE_PROJECT_REF does not match the staging ref in supabase/projects.json. Nothing migrated."
+            exit 1
+          fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
       - if: steps.check.outputs.ready == 'true'
         uses: supabase/setup-cli@v1
         with:
           version: latest
       - if: steps.check.outputs.ready == 'true'
-        run: supabase link --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}"
+        run: supabase link --project-ref "$REF"
       - if: steps.check.outputs.ready == 'true'
         run: supabase db push
+
+  production:
+    needs: test
+    if: github.event_name == 'workflow_dispatch' && inputs.production != ''
+    runs-on: ubuntu-latest
+    env:
+      CONFIRM: ${{ inputs.production }}
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      PROD_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      PROD_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      STAGING_REF: ${{ secrets.STAGING_SUPABASE_PROJECT_REF }}
+      STAGING_PASSWORD: ${{ secrets.STAGING_SUPABASE_DB_PASSWORD }}
+    steps:
+      - name: Confirm the word PRODUCTION
+        run: |
+          if [ "$CONFIRM" != "PRODUCTION" ]; then
+            echo "::error::Type exactly PRODUCTION to migrate production. Nothing migrated."; exit 1
+          fi
+      - uses: actions/checkout@v4
+      - name: Check the secrets against supabase/projects.json
+        run: |
+          set -euo pipefail
+          prod_ref=$(jq -r .production supabase/projects.json)
+          staging_ref=$(jq -r .staging supabase/projects.json)
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ] || [ -z "$PROD_REF" ] || [ -z "$PROD_PASSWORD" ] || [ -z "$STAGING_REF" ] || [ -z "$STAGING_PASSWORD" ]; then
+            echo "::error::Production and staging secrets must all be set. Nothing migrated."; exit 1
+          fi
+          if [ -z "$prod_ref" ] || [ "$PROD_REF" != "$prod_ref" ] || [ "$PROD_REF" = "$staging_ref" ]; then
+            echo "::error::SUPABASE_PROJECT_REF does not match the production ref in supabase/projects.json. Nothing migrated."; exit 1
+          fi
+          if [ -z "$staging_ref" ] || [ "$STAGING_REF" != "$staging_ref" ]; then
+            echo "::error::STAGING_SUPABASE_PROJECT_REF does not match the staging ref in supabase/projects.json. Nothing migrated."; exit 1
+          fi
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      # Staging first: production only gets migrations staging already has.
+      - name: Check staging already has every migration
+        run: |
+          set -euo pipefail
+          SUPABASE_DB_PASSWORD="$STAGING_PASSWORD" supabase link --project-ref "$STAGING_REF"
+          out=$(SUPABASE_DB_PASSWORD="$STAGING_PASSWORD" supabase db push --dry-run 2>&1)
+          echo "$out"
+          if ! echo "$out" | grep -qi "up to date"; then
+            echo "::error::Staging is missing migrations. Migrate staging (push to main, or run this workflow with the input empty), check it, then try again. Nothing migrated."
+            exit 1
+          fi
+      - name: Migrate production
+        run: |
+          set -euo pipefail
+          SUPABASE_DB_PASSWORD="$PROD_PASSWORD" supabase link --project-ref "$PROD_REF"
+          SUPABASE_DB_PASSWORD="$PROD_PASSWORD" supabase db push

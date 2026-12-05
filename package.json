@@ -6,9 +6,11 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:staging": "vite build --outDir dist/staging --emptyOutDir",
     "lint": "oxlint",
     "preview": "vite preview",
     "test:sql": "supabase/tests/run.sh",
+    "seed:staging": "node --env-file-if-exists=.env scripts/seed-staging.mjs",
     "backup": "node --env-file=.env scripts/backup.mjs",
     "faq": "node scripts/sync-faq.mjs",
     "port:mikkun": "python3 scripts/port-mikkun.py"

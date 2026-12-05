@@ -131,7 +131,14 @@ Steps 1–5 must be live before draw night. Steps 6–7 can follow.
 - Backups: `npm run backup` on the organizer's laptop only. Never committed, never a workflow artifact.
 - Security: HTTPS, Supabase encryption at rest, RLS on every table with no policies, all access through security-definer RPCs. No extra crypto.
 
-## Build progress (Dec 1) — read this first in a new session
+## Build progress (Dec 5)
+
+`HANDOVER.md` in the repo root is now the source of truth and the plan (Phase A to D). The Dec 1 notes below are kept for history.
+
+- **A2 done:** the staging copy builds into `/staging/` (banner, its own phone storage), `npm run seed:staging` (refuses anything but the staging ref), database workflow migrates staging on push and production only by hand with `PRODUCTION`, keep-alive pings both. Project refs go in `supabase/projects.json`.
+- **Next:** A1 (Tayyab: projects, refs, secrets), then A3.
+
+## Build progress (Dec 1)
 
 - **Done and on `main`:** steps 1–3. Vite app, Supabase migrations + SQL tests (`supabase/tests`), deploy / database / keep-alive workflows, Mikkun component (`src/components/mikkun`, generated from `design/screens/Mikkun.dc.html` by `npm run port:mikkun`), `useEvilFlip()`, `#/dev/mikkun` lab, invite code, Teaser, Join, Wishlist, Santa HQ (admin), FAQ + menu.
 - **Placeholders to replace:** `src/screens/ComingSoon.tsx` — `DealSoon` (step 4), `WaitingSoon` and `BoxSoon` (step 5). Until step 4 ships nobody can finish the deal, so the draw stays blocked.

@@ -8,46 +8,72 @@ A small Secret Santa web app for 11–15 coworkers, starring Mikkun, a mikan in 
 
 ## Status
 
-| Step (from HANDOFF) | State |
+Build order and plan: [`HANDOVER.md`](HANDOVER.md) section 8.
+
+| Step | State |
 | --- | --- |
-| 1. Setup: repo, Pages deploy, schema + RLS + RPCs, keep-alive | Done |
-| 2. Mikkun component + `useEvilFlip()` (see `#/dev/mikkun`) | Done |
-| 3. Invite code, teaser, join, wishlist, admin (Santa HQ), FAQ menu | Done |
-| 4. The secret deal | Next (placeholder screen for now) |
-| 5. Waiting room, draw night (Realtime), unwrapping | |
-| 6. Hint mission (Edge Function + Gemini) | |
-| 7. Exchange-day TV screens | |
-| 8. Test checklist | |
+| HANDOFF 1 to 3: setup, Mikkun, invite code, teaser, join, wishlist, Santa HQ, FAQ | Done |
+| A1. Supabase projects, secrets, `setup_event` (Tayyab) | Waiting on Tayyab |
+| A2. Staging site, seed script, manual production migrate | Done |
+| A3. Snapshots, restore, backup download | |
+| A4. Event logging, error reporting | |
+| A5. Wishlist local draft, wipe lock | |
+| A6. Copy changes, test updates | |
+| A7. Check on production, post the invite code | |
+| B. The secret deal, Santa HQ person drawer, pairs, health | |
+| C. Waiting room, draw night, unwrap, repair tools, rehearsal | |
+| D. Hints, bought it, exchange-day TV, test checklist | |
 
 ## One-time setup
 
-### Supabase
-1. Create a project at [supabase.com](https://supabase.com) (region: **Northeast Asia (Tokyo)**). Save the database password in a password manager.
-2. **Project Settings → API Keys:** copy the **Project URL** and the **publishable key**.
-3. **Account → Access Tokens:** create a token for GitHub Actions.
+There are two Supabase projects: `mikkun` (production, the real game) and `mikkun-staging` (testing and rehearsal, with fake people). Production never migrates on its own.
 
-### GitHub
-1. **Settings → Pages → Source:** GitHub Actions.
-2. **Settings → Secrets and variables → Actions → New repository secret**, add:
+### 1. Supabase (do it twice: `mikkun`, then `mikkun-staging`)
+1. Create a project at [supabase.com](https://supabase.com), region **Northeast Asia (Tokyo)**, Free plan. Generate the database password and save it in a password manager.
+2. Note the **project ref** (the part before `.supabase.co` in the Project URL) and the **publishable key** (Project Settings, API Keys).
+3. Once, for both: **Account, Access Tokens**: create one token for GitHub Actions.
 
-   | Secret | Where it comes from |
+### 2. Project refs in the repo
+Put both refs in [`supabase/projects.json`](supabase/projects.json) and push. Refs aren't secret (they're in the built site). The workflows and the seed script compare every secret against this file, so a swapped secret fails instead of touching the wrong project.
+
+### 3. GitHub
+1. **Settings, Pages, Source:** GitHub Actions.
+2. **Settings, Secrets and variables, Actions**, add:
+
+   | Secret | Value |
    | --- | --- |
-   | `VITE_SUPABASE_URL` | Project URL |
-   | `VITE_SUPABASE_PUBLISHABLE_KEY` | publishable key |
-   | `SUPABASE_PROJECT_REF` | the part before `.supabase.co` in the URL |
-   | `SUPABASE_DB_PASSWORD` | the database password |
-   | `SUPABASE_ACCESS_TOKEN` | the access token |
+   | `VITE_SUPABASE_URL` | production Project URL |
+   | `VITE_SUPABASE_PUBLISHABLE_KEY` | production publishable key |
+   | `SUPABASE_PROJECT_REF` | production ref |
+   | `SUPABASE_DB_PASSWORD` | production database password |
+   | `SUPABASE_ACCESS_TOKEN` | the access token (works for both projects) |
+   | `STAGING_VITE_SUPABASE_URL` | staging Project URL |
+   | `STAGING_VITE_SUPABASE_PUBLISHABLE_KEY` | staging publishable key |
+   | `STAGING_SUPABASE_PROJECT_REF` | staging ref |
+   | `STAGING_SUPABASE_DB_PASSWORD` | staging database password |
 
-3. Push to `main` (or run the **Database** workflow by hand). It tests the SQL, then creates every table and function in Supabase. The **Deploy** workflow publishes the site.
+### 4. Schema
+- **Staging:** run the **Database** workflow by hand with the input empty (later, every push to `main` that changes `supabase/` does this).
+- **Production:** only after staging is checked, run the **Database** workflow by hand and type `PRODUCTION`. It refuses if staging is missing any migration.
+- The **Deploy** workflow publishes production at `/<repo>/` and staging at `/<repo>/staging/` (STAGING banner, its own phone storage).
 
-### Set the invite code and the admin
-In Supabase, open **SQL Editor** and run, with your own code (8+ letters/digits) and your first name:
+### 5. Invite code and admin (on each project, in its SQL Editor)
+Use a different code for staging. Type it yourself, never paste it anywhere else:
 
 ```sql
 select app_private.setup_event('YOUR-INVITE-CODE', 'YourFirstName');
 ```
 
-Then open the site, enter the invite code, pick your name and set your PIN. You're the admin. Add everyone else from the admin page and post the invite code in the group chat. Re-running the line changes the code.
+Then open the site, enter the invite code, pick your name and set your PIN. You're the admin. Re-running the line changes the code.
+
+### 6. Fake people on staging
+Put `STAGING_DB_URL` in `.env` (see `.env.example`), then:
+
+```bash
+npm run seed:staging
+```
+
+It adds 12 fake people (fruit names) with wishlists and finished deals. `-- --fresh` also deletes every non-admin person and the draw. It refuses to run against anything but the staging ref (or a local database).
 
 ### Keys
 - The **publishable key** ends up in the built site. That's expected: it can only call the RPC functions, never read a table.
@@ -80,6 +106,8 @@ VITE_SUPABASE_URL=http://localhost:54321 VITE_SUPABASE_PUBLISHABLE_KEY=dev npm r
 | Command | What it does |
 | --- | --- |
 | `npm run build` | Type-check and build to `dist/` |
+| `npm run build:staging` | Build the staging copy into `dist/staging/` (CI sets `BASE_PATH` and `VITE_STAGING`) |
+| `npm run seed:staging` | 12 fake people on staging (refuses production) |
 | `npm run lint` | oxlint |
 | `npm run test:sql` | Runs every migration and the SQL test suite against a local Postgres (`PGHOST`, `PGPORT`, `PGUSER`) |
 | `npm run faq` | Copies `src/content/faq.json` into the FAQ section below |

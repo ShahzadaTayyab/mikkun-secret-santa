@@ -1,0 +1,5 @@
+{
+  "about": "Supabase project refs (the part before .supabase.co). Not secret: they are in the built site anyway. The workflows and the seed script check the GitHub secrets against these, so a swapped secret can never migrate or seed the wrong project.",
+  "production": "",
+  "staging": ""
+}

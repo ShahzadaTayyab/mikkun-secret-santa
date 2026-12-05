@@ -1,6 +1,8 @@
-# Free Supabase projects pause after a week of low activity. This pings the database
-# every 2 days. Once the data wipe is due (14 days after exchange day) the run FAILS
+# Free Supabase projects pause after a week of low activity. This pings production
+# and staging every 2 days. A project whose secrets aren't set yet is skipped.
+# Once the production data wipe is due (14 days after exchange day) the run FAILS
 # on purpose, so GitHub emails you a reminder to press "Wipe all data" in admin.
+# Staging never triggers the wipe reminder.
 name: Keep-alive
 
 on:
@@ -14,16 +16,28 @@ jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Ping Supabase
+      - name: Ping production
         env:
           URL: ${{ secrets.VITE_SUPABASE_URL }}
           KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
         run: |
           set -euo pipefail
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then echo "::notice::Production secrets not set yet, skipped."; exit 0; fi
           body=$(curl -sS --fail-with-body --retry 3 --retry-delay 10 -X POST "$URL/rest/v1/rpc/ping" \
             -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}')
-          echo "Supabase says: $body"
+          echo "Production says: $body"
           if echo "$body" | grep -q '"wipe_due": *true'; then
-            echo "::error::Time to wipe! Exchange day was over 14 days ago. Open the admin page and press 'Wipe all data'."
+            echo "::error::Time to wipe! Exchange day was over 14 days ago. Download a backup if you want one, then open the admin page and press 'Wipe all data'."
             exit 1
           fi
+      - name: Ping staging
+        if: always()
+        env:
+          URL: ${{ secrets.STAGING_VITE_SUPABASE_URL }}
+          KEY: ${{ secrets.STAGING_VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then echo "::notice::Staging secrets not set yet, skipped."; exit 0; fi
+          body=$(curl -sS --fail-with-body --retry 3 --retry-delay 10 -X POST "$URL/rest/v1/rpc/ping" \
+            -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}')
+          echo "Staging says: $body"

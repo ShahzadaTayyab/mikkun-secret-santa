@@ -1,6 +1,7 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Navigate, Outlet } from "react-router";
 import { MikkunMessage } from "../components/ui";
+import { isStaging } from "../lib/build";
 import { SessionProvider } from "./SessionProvider";
 import { useSession } from "./sessionContext";
 
@@ -16,7 +17,23 @@ export function Gate({ login, children }: { login?: boolean; children: ReactNode
 export function Root() {
   return (
     <SessionProvider>
+      {isStaging && <StagingBanner />}
       <Outlet />
     </SessionProvider>
+  );
+}
+
+/** A thin strip on every staging screen, so nobody mistakes it for the real game. */
+function StagingBanner() {
+  useEffect(() => {
+    if (!document.title.startsWith("STAGING")) document.title = "STAGING · " + document.title;
+  }, []);
+  return (
+    <div
+      aria-label="Staging site"
+      className="pointer-events-none fixed inset-x-0 top-0 z-[1000] bg-ink py-0.5 text-center text-[11px] font-extrabold tracking-[0.2em] text-bg"
+    >
+      STAGING · TEST DATA ONLY
+    </div>
   );
 }
