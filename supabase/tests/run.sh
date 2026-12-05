@@ -8,7 +8,7 @@ DB=mikkun_test
 # Every migration after the snapshots one must start by taking a snapshot.
 for f in supabase/migrations/*.sql; do
   [[ "$(basename "$f")" > "20261205000001_snapshots.sql" ]] || continue
-  first=$(grep -v -E '^\s*(--.*)?$' "$f" | head -1)
+  first=$(grep -m1 -v -E '^\s*(--.*)?$' "$f" || true)   # no pipe: head + pipefail would kill the script
   if [[ "$first" != "select app_private.take_snapshot('migration "* ]]; then
     echo "FAIL: $f must start with: select app_private.take_snapshot('migration $(basename "$f")');"
     exit 1

@@ -176,6 +176,67 @@ select t.fails($$ select public.submit_guess(t.tk('Haruka'), t.pid('Kenji')) $$,
 select public.submit_forgive_vote(t.tk(name), name <> 'Dan') from t.tok;
 select t.ok((public.admin_forgive_results(t.tk('Tayyab'))->>'never')::int = 1, 'votes counted');
 
+\echo '12b. event log: every person action is logged, logging never breaks anything'
+create function t.ev(k text) returns bigint language sql as $$ select count(*) from public.app_events where kind = k $$;
+select t.ok(t.ev('join') = 12, 'joins logged');
+select t.ok(t.ev('login_ok') >= 13, 'logins logged');
+select t.ok(t.ev('login_failed') >= 4 and t.ev('login_locked') = 1, 'failed logins and the lock logged');
+select t.ok(t.ev('pin_reset') = 1 and t.ev('new_pin') = 1, 'PIN reset and new PIN logged');
+select t.ok(t.ev('wishlist_add') >= 38 and t.ev('wishlist_done') = 12, 'wishlist adds and done logged');
+select t.ok((select detail->>'outcome' = 'pick' and detail->>'target' = 'Yuki' from public.app_events
+              where kind = 'deal_finished' and first_name = 'Mei' order by id desc limit 1), 'deal outcome and target logged (latest run)');
+select t.ok(t.ev('deal_finished') = 13, 'every deal run logged, replays too');
+select t.ok(t.ev('box_opened') >= 1 and t.ev('hint_asked') >= 1 and t.ev('hint_answered') >= 1, 'box and hints logged');
+select t.ok(t.ev('guess') = 12 and t.ev('vote') = 12 and t.ev('board_add') >= 1, 'guesses, votes and board logged');
+-- Device info comes from the x-mikkun-client header. Other headers (like the IP) are never read.
+select set_config('request.headers', json_build_object(
+  'user-agent', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) Line/14.2.0',
+  'x-mikkun-client', '{"id":"dev-1","device":"iPhone","os":"iOS 18.1","browser":"LINE 14.2","build":"abc1234"}',
+  'x-forwarded-for', '203.0.113.9', 'cf-connecting-ip', '203.0.113.9')::text, false);
+select public.mark_bought(t.tk('Dan'), true); select public.mark_bought(t.tk('Dan'), false);
+select t.ok((select device_id = 'dev-1' and device = 'iPhone' and browser = 'LINE 14.2' and os = 'iOS 18.1' and build = 'abc1234'
+                    and user_agent like '%Line/14.2.0' and first_name = 'Dan'
+               from public.app_events where kind = 'unbought' order by id desc limit 1), 'device, OS, browser and user agent stored');
+select t.ok(not exists (select 1 from public.app_events e where to_jsonb(e)::text like '%203.0.113.9%'), 'no IP address stored');
+-- Wishlist history keeps the old and new values (locked after the draw, so edit one directly).
+update public.wishlist_items set price_yen = 999 where id = (select id from public.wishlist_items where participant_id = t.pid('Haruka') order by sort limit 1);
+select t.ok((select (detail->'old'->>'price_yen')::int <> 999 and (detail->'new'->>'price_yen')::int = 999
+               from public.app_events where kind = 'wishlist_edit' order by id desc limit 1), 'wishlist edit has old and new');
+-- A broken log table must not break the action.
+alter table public.app_events rename to app_events_gone;
+select public.mark_bought(t.tk('Dan'), true);
+alter table public.app_events_gone rename to app_events;
+select t.ok(exists (select 1 from public.gift_status where giver_id = t.pid('Dan')), 'action works even when logging fails');
+-- Bad header: still logs, just without device info.
+select set_config('request.headers', '{not json', false);
+select public.logout(t.tk('Yuki'));
+select t.ok((select device_id is null from public.app_events where kind = 'logout' order by id desc limit 1), 'bad header: logged without device');
+update t.tok set token = (public.login('MIKANTEST2026', t.pid('Yuki'), '2222')->>'token') where name = 'Yuki';
+-- Events survive removing a person, with the name kept.
+insert into public.participants (first_name) values ('Temp');
+select app_private.log_event(t.pid('Temp'), 'view', '{"screen": "/"}');
+delete from public.participants where first_name = 'Temp';
+select t.ok((select participant_id is null and first_name = 'Temp' from public.app_events where first_name = 'Temp'), 'events survive removing the person');
+-- Screen views: throttled per person and screen. Bad token: silently ignored.
+select set_config('request.headers', '{"x-mikkun-client": "{\"id\":\"dev-2\"}"}', false);
+select public.log_view(t.tk('Aiko'), '/wishlist');
+select public.log_view(t.tk('Aiko'), '/wishlist');
+select public.log_view(t.tk('Aiko'), '/box');
+select public.log_view('bad-token', '/wishlist');
+select t.ok((select count(*) from public.app_events where kind = 'view' and first_name = 'Aiko') = 2, 'views throttled per screen');
+-- Error reports: anonymous allowed, person filled in when known, deduped, rate limited.
+select t.tk('Aiko') as aiko_tok \gset
+set role anon;
+select public.report_error(null, '/join', 'network_error', 'Failed to fetch', '{"fn": "login"}');
+select public.report_error(null, '/join', 'network_error', 'Failed to fetch', '{"fn": "login"}');
+select public.report_error(:'aiko_tok', '/wishlist', 'TypeError', 'x is undefined');
+select public.report_error(null, '/x', 'spam', 'spam ' || i) from generate_series(1, 30) i;
+reset role;
+select t.ok((select count(*) from public.app_events where kind = 'client_error' and detail->>'message' = 'Failed to fetch') = 1, 'same error deduped');
+select t.ok((select first_name = 'Aiko' from public.app_events where kind = 'client_error' and detail->>'code' = 'TypeError'), 'error tied to the person');
+select t.ok((select count(*) from public.app_events where kind = 'client_error' and device_id = 'dev-2') = 20, 'errors rate limited per device');
+select set_config('request.headers', '', false);
+
 \echo '13. browser role (anon) can only call the RPCs'
 grant usage on schema t to anon;
 set role anon;
@@ -183,6 +244,8 @@ select t.fails($$ select * from public.participants $$, 'permission denied for t
 select t.fails($$ select * from public.assignments $$, 'permission denied for table assignments');
 select t.fails($$ select * from public.nudges $$, 'permission denied for table nudges');
 select t.fails($$ select * from public.sessions $$, 'permission denied for table sessions');
+select t.fails($$ select * from public.app_events $$, 'permission denied for table app_events');
+select t.fails($$ select app_private.log_event(null, 'fake') $$, 'permission denied for schema app_private');
 select t.fails($$ select app_private.setup_event('xxxxxxxxxx', 'Evil') $$, 'permission denied for schema app_private');
 select t.fails($$ select app_private.pick_loop(array[]::uuid[]) $$, 'permission denied for schema app_private');
 select t.fails($$ insert into public.assignments values (gen_random_uuid(), gen_random_uuid()) $$, 'permission denied for table assignments');

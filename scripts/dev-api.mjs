@@ -40,6 +40,9 @@ http
     const client = await pool.connect();
     try {
       await client.query("begin");
+      // Like PostgREST: request headers are visible to SQL. Only these two are passed on.
+      const headers = { "user-agent": req.headers["user-agent"] ?? "", "x-mikkun-client": req.headers["x-mikkun-client"] ?? "" };
+      await client.query("select set_config('request.headers', $1, true)", [JSON.stringify(headers)]);
       await client.query("set local role anon");
       const out = await client.query(sql, values);
       await client.query("commit");

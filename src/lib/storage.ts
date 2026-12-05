@@ -7,6 +7,7 @@ import { isStaging } from "./build";
 const PREFIX = isStaging ? "mk-staging-" : "mk-";
 const INVITE = PREFIX + "invite";
 const TOKEN = PREFIX + "token";
+const DEVICE = PREFIX + "device";
 
 function get(k: string): string | null {
   try {
@@ -29,4 +30,9 @@ export const storage = {
   setInvite: (v: string | null) => set(INVITE, v),
   token: () => get(TOKEN),
   setToken: (v: string | null) => set(TOKEN, v),
+  device: () => get(DEVICE),
+  setDevice: (v: string) => set(DEVICE, v),
+  /** Raw access for small queues (error reports, wishlist drafts). Keys get the prefix. */
+  get: (k: string) => get(PREFIX + k),
+  set: (k: string, v: string | null) => set(PREFIX + k, v),
 };

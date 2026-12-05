@@ -1,6 +1,7 @@
 // Typed wrappers for every RPC in supabase/migrations. The app never touches tables.
-import { supabase } from "./supabase";
+import { reportError } from "./report";
 import { storage } from "./storage";
+import { supabase } from "./supabase";
 
 export type Stage = "teaser" | "registration" | "waiting" | "draw" | "shopping" | "exchange" | "done";
 export type Step = "invited" | "joined" | "wishlist" | "deal_done";
@@ -14,10 +15,24 @@ export class ApiError extends Error {
   }
 }
 
+// Routine answers that aren't worth an error report (an old session, a mistyped invite code).
+const ROUTINE = new Set(["not_logged_in", "bad_invite"]);
+
 async function call<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
   if (!supabase) throw new ApiError("not_configured");
-  const { data, error } = await supabase.rpc(fn, args);
-  if (error) throw new ApiError(error.message || "network_error");
+  let res;
+  try {
+    res = await supabase.rpc(fn, args);
+  } catch (e) {
+    reportError("rpc_threw", `${fn}: ${e instanceof Error ? e.message : String(e)}`, { fn });
+    throw new ApiError("network_error");
+  }
+  const { data, error } = res;
+  if (error) {
+    const code = error.message || "network_error";
+    if (!ROUTINE.has(code)) reportError(code, `${fn} failed: ${code}`, { fn, pg_code: error.code, details: error.details, hint: error.hint });
+    throw new ApiError(code);
+  }
   return data as T;
 }
 

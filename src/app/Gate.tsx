@@ -1,7 +1,8 @@
 import { useEffect, type ReactNode } from "react";
-import { Navigate, Outlet } from "react-router";
+import { Navigate, Outlet, useLocation } from "react-router";
 import { MikkunMessage } from "../components/ui";
 import { isStaging } from "../lib/build";
+import { logView } from "../lib/report";
 import { SessionProvider } from "./SessionProvider";
 import { useSession } from "./sessionContext";
 
@@ -18,9 +19,20 @@ export function Root() {
   return (
     <SessionProvider>
       {isStaging && <StagingBanner />}
+      <ViewLogger />
       <Outlet />
     </SessionProvider>
   );
+}
+
+/** Logs screen views for "last seen" (fire-and-forget, throttled). */
+function ViewLogger() {
+  const { pathname } = useLocation();
+  const { me } = useSession();
+  useEffect(() => {
+    if (me) logView(pathname);
+  }, [pathname, me]);
+  return null;
 }
 
 /** A thin strip on every staging screen, so nobody mistakes it for the real game. */

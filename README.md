@@ -16,7 +16,7 @@ Build order and plan: [`HANDOVER.md`](HANDOVER.md) section 8.
 | A1. Supabase projects, secrets, `setup_event` (Tayyab) | Waiting on Tayyab |
 | A2. Staging site, seed script, manual production migrate | Done |
 | A3. Snapshots, restore, backup download | Done (staging round trip waits for the staging project) |
-| A4. Event logging, error reporting | |
+| A4. Event logging, error reporting | Done |
 | A5. Wishlist local draft, wipe lock | |
 | A6. Copy changes, test updates | |
 | A7. Check on production, post the invite code | |
