@@ -15,7 +15,7 @@ Build order and plan: [`HANDOVER.md`](HANDOVER.md) section 8.
 | HANDOFF 1 to 3: setup, Mikkun, invite code, teaser, join, wishlist, Santa HQ, FAQ | Done |
 | A1. Supabase projects, secrets, `setup_event` (Tayyab) | Waiting on Tayyab |
 | A2. Staging site, seed script, manual production migrate | Done |
-| A3. Snapshots, restore, backup download | Done (staging round trip waits for the staging project) |
+| A3. Snapshots, restore, backup download | Done (staging round trip passed Dec 5) |
 | A4. Event logging, error reporting | Done |
 | A5. Wishlist local draft, wipe lock | Done |
 | A6. Copy changes, test updates | Done |
