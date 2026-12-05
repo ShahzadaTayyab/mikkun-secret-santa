@@ -346,7 +346,7 @@ export function DealRuns({ p }: { p: AdminPerson }) {
                   )
                 )}
                 <span className={`mt-1 rounded-xl px-2.5 py-1.5 text-[12px] font-extrabold ${i === 0 ? "bg-[#EFFAF3] text-[#1E7A4C]" : "bg-[#F4EEF0] text-muted"}`}>
-                  {i === 0 ? nudgeText(r.outcome, r.target) : `Replaced by a later run (was: ${nudgeText(r.outcome, r.target).toLowerCase()})`}
+                  {i === 0 ? nudgeText(r.outcome, r.target) : `Replaced by a later run. This one set: ${r.outcome === "skip" ? "no nudge" : `${r.target} ×${r.outcome === "pick" ? "0.5" : "2"}`}`}
                 </span>
               </div>
             )}
@@ -380,13 +380,15 @@ export function ProgressDots({ j, drawnAt }: { j: Journey; drawnAt: string | nul
   const cur = steps.find((s) => s.state === "current" || s.state === "stalled");
   const label = steps.map((s) => `${s.label}: ${s.done ? "done" : s === cur ? (s.state === "stalled" ? "stuck" : "now") : "not yet"}`).join(", ");
   return (
-    <span className="mt-1 flex items-center gap-[3px]" role="img" aria-label={label} title={label}>
-      {steps.map((s) => {
-        const c = COLORS[s.state];
-        return <span key={s.key} className="size-2.5 rounded-full border-2" style={{ background: c.dot, borderColor: c.ring }} />;
-      })}
-      {cur?.state === "stalled" && <span className="ml-1 text-[11px] font-extrabold text-[#B36B00]">stuck {span(cur.since ?? 0)}</span>}
-      {j.trouble_24h > 0 && <span className="ml-1 text-[11px] font-extrabold text-[#C40F2B]">{j.trouble_24h} problem{j.trouble_24h === 1 ? "" : "s"}</span>}
+    <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5" role="img" aria-label={label} title={label}>
+      <span className="flex gap-[3px]">
+        {steps.map((s) => {
+          const c = COLORS[s.state];
+          return <span key={s.key} className="size-2.5 rounded-full border-2" style={{ background: c.dot, borderColor: c.ring }} />;
+        })}
+      </span>
+      {cur?.state === "stalled" && <span className="whitespace-nowrap text-[11px] font-extrabold text-[#B36B00]">stuck {span(cur.since ?? 0)}</span>}
+      {j.trouble_24h > 0 && <span className="whitespace-nowrap text-[11px] font-extrabold text-[#C40F2B]">{j.trouble_24h} problem{j.trouble_24h === 1 ? "" : "s"}</span>}
     </span>
   );
 }
