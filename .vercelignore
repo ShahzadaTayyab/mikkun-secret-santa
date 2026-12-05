@@ -10,3 +10,6 @@
 !/tsconfig.node.json
 !/vite.config.ts
 !/vercel.json
+!/supabase
+/supabase/*
+!/supabase/projects.json
