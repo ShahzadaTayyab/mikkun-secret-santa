@@ -212,6 +212,28 @@ select t.ok(public.admin_person(t.tk('Tayyab'), t.pid('Mei')) ?& array['person',
 select t.ok(jsonb_array_length(public.admin_person(t.tk('Tayyab'), t.pid('Mei'))->'deal_runs') >= 1, 'drawer shows deal runs');
 select t.ok(jsonb_array_length(public.admin_person(t.tk('Tayyab'), t.pid('Mei'))->'wishlist_history') >= 3, 'drawer shows wishlist history');
 select t.ok(jsonb_array_length(public.admin_person(t.tk('Tayyab'), t.pid('Mei'))->'logins') >= 1, 'drawer shows logins');
+-- Journey view (migration 16): milestones, every deal run with its path, trouble markers.
+select t.ok(public.admin_person(t.tk('Tayyab'), t.pid('Mei')) ?& array['journey','trouble'], 'drawer has journey and trouble');
+select t.ok((select (j->>'ready')::boolean and j->>'joined_at' is not null and j->>'wishlist_at' is not null
+                    and j->>'deal_at' is not null and j->>'waiting_at' is not null and (j->>'wishlist_count')::int >= 3
+               from (select public.admin_person(t.tk('Tayyab'), t.pid('Mei'))->'journey' j) x), 'journey has every step time so far');
+select t.ok((select jsonb_array_length(r) = 2 and r->0->>'outcome' = 'pick' and r->0->>'target' = 'Yuki'
+                    and r->0->'path' ? 'pick:Yuki' and r->1->'path' ? 'amends' and r->1->>'started_at' is not null
+               from (select public.admin_person(t.tk('Tayyab'), t.pid('Mei'))->'deal_runs' r) x), 'deal runs come from deal_runs with the full path, latest first');
+select t.ok((select count(*) filter (where e->>'kind' = 'login_failed') >= 4 and count(*) filter (where e->>'kind' = 'login_locked') >= 1
+               from jsonb_array_elements(public.admin_person(t.tk('Tayyab'), t.pid('Kenji'))->'trouble') e), 'trouble shows wrong PINs and the lockout');
+begin;
+select app_private.log_event(t.pid('Haruka'), 'deal_finished', '{"outcome": "skip", "by_organizer": true}');
+select t.ok(exists (select 1 from jsonb_array_elements(public.admin_person(t.tk('Tayyab'), t.pid('Haruka'))->'deal_runs') r
+                     where (r->>'by_organizer')::boolean and r->>'outcome' = 'skip'), 'a skip by the organizer shows as a run');
+rollback;
+select t.fails($$ select public.admin_progress(t.tk('Haruka')) $$, 'not_admin');
+select t.ok(jsonb_array_length(public.admin_progress(t.tk('Tayyab'))->'people') = 12, 'progress has everyone');
+select t.ok((select bool_and((x->>'ready')::boolean and x ? 'id' and x ? 'box_opened_at' and x ? 'bought_at')
+               from jsonb_array_elements(public.admin_progress(t.tk('Tayyab'))->'people') x), 'progress: everyone ready, every step there');
+select t.ok(public.admin_progress(t.tk('Tayyab'))->>'drawn_at' is not null, 'progress knows the draw ran');
+select t.ok(not exists (select 1 from public.participants p
+                         where public.admin_progress(t.tk('Tayyab'))::text like '%"' || p.first_name || '"%'), 'progress has no names at all');
 -- No pair anywhere: nobody's drawer or the health page contains the name of the person they give to.
 select t.ok(not exists (
   select 1 from public.assignments x join public.participants r on r.id = x.receiver_id

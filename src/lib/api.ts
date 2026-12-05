@@ -67,7 +67,9 @@ export type AdminPerson = {
   wishlist: WishItem[];
   wishlist_history: (Ev & { kind: "wishlist_add" | "wishlist_edit" | "wishlist_delete"; old?: { title: string; price_yen: number } | null; new?: { title: string; price_yen: number } | null })[];
   nudge: { target: string; weight: number } | null;
-  deal_runs: (Ev & { outcome: "pick" | "hate" | "skip"; target: string | null })[];
+  journey: Journey;
+  deal_runs: (Ev & { id: number | null; started_at: string | null; outcome: "pick" | "hate" | "skip"; target: string | null; path: string[]; by_organizer: boolean })[];
+  trouble: Trouble[];
   logins: (Ev & Device & { kind: string })[];
   timeline: (Ev & { kind: string; detail: Record<string, unknown> | null; device: string | null; browser: string | null })[];
   errors: (Ev & { screen: string | null; code: string | null; message: string | null; browser: string | null })[];
@@ -75,6 +77,17 @@ export type AdminPerson = {
   hints_answered: (Ev & { mikkun_text: string; answer: string | null })[];
   guess: string | null; forgive_vote: boolean | null; on_board: boolean; box_opened_at: string | null; bought_at: string | null;
 };
+/** Milestone times for one person (admin_person.journey, admin_progress.people). No names. */
+export type Journey = {
+  created_at: string; joined: boolean; joined_at: string | null; wishlist_count: number; wishlist_done: boolean; wishlist_at: string | null;
+  deal_done: boolean; deal_at: string | null; ready: boolean; waiting_at: string | null; box_opened_at: string | null; bought_at: string | null;
+  last_seen: string | null; trouble_24h: number;
+};
+/** Errors, wrong PINs and lockouts for one person. */
+export type Trouble = Ev & Device & {
+  kind: "client_error" | "login_failed" | "login_locked"; screen: string | null; code: string | null; message: string | null; fn: string | null; online: boolean | null;
+};
+export type AdminProgress = { drawn_at: string | null; server_now: string; people: (Journey & { id: string })[] };
 export type AdminHealth = {
   system: { server_now: string; latest_migration: string | null; last_ping_at: string | null; newest_snapshot_at: string | null; snapshots: number;
     last_backup_at: string | null; db_bytes: number; events_24h: number; errors_24h: number };
@@ -156,6 +169,7 @@ export const api = {
     resetPin: (id: string) => call<void>("admin_reset_pin", { p_token: tok(), p_participant_id: id }),
     person: (id: string) => call<AdminPerson>("admin_person", { p_token: tok(), p_participant_id: id }),
     health: () => call<AdminHealth>("admin_health", { p_token: tok() }),
+    progress: () => call<AdminProgress>("admin_progress", { p_token: tok() }),
     dryRun: () => call<DryRun>("admin_dry_run", { p_token: tok() }),
     unlock: (id: string) => call<void>("admin_unlock", { p_token: tok(), p_participant_id: id }),
     setTour: (id: string, on: boolean) => call<void>("admin_set_tour", { p_token: tok(), p_participant_id: id, p_on: on }),

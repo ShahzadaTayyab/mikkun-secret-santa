@@ -3,6 +3,7 @@ import { api, type AdminHealth, type AdminOverview, type AdminPerson, type DryRu
 import { buildSha, buildTime, isStaging, PRODUCTION_URL, STAGING_URL } from "../lib/build";
 import { friendlyError } from "../lib/errors";
 import { shortDateTime, yen } from "../lib/time";
+import { DealRuns, JourneyTracker } from "./adminJourney";
 import { ago, hoursSince, Section, smallBtn, Status, type RunFn } from "./adminUi";
 
 // Santa HQ dashboard parts (HANDOVER section 5): production/staging switch, tabs,
@@ -286,7 +287,6 @@ const KIND: Record<string, string> = {
   guess: "Guessed their Santa", vote: "Voted", board_add: "Joined the reveal board",
 };
 const STEP: Record<string, string> = { invited: "Not joined", joined: "Joined", wishlist: "Wishlist done", deal_done: "Deal done" };
-const OUTCOME: Record<string, string> = { pick: "Picked", hate: "Hates", skip: "Skipped" };
 
 function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -377,6 +377,8 @@ export function PersonDrawer({ id, data, run, busy, meId, onClose }: {
             !err && <span className="text-muted">Loading…</span>
           ) : (
             <>
+              <JourneyTracker p={p} drawnAt={data.event.drawn_at} budget={data.event.budget_yen} />
+
               <div className="flex flex-wrap gap-1.5">
                 {person!.locked_until && <Status ok={false}>Locked until {shortDateTime(person!.locked_until)}</Status>}
                 {!person!.has_pin && person!.joined_at && <Status ok={false}>Needs a new PIN</Status>}
@@ -462,16 +464,11 @@ export function PersonDrawer({ id, data, run, busy, meId, onClose }: {
                 )}
               </Block>
 
-              <Block title="Mikkun's deal">
+              <Block title={`Secret deal (${p.deal_runs.length} run${p.deal_runs.length === 1 ? "" : "s"})`}>
                 <span className="text-[13px]">
                   Current nudge: {p.nudge ? <span className="font-extrabold">{p.nudge.weight < 1 ? "picked" : "hates"} {p.nudge.target} (×{p.nudge.weight})</span> : "none"}
                 </span>
-                {p.deal_runs.length === 0 ? none : p.deal_runs.map((r, i) => (
-                  <div key={i} className={row}>
-                    <span className="text-muted">{shortDateTime(r.at)}</span> · {OUTCOME[r.outcome] ?? r.outcome}{r.target ? ` ${r.target}` : ""}
-                    {i === 0 && <span className="ml-1 text-[11px] font-extrabold text-[#1E7A4C]">counts</span>}
-                  </div>
-                ))}
+                <DealRuns p={p} />
               </Block>
 
               <Block title="Logins">
@@ -482,16 +479,6 @@ export function PersonDrawer({ id, data, run, busy, meId, onClose }: {
                   </div>
                 ))}
               </Block>
-
-              {p.errors.length > 0 && (
-                <Block title={`Errors (${p.errors.length})`}>
-                  {p.errors.slice(0, 10).map((e, i) => (
-                    <div key={i} className={`${row} !bg-[#FFF0F2]`}>
-                      <span className="text-muted">{ago(e.at)}</span> · {e.screen} · <span className="font-extrabold text-[#C40F2B]">{e.code}</span> {e.message}
-                    </div>
-                  ))}
-                </Block>
-              )}
 
               {(p.hints_asked.length > 0 || p.hints_answered.length > 0) && (
                 <Block title="Hints">

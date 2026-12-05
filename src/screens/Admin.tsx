@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { DryRunButton, EnvSwitch, HealthTab, NeedsAttention, PersonDrawer, Tabs, useHealth, type Tab } from "./AdminDashboard";
+import { ProgressDots, useProgress } from "./adminJourney";
 import { field, Section, smallBtn, Tile, type RunFn } from "./adminUi";
 import { Link } from "react-router";
 import { useSession } from "../app/sessionContext";
@@ -242,6 +243,8 @@ function People({ data, busy, run, meId, onOpen, compact }: {
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState("");
   const drawn = Boolean(data.event.drawn_at);
+  const progress = useProgress(data);
+  const journeyOf = (id: string) => progress?.people.find((j) => j.id === id);
 
   return (
     <Section
@@ -296,6 +299,7 @@ function People({ data, busy, run, meId, onOpen, compact }: {
                   </button>
                   {p.is_admin && <span className="ml-1 text-[11px] text-muted">(admin)</span>}
                   {p.locked && <span className="ml-1 text-[11px] text-[#C40F2B]">locked</span>}
+                  {journeyOf(p.id) && <ProgressDots j={journeyOf(p.id)!} drawnAt={data.event.drawn_at} />}
                 </td>
                 <td className="whitespace-nowrap px-1.5 py-2" style={{ color: p.joined ? (p.has_pin ? "#1E7A4C" : "#B36B00") : "#C40F2B" }}>
                   {p.joined ? (p.has_pin ? "Yes" : "New PIN") : "Not yet"}
@@ -338,7 +342,9 @@ function People({ data, busy, run, meId, onOpen, compact }: {
           </tbody>
         </table>
       </div>
-      <p className="m-0 mx-1.5 mt-2 text-[12px] text-muted">&ldquo;Deal&rdquo; shows whether someone finished Mikkun&rsquo;s chat.</p>
+      <p className="m-0 mx-1.5 mt-2 text-[12px] text-muted">
+        &ldquo;Deal&rdquo; shows whether someone finished Mikkun&rsquo;s chat. Dots: joined, wishlist, deal, waiting room, box, bought. Green done, orange now, amber stuck over 24 h.
+      </p>
     </Section>
   );
 }
