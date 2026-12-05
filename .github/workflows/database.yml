@@ -1,12 +1,13 @@
 # Tests the SQL on a throwaway Postgres, then applies new migrations.
 #
-#   Push to main (supabase/** changed)  -> tests, then migrate STAGING only.
+#   Push to main (supabase/** or this file changed) -> tests, then migrate STAGING only.
 #   Pull request                        -> tests only.
 #   Run by hand, input empty            -> tests, then migrate STAGING only.
 #   Run by hand, input "PRODUCTION"     -> tests, check staging already has every
 #                                          migration, then migrate PRODUCTION.
 #
 # Production never migrates on its own, not even the first schema load.
+# Every db push passes --remote: the Supabase CLI now targets a local stack by default.
 # Every secret's project ref is checked against supabase/projects.json, so a swapped
 # secret fails the run instead of migrating the wrong project.
 name: Database
@@ -14,7 +15,7 @@ name: Database
 on:
   push:
     branches: [main]
-    paths: ["supabase/**"]
+    paths: ["supabase/**", ".github/workflows/database.yml"]
   pull_request:
     paths: ["supabase/**"]
   workflow_dispatch:
@@ -84,7 +85,7 @@ jobs:
       - if: steps.check.outputs.ready == 'true'
         run: supabase link --project-ref "$REF"
       - if: steps.check.outputs.ready == 'true'
-        run: supabase db push
+        run: supabase db push --remote
 
   production:
     needs: test
@@ -126,7 +127,7 @@ jobs:
         run: |
           set -euo pipefail
           SUPABASE_DB_PASSWORD="$STAGING_PASSWORD" supabase link --project-ref "$STAGING_REF"
-          out=$(SUPABASE_DB_PASSWORD="$STAGING_PASSWORD" supabase db push --dry-run 2>&1)
+          out=$(SUPABASE_DB_PASSWORD="$STAGING_PASSWORD" supabase db push --remote --dry-run 2>&1)
           echo "$out"
           if ! echo "$out" | grep -qi "up to date"; then
             echo "::error::Staging is missing migrations. Migrate staging (push to main, or run this workflow with the input empty), check it, then try again. Nothing migrated."
@@ -136,4 +137,4 @@ jobs:
         run: |
           set -euo pipefail
           SUPABASE_DB_PASSWORD="$PROD_PASSWORD" supabase link --project-ref "$PROD_REF"
-          SUPABASE_DB_PASSWORD="$PROD_PASSWORD" supabase db push
+          SUPABASE_DB_PASSWORD="$PROD_PASSWORD" supabase db push --remote
