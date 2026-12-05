@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
+import { Poster } from "./Poster";
 import {
   EvilFlipLayers,
   EvilShout,
@@ -16,6 +17,9 @@ import {
 
 // Dev page (#/dev/mikkun): every mood and outfit, plus the evil flip as in design/screens/Transform.dc.html.
 export function MikkunLab() {
+  const [params] = useSearchParams();
+  const poster = params.get("poster");
+  if (poster === "og" || poster === "story") return <Poster kind={poster} />;
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 pb-16 pt-5">
       <header className="flex items-center justify-between gap-3">

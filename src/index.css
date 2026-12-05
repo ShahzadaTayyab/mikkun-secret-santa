@@ -73,3 +73,8 @@ button { font-family: inherit; }
   .mk-glitch, .mk-rise { animation: mk-fade .3s ease-out both; text-shadow: 3px 0 #3EF0FF, -3px 0 #FF2D55; }
   .mk-fall-hat { animation: mk-fade-out .4s ease-out forwards; }
 }
+
+/* Teaser: the egging line under the tap dots fades in each time it changes. */
+@keyframes mk-fade-swap { from { opacity: 0; transform: translateY(4px); } to { opacity: .6; transform: none; } }
+.mk-fade-swap { animation: mk-fade-swap .5s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .mk-fade-swap { animation: none; } }

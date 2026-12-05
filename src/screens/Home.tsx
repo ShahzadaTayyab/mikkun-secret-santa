@@ -21,7 +21,8 @@ export function Home() {
     );
   }
   if (status === "need_invite") return <InviteCode />;
-  if (!me) return pub?.stage === "teaser" ? <Teaser /> : <Navigate to="/join" replace />;
+  // Not logged in: the teaser is the landing page before and during registration (Join now goes to /join).
+  if (!me) return pub?.stage === "teaser" || pub?.stage === "registration" ? <Teaser /> : <Navigate to="/join" replace />;
   if (me.drawn) return <Navigate to="/box" replace />;
   if (me.step === "invited" || me.step === "joined") return <Navigate to="/wishlist" replace />;
   if (me.step === "wishlist") return <Navigate to="/deal" replace />;

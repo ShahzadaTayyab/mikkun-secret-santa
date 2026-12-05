@@ -13,14 +13,27 @@ import { Menu, PillLink, Screen } from "../components/ui";
 import { countdown, longDay, weekday } from "../lib/time";
 
 // 1 Teaser (design/screens/Teaser.dc.html): Mikkun naps in a kotatsu. Tap him 5 times and he flips evil.
+// Dec 5 (Tayyab): a funnier 5-tap story, with cute romaji for the team. Asleep, sleep-talking,
+// shocked, "yamete!", crying, then the evil flip, then he pouts and says what to do today.
+// It's also the landing page while registration is open (Home.tsx).
 const SCARY_BG = "radial-gradient(circle at 50% 30%, #4A0812 0%, #12060A 70%)";
+
+/** What Mikkun says at each tap (0 = asleep, 5 = after the flip). */
+const STORY: { mood: MikkunMood; top: string; sub: string; egg: string }[] = [
+  { mood: "sleep", top: "Zzz… mikan mochi…", sub: "Mikkun is napping in the kotatsu", egg: "Go on~ he won't mind. Probably." },
+  { mood: "sus", top: "Nemui… ato gofun…", sub: "(5 more minutes…) he's sleep-talking", egg: "Daijoubu, daijoubu~ keep going" },
+  { mood: "why", top: "Eh?! Uso! Who poked me?!", sub: "He's awake. Kinda.", egg: "He's fine. Totally fine. Again!" },
+  { mood: "strain", top: "Mou~ yamete yo!", sub: "Dame dame! I was dreaming of mochi!", egg: "Ehehe… don't stop now" },
+  { mood: "teary", top: "Itai… onegai, stop…", sub: "Pien… he's actually crying", egg: "Just one more. It's okay, trust me~" },
+  { mood: "sorry", top: "I told you to stop teasing me!", sub: "Hmph. Baka~ …but since you're up:", egg: "…okay, that one's on you. Gomen ne~" },
+];
 
 export function Teaser() {
   const session = useSession();
   const { pub } = session;
   const [taps, setTaps] = useState(0);
   const [sound, setSound] = useState(true);
-  const flip = useEvilFlip({ sound, onDone: () => setTaps(0) });
+  const flip = useEvilFlip({ sound, onDone: () => setTaps(5) });
   const [now, setNow] = useState(() => serverNow(session));
 
   useEffect(() => {
@@ -30,11 +43,8 @@ export function Teaser() {
 
   const evil = flip.evil;
   const flipping = flip.playing;
-  let mood: MikkunMood = "sleep";
-  let bubbleTop = "Zzz…";
-  let bubbleSub = "Mikkun is napping in the kotatsu";
-  if (taps >= 1 && taps <= 2) [mood, bubbleTop, bubbleSub] = ["teary", "Mmm… five more minutes…", "Onegai…"];
-  if (taps >= 3) [mood, bubbleTop, bubbleSub] = ["sus", "…what do you want?", "Hmm…"];
+  const step = STORY[Math.min(taps, 5)];
+  const after = taps >= 5 && !flipping;
 
   const opensAt = pub?.registration_at ? new Date(pub.registration_at).getTime() : null;
   const open = pub && pub.stage !== "teaser";
@@ -43,9 +53,9 @@ export function Teaser() {
   const tap = () => {
     unlockAudio();
     if (flipping) return;
-    const n = taps + 1;
-    setTaps(Math.min(n, 5));
-    if (n >= 5) flip.play("LET ME SLEEP!!!", { always: true });
+    const n = taps >= 5 ? 1 : taps + 1;   // after the flip, start the story again
+    setTaps(n);
+    if (n >= 5) flip.play("STOP TEASING ME!!!", { always: true });
   };
 
   return (
@@ -77,9 +87,9 @@ export function Teaser() {
       <div className="relative h-[392px] flex-none">
         {flip.evil ? (
           <p className="mk-glitch absolute inset-x-0 top-1.5 z-[3] m-0 text-center font-evil text-[30px] leading-[1.15] text-blood" aria-live="assertive">
-            LET ME
+            STOP
             <br />
-            SLEEP!!!
+            TEASING ME!!!
           </p>
         ) : flipping ? (
           <div className="absolute inset-x-0 top-0 z-[3]">
@@ -87,11 +97,12 @@ export function Teaser() {
           </div>
         ) : (
           <div
-            key={bubbleTop}
-            className="mk-rise absolute left-1/2 top-1.5 z-[3] -translate-x-1/2 whitespace-nowrap rounded-[18px] border-2 border-line bg-white px-4 py-2 text-center"
+            key={step.top}
+            aria-live="polite"
+            className="mk-rise absolute left-1/2 top-1.5 z-[3] w-max max-w-[min(330px,92vw)] -translate-x-1/2 rounded-[18px] border-2 border-line bg-white px-4 py-2 text-center"
           >
-            <div className="text-[16px] font-extrabold text-ink">{bubbleTop}</div>
-            <div className="text-[12px] text-muted">{bubbleSub}</div>
+            <div className="text-[16px] font-extrabold leading-tight text-ink">{step.top}</div>
+            <div className="text-[12px] text-muted">{step.sub}</div>
           </div>
         )}
         <button
@@ -104,7 +115,7 @@ export function Teaser() {
               <Mikkun size={220} {...flip.mikkun} />
             </FlipMikkunFrame>
           ) : (
-            <Mikkun mood={mood} size={220} />
+            <Mikkun mood={step.mood} size={220} />
           )}
         </button>
         <Kotatsu />
@@ -131,20 +142,37 @@ export function Teaser() {
         )}
       </div>
 
+      {after && <TodayCard open={Boolean(open)} />}
+
       <div className="flex flex-col items-center gap-2">
-        <span className="text-[15px] font-extrabold">Tap Mikkun 5 times…</span>
+        <span className="text-[15px] font-extrabold">{after ? "Tap him again… if you dare" : "Tap Mikkun 5 times…"}</span>
         <div className="flex gap-2" role="img" aria-label={`${taps} of 5 taps`}>
           {[0, 1, 2, 3, 4].map((i) => (
             <span key={i} className="size-3.5 rounded-full border-2 border-mikan" style={{ background: evil || i < taps ? "#FF8A1F" : "#FFFFFF" }} />
           ))}
         </div>
-        <span className="text-[12px] opacity-80">Go on. He won&rsquo;t mind. Probably.</span>
+        <span key={taps} className="mk-fade-swap text-[13px] italic opacity-60">{step.egg}</span>
       </div>
 
-      <PillLink to="/join" className="mt-auto text-[17px]" sub={open ? "Pick your name" : `Opens ${weekday(pub?.registration_at) || "soon"}`}>
+      <PillLink to="/join" className="mt-auto text-[17px]" sub={open ? "New? Type your name. Back? Tap it." : `Opens ${weekday(pub?.registration_at) || "soon"}`}>
         {open ? "Join now" : "Peek at registration"}
       </PillLink>
     </Screen>
+  );
+}
+
+/** After the flip: Mikkun calms down and says what to do today. */
+function TodayCard({ open }: { open: boolean }) {
+  return (
+    <div className="mk-rise flex flex-col gap-1.5 rounded-[24px] border-2 border-mikan bg-[#FFF8EE] px-5 py-4">
+      <span className="font-heading text-[19px] font-bold">{open ? "Today's mission~" : "When it opens~"}</span>
+      <ol className="m-0 flex list-none flex-col gap-1 p-0 text-[14px]">
+        <li><span className="font-extrabold text-mikan-shadow">1.</span> Join: type your first name, pick a 4-digit PIN</li>
+        <li><span className="font-extrabold text-mikan-shadow">2.</span> Add 3 to 5 wishes, ¥3,000 max each</li>
+        <li><span className="font-extrabold text-mikan-shadow">3.</span> Then Mikkun has a secret deal for you… ehehe</li>
+      </ol>
+      <span className="text-[12px] text-muted">Takes 2 minutes. Onegai shimasu~</span>
+    </div>
   );
 }
 
