@@ -7,7 +7,8 @@
 #                                          migration, then migrate PRODUCTION.
 #
 # Production never migrates on its own, not even the first schema load.
-# Every db push passes --remote: the Supabase CLI now targets a local stack by default.
+# Every db push passes --remote (the Supabase CLI now targets a local stack by default)
+# and --yes (it refuses to apply migrations without a confirm when there is no terminal).
 # Every secret's project ref is checked against supabase/projects.json, so a swapped
 # secret fails the run instead of migrating the wrong project.
 name: Database
@@ -85,7 +86,7 @@ jobs:
       - if: steps.check.outputs.ready == 'true'
         run: supabase link --project-ref "$REF"
       - if: steps.check.outputs.ready == 'true'
-        run: supabase db push --remote
+        run: supabase db push --remote --yes
 
   production:
     needs: test
@@ -137,4 +138,4 @@ jobs:
         run: |
           set -euo pipefail
           SUPABASE_DB_PASSWORD="$PROD_PASSWORD" supabase link --project-ref "$PROD_REF"
-          SUPABASE_DB_PASSWORD="$PROD_PASSWORD" supabase db push --remote
+          SUPABASE_DB_PASSWORD="$PROD_PASSWORD" supabase db push --remote --yes
