@@ -2,7 +2,7 @@
 
 A small Secret Santa web app for 11–15 coworkers, starring Mikkun, a mikan in a Santa suit with a dark side.
 
-- **Site:** static Vite + React + TypeScript + Tailwind, on GitHub Pages (hash routing, so refreshes never 404).
+- **Site:** static Vite + React + TypeScript + Tailwind, on Vercel: **https://mikkun-santa.vercel.app** (the real game) and **https://mikkun-santa-staging.vercel.app** (testing, fake people, STAGING banner). Hash routing, so refreshes never 404.
 - **Data and logic:** Supabase (free tier). Every table has row-level security with **no policies**; the browser can only call the database functions in [`supabase/migrations`](supabase/migrations).
 - **Spec and designs:** [`design/HANDOFF.md`](design/HANDOFF.md) and [`design/screens`](design/screens).
 
@@ -37,8 +37,7 @@ There are two Supabase projects: `mikkun` (production, the real game) and `mikku
 Put both refs in [`supabase/projects.json`](supabase/projects.json) and push. Refs aren't secret (they're in the built site). The workflows and the seed script compare every secret against this file, so a swapped secret fails instead of touching the wrong project.
 
 ### 3. GitHub
-1. **Settings, Pages, Source:** GitHub Actions.
-2. **Settings, Secrets and variables, Actions**, add:
+1. **Settings, Secrets and variables, Actions**, add:
 
    | Secret | Value |
    | --- | --- |
@@ -55,7 +54,8 @@ Put both refs in [`supabase/projects.json`](supabase/projects.json) and push. Re
 ### 4. Schema
 - **Staging:** run the **Database** workflow by hand with the input empty (later, every push to `main` that changes `supabase/` does this).
 - **Production:** only after staging is checked, run the **Database** workflow by hand and type `PRODUCTION`. It refuses if staging is missing any migration.
-- The **Deploy** workflow publishes production at `/<repo>/` and staging at `/<repo>/staging/` (STAGING banner, its own phone storage).
+- **Sites (Vercel):** two projects, `mikkun-santa` and `mikkun-santa-staging`, both built from `main` with `vercel.json`. Each has its own env vars set in Vercel: `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` for its Supabase project, plus `VITE_STAGING=true` on staging. `.vercelignore` is an allowlist, so a CLI deploy never uploads `.env`. Auto-deploy on push needs the Vercel GitHub app to have access to this repo (GitHub, Settings, Applications, Vercel, Configure). Without it, deploy by hand: `vercel deploy --prod` from a folder linked to each project.
+- The **Check** workflow lints and builds every push. GitHub Pages is switched off (it was the old home).
 
 ### 5. Invite code and admin (on each project, in its SQL Editor)
 Use a different code for staging. Type it yourself, never paste it anywhere else:
@@ -101,12 +101,11 @@ PGDATABASE=mikkun_dev node scripts/dev-api.mjs
 VITE_SUPABASE_URL=http://localhost:54321 VITE_SUPABASE_PUBLISHABLE_KEY=dev npm run dev
 ```
 
-**Invite link:** `https://<user>.github.io/<repo>/#/?code=YOUR-CODE` fills in the code for people.
+**Invite link:** `https://mikkun-santa.vercel.app/#/?code=YOUR-CODE` fills in the code for people.
 
 | Command | What it does |
 | --- | --- |
 | `npm run build` | Type-check and build to `dist/` |
-| `npm run build:staging` | Build the staging copy into `dist/staging/` (CI sets `BASE_PATH` and `VITE_STAGING`) |
 | `npm run seed:staging` | 12 fake people on staging (refuses production) |
 | `npm run lint` | oxlint |
 | `npm run test:sql` | Runs every migration and the SQL test suite against a local Postgres (`PGHOST`, `PGPORT`, `PGUSER`) |

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { api, type AdminHealth, type AdminOverview, type AdminPerson, type DryRun } from "../lib/api";
-import { buildSha, buildTime, isStaging } from "../lib/build";
+import { buildSha, buildTime, isStaging, PRODUCTION_URL, STAGING_URL } from "../lib/build";
 import { friendlyError } from "../lib/errors";
 import { shortDateTime, yen } from "../lib/time";
 import { ago, hoursSince, Section, smallBtn, Status, type RunFn } from "./adminUi";
@@ -9,11 +9,11 @@ import { ago, hoursSince, Section, smallBtn, Status, type RunFn } from "./adminU
 // the person drawer, the health page and the draw dry run. None of it shows pairs.
 
 // ---------------------------------------------------------------------------
-// Production / staging switch. Both sites share one origin but keep their own
-// login, so switching opens the other site's Santa HQ (log in there once).
+// Production / staging switch. Two separate sites with separate logins, so
+// switching opens the other site's Santa HQ (log in there once).
 // ---------------------------------------------------------------------------
 export function EnvSwitch() {
-  const other = isStaging ? "../#/admin" : "./staging/#/admin";
+  const other = `${isStaging ? PRODUCTION_URL : STAGING_URL}/#/admin`;
   const pill = "flex min-h-9 items-center rounded-full px-3 text-[13px] font-extrabold no-underline";
   return (
     <div className="flex items-center gap-1 rounded-full border-2 border-[#FFD3E0] bg-white p-1" role="group" aria-label="Which site">

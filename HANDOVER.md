@@ -16,7 +16,7 @@ On your first commit, copy the "Rules" section at the bottom into a root `CLAUDE
 ## 2. Verified state (Dec 5, from reading the repo)
 
 **Done on `main`:**
-- Vite + React + TS + Tailwind, hash routing, GitHub Pages deploy, lint
+- Vite + React + TS + Tailwind, hash routing, lint. Hosted on Vercel since Dec 5 (see section 6); GitHub Pages is off.
 - Supabase migrations (`supabase/migrations/2026112800000{1..5}`): every table has RLS with no policies, and all access goes through security-definer RPCs. SQL tests are in `supabase/tests` (RLS, lockout, 1,000 draws).
 - **RPCs for every later step already exist**, with typed wrappers in `src/lib/api.ts`: finish_deal, the weighted single-loop draw, open box, my person, bought, hints, board, guesses, forgive votes, TV reveal, wipe.
 - Mikkun component, moods, `useEvilFlip()`, and the dev lab at `#/dev/mikkun`
@@ -110,6 +110,9 @@ Keep the existing layout and look: stage switcher, tiles, people, the draw, don'
 - **Repair:** undo draw (only while no box is opened) and loop repair (section 3, item 8)
 
 ## 6. Staging and deploys
+
+**Dec 5 update (overrides the Pages details below):** the sites moved to Vercel so the address is short and doesn't show Tayyab's GitHub name: **https://mikkun-santa.vercel.app** (production) and **https://mikkun-santa-staging.vercel.app** (staging). Two Vercel projects built from `main` with `vercel.json`, env vars set in each Vercel project (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, and `VITE_STAGING=true` on staging). Separate origins now, so staging no longer shares localStorage with production (the `mk-staging-` prefix stays anyway). `.vercelignore` is an allowlist so CLI deploys never upload `.env`. The `deploy.yml` Pages workflow is replaced by `check.yml` (lint + build). The Santa HQ switch links to both URLs (`src/lib/build.ts`).
+
 
 - Tayyab owns both Supabase projects, both in region **Northeast Asia (Tokyo)**: `mikkun` (production) and `mikkun-staging`. Walk him through creating them and the GitHub secrets one step at a time: the existing 5 for production plus a `STAGING_` set.
 - **Staging site:** build it a second time into a `/staging/` subfolder of the same Pages deployment, pointing at the staging project. It gets a visible "STAGING" banner, noindex, and its own invite code. That way it can be tested on real phones.

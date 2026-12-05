@@ -1,0 +1,12 @@
+# Upload only what the build needs. Never .env, backups, .claude or anything else local.
+/*
+!/src
+!/public
+!/index.html
+!/package.json
+!/package-lock.json
+!/tsconfig.json
+!/tsconfig.app.json
+!/tsconfig.node.json
+!/vite.config.ts
+!/vercel.json

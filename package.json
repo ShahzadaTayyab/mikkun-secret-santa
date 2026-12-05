@@ -6,7 +6,6 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "build:staging": "vite build --outDir dist/staging --emptyOutDir",
     "lint": "oxlint",
     "preview": "vite preview",
     "test:sql": "supabase/tests/run.sh",
