@@ -45,6 +45,15 @@ export function Teaser() {
   const open = pub && pub.stage !== "teaser";
   const left = opensAt ? opensAt - now : null;
 
+  // Countdown over but the organizer hasn't switched the stage yet: check every 10 s,
+  // so waiting phones flip to OPEN by themselves the moment he does.
+  const waiting = !open && left !== null && left <= 0;
+  useEffect(() => {
+    if (!waiting) return;
+    const t = window.setInterval(() => void session.refresh(), 10000);
+    return () => window.clearInterval(t);
+  }, [waiting, session]);
+
   const tap = () => {
     if (raging) return;
     const n = taps >= 5 ? 1 : taps + 1;   // after the tantrum, start the story again
@@ -104,7 +113,7 @@ export function Teaser() {
           <>
             <span className="text-[14px] font-extrabold">Registration opens</span>
             <span className="font-heading text-[46px] font-bold leading-[1.1] tabular-nums">
-              {left !== null && left > 0 ? countdown(left) : "Soon~"}
+              {left !== null && left > 0 ? countdown(left) : left !== null ? "Any second~" : "Soon~"}
             </span>
             <span className="text-[12px] opacity-80">{pub?.registration_at ? longDay(pub.registration_at) : "Stay tuned. Mikkun will tell you!"}</span>
           </>
