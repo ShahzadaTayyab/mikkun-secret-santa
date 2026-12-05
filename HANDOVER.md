@@ -36,7 +36,8 @@ On your first commit, copy the "Rules" section at the bottom into a root `CLAUDE
 
 **Not set up yet:**
 - **Supabase (done Dec 5):** `mikkun` (`ebneuanqebjabvqxwndf`) and `mikkun-staging` (`fvansimtxhvkrreixblc`), both Tokyo, refs in `supabase/projects.json`, all 9 GitHub secrets set and checked (each build's publishable key works only on its own project). Staging migrates on push. Production got its first schema load through the manual `PRODUCTION` dispatch. Staging has its own invite code, Tayyab as admin and the 12 seeded fake people. The current Supabase CLI needs `db push --remote --yes` in CI, and both projects use the `aws-1-ap-northeast-1` pooler (in `.env.example`).
-- **Production:** migrated through `20261205000012` (manual `PRODUCTION` runs on Dec 5). Tayyab ran `setup_event` and joined as admin. Nobody else has joined yet. Next: stage to Registration in Santa HQ, then post the invite code.
+- **Production:** migrated through `20261205000014` (manual `PRODUCTION` run 47512325448 on Dec 5) and **its Vercel site runs the same build as `main` (98bb58f)**, deal and draw night included. Tayyab ran `setup_event` and joined as admin. Stage is still Teaser with `registration_at` Dec 6 00:00 JST; nothing opens it automatically, so Tayyab switches to Registration by hand at midnight, then posts the invite code.
+- **Deploy order for production:** run the `PRODUCTION` migration first, then deploy the build that needs it. Vercel deploys are still by hand until the Vercel GitHub app gets repo access.
 - **pg-safeupdate:** Supabase refuses UPDATE/DELETE without WHERE on API calls, even inside security definer functions; local Postgres doesn't. Always write a WHERE (`where id` on `event`, `where true` for whole-table deletes). Test 13a enforces it.
 - Invite code: not posted
 - Draw night date/time and exchange day: not decided (ask Tayyab)
