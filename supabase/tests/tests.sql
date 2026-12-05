@@ -521,4 +521,90 @@ select array_length(app_private.pick_loop((select array_agg(id) from ppl), 20000
 \timing off
 \o /dev/null
 
+\echo '18. repair tools: undo draw, loop repair, staging start over and redraw'
+create function t.one_loop() returns boolean language plpgsql as $$
+declare n int := (select count(*) from public.assignments); start uuid; cur uuid; seen uuid[] := '{}'; i int;
+begin
+  if n = 0 or n <> (select count(*) from public.participants) then return false; end if;
+  select giver_id into start from public.assignments limit 1;
+  cur := start;
+  for i in 1..n loop
+    if cur = any(seen) then return false; end if;
+    seen := seen || cur;
+    select receiver_id into cur from public.assignments where giver_id = cur;
+  end loop;
+  return cur = start and not exists (select 1 from public.assignments where giver_id = receiver_id);
+end $$;
+delete from public.nudges where true; delete from public.exclusions where true; delete from public.participants where true;
+select app_private.setup_event('repair-test-2026', 'Boss');
+update public.participants set pin_hash = 'x', joined_at = now(), step = 'deal_done' where first_name = 'Boss';
+insert into public.participants (first_name, pin_hash, joined_at, step) select 'R' || i, 'x', now(), 'deal_done' from generate_series(1, 6) i;
+insert into public.wishlist_items (participant_id, title, price_yen) select p.id, 'w' || g, 100 from public.participants p, generate_series(1, 3) g;
+insert into t.tok select p.first_name, p.id, app_private.new_session(p.id) from public.participants p;
+insert into public.nudges values (t.pid('R1'), t.pid('R2'), 2);
+select public.admin_run_draw(t.tk('Boss'));
+select t.ok(t.one_loop(), 'draw: one loop');
+-- Undo draw: typed confirm, only while no box is opened, snapshot first, nudges kept.
+select t.fails($$ select public.admin_undo_draw(t.tk('R1'), 'UNDO') $$, 'not_admin');
+select t.fails($$ select public.admin_undo_draw(t.tk('Boss'), 'undo please') $$, 'type_undo_to_confirm');
+insert into public.box_opens (participant_id) values (t.pid('R3'));
+select t.fails($$ select public.admin_undo_draw(t.tk('Boss'), 'UNDO') $$, 'boxes_already_opened');
+delete from public.box_opens where true;
+select public.admin_undo_draw(t.tk('Boss'), 'UNDO');
+select t.ok((select drawn_at is null from public.event where id) and not exists (select 1 from public.assignments), 'undo clears the draw');
+select t.ok(exists (select 1 from app_private.snapshots where reason = 'before undo draw' and jsonb_array_length(data->'tables'->'assignments') = 7), 'undo snapshots the draw first');
+select t.ok((select count(*) from public.nudges) = 1, 'undo keeps nudges');
+select t.ok(exists (select 1 from public.admin_audit where action = 'undo_draw'), 'undo is logged');
+select t.fails($$ select public.admin_undo_draw(t.tk('Boss'), 'UNDO') $$, 'not_drawn_yet');
+select public.save_wishlist_item(t.tk('R1'), null, 'after undo', 300);   -- wishlists unlock again
+-- Loop repair: S -> X -> R becomes S -> R; only S gets a new person.
+select t.fails($$ select public.admin_loop_repair(t.tk('Boss'), t.pid('R1')) $$, 'not_drawn_yet');
+select public.admin_run_draw(t.tk('Boss'));
+create temp table rep as
+  select x.receiver_id x, (select giver_id from public.assignments where receiver_id = x.receiver_id) s,
+         (select receiver_id from public.assignments where giver_id = x.receiver_id) r
+    from public.assignments x where x.giver_id = t.pid('Boss');
+insert into public.box_opens (participant_id) select s from rep;
+insert into public.gift_status (giver_id) select s from rep;
+insert into public.box_opens (participant_id) select r from rep;
+select t.fails($$ select public.admin_loop_repair(t.tk('Boss'), t.pid('Boss')) $$, 'cannot_remove_yourself');
+select public.admin_loop_repair(t.tk('Boss'), (select x from rep));
+select t.ok(not exists (select 1 from public.participants p join rep on p.id = rep.x), 'dropout removed');
+select t.ok((select receiver_id from public.assignments where giver_id = (select s from rep)) = (select r from rep), 'their Santa inherits their person');
+select t.ok(t.one_loop(), 'still one loop after the repair');
+select t.ok(not exists (select 1 from public.box_opens b join rep on b.participant_id = rep.s), 'the Santa unwraps again');
+select t.ok(not exists (select 1 from public.gift_status g join rep on g.giver_id = rep.s), 'the Santa''s bought it is cleared');
+select t.ok(exists (select 1 from public.box_opens b join rep on b.participant_id = rep.r), 'nobody else is touched');
+select t.ok((public.get_me((select token from t.tok where id = (select s from rep)))->>'new_person')::boolean, 'get_me says new person');
+select t.ok(not (public.get_me((select token from t.tok where id = (select r from rep)))->>'new_person')::boolean, 'others: no new person');
+select t.ok((select reason from public.admin_audit where action = 'loop_repair' order by id desc limit 1) like '% dropped out; their Santa got a new person', 'repair logged without naming a pair');
+select t.ok(exists (select 1 from app_private.snapshots where reason like 'before loop repair: removing %'), 'repair snapshots first');
+-- A repair that would match a don't-match pair is refused unless ignored.
+create temp table rep2 as
+  select x.receiver_id x, (select giver_id from public.assignments where receiver_id = x.receiver_id) s,
+         (select receiver_id from public.assignments where giver_id = x.receiver_id) r
+    from public.assignments x where x.giver_id = t.pid('Boss');
+insert into public.exclusions (person_a, person_b) select least(s, r), greatest(s, r) from rep2;
+select t.fails($$ select public.admin_loop_repair(t.tk('Boss'), (select x from rep2)) $$, 'repair_breaks_dont_match');
+select public.admin_loop_repair(t.tk('Boss'), (select x from rep2), true);
+select t.ok(t.one_loop(), 'forced repair: still one loop');
+select public.admin_loop_repair(t.tk('Boss'), (select receiver_id from public.assignments where giver_id = t.pid('Boss')));
+select public.admin_loop_repair(t.tk('Boss'), (select receiver_id from public.assignments where giver_id = t.pid('Boss')));
+select t.ok((select count(*) from public.participants) = 3 and t.one_loop(), 'down to 3, still one loop');
+select t.fails($$ select public.admin_loop_repair(t.tk('Boss'), (select receiver_id from public.assignments where giver_id = t.pid('Boss'))) $$, 'too_few_people');
+-- Staging tools: refused on a database not marked as staging.
+select t.fails($$ select public.admin_staging_reset(t.tk('Boss'), 'START OVER') $$, 'staging_only');
+select t.fails($$ select public.admin_staging_redraw(t.tk('Boss')) $$, 'staging_only');
+select t.ok(not (public.admin_repair_info(t.tk('Boss'))->>'staging')::boolean, 'repair info: not staging');
+insert into app_private.settings values ('staging', 'true');
+select t.fails($$ select public.admin_staging_reset(t.tk('Boss'), 'yes') $$, 'type_start_over_to_confirm');
+select t.ok((public.admin_staging_reset(t.tk('Boss'), 'START OVER')->>'fake_people')::int = 12, 'start over: 12 fake people');
+select t.ok((select count(*) from public.participants) = 13 and not exists (select 1 from public.assignments)
+            and (select stage from public.event where id) = 'registration', 'start over: fresh, registration open');
+select t.ok(jsonb_array_length(app_private.draw_blockers()) = 0, 'start over: nobody blocking');
+select t.ok((public.admin_staging_redraw(t.tk('Boss'))->>'people')::int = 13 and t.one_loop(), 'staging redraw works');
+select t.ok((public.admin_staging_redraw(t.tk('Boss'))->>'people')::int = 13 and t.one_loop(), 'and again');
+select t.ok((public.admin_repair_info(t.tk('Boss'))->>'staging')::boolean, 'repair info: staging');
+delete from app_private.settings where true;
+
 \echo 'ALL TESTS PASSED'

@@ -33,6 +33,10 @@ const ACTIONS: Record<string, string> = {
   change_invite_code: "Changed the invite code",
   download_backup: "Downloaded a backup",
   change_exchange_day: "Moved exchange day",
+  undo_draw: "Undid the draw",
+  loop_repair: "Loop repair",
+  staging_start_over: "Staging: started over",
+  staging_redraw: "Staging: redrew",
 };
 
 const MISSING: Record<string, string> = { join: "join", wishlist: "3+ wishlist items", deal: "Mikkun's deal" };
@@ -195,6 +199,7 @@ export function Admin() {
               </div>
               <div className="flex min-w-0 flex-[1_1_280px] flex-col gap-3.5">
                 <TheDraw data={data} busy={busy} run={run} />
+                <Repair data={data} busy={busy} run={run} meId={me.id} />
                 <Pairs data={data} busy={busy} run={run} />
               </div>
             </div>
@@ -350,12 +355,12 @@ function TheDraw({ data, busy, run }: { data: AdminOverview; busy: boolean; run:
       {e.drawn_at ? (
         <>
           <span className="text-[14px]">Done on {shortDateTime(e.drawn_at)}. {data.people.length} people, one big loop.</span>
-          <span className="text-[12px] text-[#FFB3C3]">Runs once. Can&rsquo;t be undone.</span>
+          <span className="text-[12px] text-[#FFB3C3]">Runs once. It can be undone only until someone opens their box (see Repair).</span>
         </>
       ) : (
         <>
           <span className="text-[14px]">{e.draw_at ? `Scheduled for ${shortDateTime(e.draw_at)}` : "No date set yet (see Settings)"}</span>
-          <span className="text-[12px] text-[#FFB3C3]">Runs once. Can&rsquo;t be undone. One big loop, nobody gets themselves.</span>
+          <span className="text-[12px] text-[#FFB3C3]">Runs once. One big loop, nobody gets themselves. Undo works only until someone opens their box.</span>
           <DryRunButton />
           {!confirming ? (
             <button
@@ -367,7 +372,7 @@ function TheDraw({ data, busy, run }: { data: AdminOverview; busy: boolean; run:
             </button>
           ) : (
             <div className="mk-rise flex flex-col gap-2 rounded-2xl border-2 border-blood p-3">
-              <span className="text-[14px] font-extrabold">Sure? It runs once and can&rsquo;t be undone.</span>
+              <span className="text-[14px] font-extrabold">Sure? Once anyone opens their box, it can&rsquo;t be undone.</span>
               <div className="flex gap-2">
                 <button
                   disabled={busy}
@@ -406,6 +411,139 @@ function TheDraw({ data, busy, run }: { data: AdminOverview; busy: boolean; run:
         </>
       )}
     </section>
+  );
+}
+
+/**
+ * Repair tools (HANDOVER 3.8). Undo the draw (only while no box is opened) and loop repair
+ * (someone drops out after the draw: their Santa inherits their person). On staging only:
+ * Start over and Redraw. Every action takes a snapshot first and is logged.
+ */
+function Repair({ data, busy, run, meId }: { data: AdminOverview; busy: boolean; run: RunFn; meId: string }) {
+  const [info, setInfo] = useState<{ staging: boolean; drawn: boolean; boxes_opened: number } | null>(null);
+  const [undoTyped, setUndoTyped] = useState("");
+  const [who, setWho] = useState("");
+  const [ignore, setIgnore] = useState(false);
+  const [sure, setSure] = useState(false);
+  const [startTyped, setStartTyped] = useState("");
+  const drawnAt = data.event.drawn_at;
+  const boxes = data.tiles.boxes_opened;
+
+  useEffect(() => {
+    api.admin.repairInfo().then(setInfo, () => setInfo(null));
+  }, [drawnAt, boxes, data.people.length]);
+
+  if (!drawnAt && !info?.staging) return null;
+  const others = data.people.filter((p) => p.id !== meId);
+  const name = others.find((p) => p.id === who)?.first_name ?? "";
+
+  return (
+    <Section title="Repair">
+      {drawnAt && (
+        <>
+          <h3 className="m-0 text-[14px] font-extrabold">Undo the draw</h3>
+          {boxes > 0 ? (
+            <span className="text-[13px] text-muted">
+              {boxes === 1 ? "Someone has" : `${boxes} people have`} opened their box, so undo is off. If someone drops out, use the tool below.
+            </span>
+          ) : (
+            <>
+              <span className="text-[13px] text-muted">
+                Nobody has opened a box yet, so the draw can still be undone. Wishlists unlock again and deal answers stay. A snapshot is taken first.
+              </span>
+              <input value={undoTyped} onChange={(ev) => setUndoTyped(ev.target.value)} placeholder="Type UNDO" aria-label="Type UNDO to confirm" className={field} />
+              <button
+                disabled={busy || undoTyped !== "UNDO"}
+                onClick={async () => {
+                  if (await run(() => api.admin.undoDraw(), "The draw is undone. Run it again when you're ready.")) setUndoTyped("");
+                }}
+                className="min-h-11 rounded-full border-0 bg-[#C40F2B] font-extrabold text-white disabled:opacity-40"
+              >
+                Undo the draw
+              </button>
+            </>
+          )}
+
+          <h3 className="m-0 mt-2 text-[14px] font-extrabold">Someone dropped out</h3>
+          <span className="text-[13px] text-muted">
+            Their Santa gets their person instead. Only that Santa sees a new person (their box closes again, with a note from Mikkun). Everyone else keeps theirs. A snapshot is taken first.
+          </span>
+          <select
+            value={who}
+            onChange={(ev) => {
+              setWho(ev.target.value);
+              setSure(false);
+            }}
+            aria-label="Who dropped out"
+            className={field}
+          >
+            <option value="">Who dropped out?</option>
+            {others.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.first_name}
+              </option>
+            ))}
+          </select>
+          <label className="flex items-center gap-2 text-[12px] text-muted">
+            <input type="checkbox" checked={ignore} onChange={(ev) => setIgnore(ev.target.checked)} />
+            Allow it even if it matches a don&rsquo;t-match pair
+          </label>
+          {!sure ? (
+            <button disabled={busy || !who} onClick={() => setSure(true)} className={smallBtn}>
+              Remove {name || "them"} and repair the loop…
+            </button>
+          ) : (
+            <div className="mk-rise flex flex-col gap-2 rounded-2xl border-2 border-[#E0102F] p-3">
+              <span className="text-[13px] font-extrabold">Remove {name} for good? Their wishlist and answers go too (they stay in the backups).</span>
+              <div className="flex gap-2">
+                <button
+                  disabled={busy}
+                  onClick={async () => {
+                    if (await run(() => api.admin.loopRepair(who, ignore), `${name} is out. Their Santa has a new person.`)) {
+                      setWho("");
+                      setIgnore(false);
+                    }
+                    setSure(false);
+                  }}
+                  className="min-h-11 flex-1 rounded-full border-0 bg-[#C40F2B] font-extrabold text-white"
+                >
+                  Yes, remove {name}
+                </button>
+                <button onClick={() => setSure(false)} className={smallBtn}>
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
+        </>
+      )}
+
+      {info?.staging && (
+        <>
+          <h3 className="m-0 mt-2 text-[14px] font-extrabold">Staging only</h3>
+          <span className="text-[13px] text-muted">For testing. These buttons refuse to work on the real site.</span>
+          <button
+            disabled={busy || data.blockers.length > 0 || data.people.length < 3}
+            onClick={async () => {
+              if (await run(() => api.admin.stagingRedraw(), "Redrawn. Everyone has a new person.")) announceDrawn();
+            }}
+            className={smallBtn}
+          >
+            {drawnAt ? "Redraw now" : "Run the draw now"}
+          </button>
+          <input value={startTyped} onChange={(ev) => setStartTyped(ev.target.value)} placeholder="Type START OVER" aria-label="Type START OVER to confirm" className={field} />
+          <button
+            disabled={busy || startTyped !== "START OVER"}
+            onClick={async () => {
+              if (await run(() => api.admin.stagingReset(), "Fresh start: 12 fake people, registration open.")) setStartTyped("");
+            }}
+            className="min-h-11 rounded-full border-0 bg-ink font-extrabold text-bg disabled:opacity-40"
+          >
+            Start over (remove everyone but you, add 12 fake people)
+          </button>
+        </>
+      )}
+    </Section>
   );
 }
 

@@ -66,6 +66,13 @@ await client.connect();
 try {
   await client.query("begin");
   const { rows: [event] } = await client.query("select drawn_at, invite_hash is not null as invite_set from public.event");
+  // Marks this database as staging, which unlocks Santa HQ's Start over and Redraw.
+  // (This script refuses production, so production never gets the mark.)
+  await client.query(`do $$ begin
+      if to_regclass('app_private.settings') is not null then
+        insert into app_private.settings (key, value) values ('staging', 'true') on conflict (key) do update set value = 'true';
+      end if;
+    end $$`);
   if (!event.invite_set) console.log("Note: no invite code yet. Run app_private.setup_event(...) in the SQL editor.");
 
   if (fresh) {

@@ -159,6 +159,12 @@ export function Box() {
               </span>
               <span className="text-[12px] text-muted">Tap the box. Hard.</span>
             </div>
+            {me.new_person && (
+              <div className="mk-rise absolute inset-x-0 top-[424px] mx-auto w-[300px] max-w-full rounded-2xl border-2 border-strawberry bg-white px-3 py-2 text-center">
+                <div className="font-heading text-[16px] font-semibold">Plot twist! Your person had to drop out.</div>
+                <div className="text-[12px] text-muted">So Mikkun found you a new one. Open it~</div>
+              </div>
+            )}
             <div className="absolute -right-1.5 top-0 flex items-start">
               <div className="mt-2 rounded-2xl border-2 border-line bg-white px-2.5 py-1.5">
                 <div className="text-[13px] font-extrabold">{nag[0]}</div>

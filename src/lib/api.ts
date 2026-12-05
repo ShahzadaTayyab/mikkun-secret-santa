@@ -48,7 +48,7 @@ export type PublicState = {
 export type Me = {
   id: string; first_name: string; is_admin: boolean; can_tour?: boolean; step: Step; wishlist_count: number; stage: Stage;
   budget_yen: number; registration_at: string | null; draw_at: string | null; exchange_at: string | null;
-  drawn: boolean; box_opened: boolean; bought: boolean; on_board: boolean; server_now: string;
+  drawn: boolean; box_opened: boolean; new_person?: boolean; bought: boolean; on_board: boolean; server_now: string;
 };
 export type DealOutcome = "pick" | "hate" | "skip";
 export type WishItem = { id: string; title: string; price_yen: number; sort: number };
@@ -175,6 +175,12 @@ export const api = {
     wipeAll: () => call<void>("admin_wipe_all", { p_token: tok(), p_confirm: "WIPE" }),
     downloadBackup: () => call<BackupFile>("admin_download_backup", { p_token: tok() }),
     backups: () => call<BackupsInfo>("admin_backups", { p_token: tok() }),
+    repairInfo: () => call<{ staging: boolean; drawn: boolean; boxes_opened: number }>("admin_repair_info", { p_token: tok() }),
+    undoDraw: () => call<{ ok: true }>("admin_undo_draw", { p_token: tok(), p_confirm: "UNDO" }),
+    loopRepair: (id: string, ignoreDontMatch = false) =>
+      call<{ ok: true; removed: string }>("admin_loop_repair", { p_token: tok(), p_participant_id: id, p_ignore_dont_match: ignoreDontMatch }),
+    stagingReset: () => call<{ ok: true; fake_people: number }>("admin_staging_reset", { p_token: tok(), p_confirm: "START OVER" }),
+    stagingRedraw: () => call<{ ok: true; people: number }>("admin_staging_redraw", { p_token: tok() }),
   },
 };
 
