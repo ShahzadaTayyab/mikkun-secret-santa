@@ -1,6 +1,5 @@
 # Free Supabase projects pause after a week of low activity. This pings production
-# and staging every day. Each production ping also takes the daily snapshot (once
-# per 20 hours, newest 30 kept). A project whose secrets aren't set yet is skipped.
+# and staging every 2 days. A project whose secrets aren't set yet is skipped.
 # Once the production data wipe is due (14 days after exchange day) the run FAILS
 # on purpose, so GitHub emails you a reminder to press "Wipe all data" in admin.
 # Staging never triggers the wipe reminder.
@@ -8,7 +7,7 @@ name: Keep-alive
 
 on:
   schedule:
-    - cron: "17 3 * * *"   # 03:17 UTC (12:17 JST) every day
+    - cron: "17 3 */2 * *"   # 03:17 UTC every 2 days
   workflow_dispatch:
 
 permissions: {}
