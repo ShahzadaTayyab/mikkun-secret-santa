@@ -155,11 +155,11 @@ _Hehe~ you have questions? Mikkun has answers. Mostly honest ones._
 
 The app makes one big gift loop: you give to someone, they give to someone else, and it goes all the way around the room and back to you.
 
-Nobody ever gets themselves. Pairs the organizer marks as "don't match" (couples, people at the same desk) never get each other.
+Nobody ever gets themselves.
 
 ### When is the draw?
 
-Once everyone is done: joined, at least 3 things on their wishlist, and Mikkun's deal finished or skipped.
+Once everyone is done: joined, at least 3 things on their wishlist, and Mikkun's deal finished.
 
 The organizer runs it once, on draw night. It can't be redone, so nobody gets missed and nobody gets a do-over.
 
@@ -173,15 +173,11 @@ You can edit your list until the draw. After that it locks so your Santa can sho
 
 ### Mikkun's secret deal
 
-It's a prank. Mikkun offers to "rig" the draw for you.
-
-Fine print (yes, really): your final answer can nudge the odds a tiny bit. The app saves your answers so the organizer can fix things if something breaks. He can see them, but he promised not to look. Everything is wiped 14 days after exchange day.
-
-Want to take an answer back? Play the deal again. Only your last run counts.
+It's a ... secret...
 
 ### Who can see the matches?
 
-The draw is random and done by the app. The organizer can see everything in the app, only to fix problems, and he promised not to peek. Every time the pairs are shown on his page, it's logged. Everyone else only ever sees their own person.
+The draw is random and done by Mikkun. Mikkun knows everything but he will not tell organizers... it will only cooperate to fix problems, and he promised not to peek. Everyone else only ever sees their own person.
 
 ### I forgot my PIN
 
