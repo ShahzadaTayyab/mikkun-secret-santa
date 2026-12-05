@@ -100,7 +100,14 @@ export function Join() {
       ) : loggingIn ? (
         <MikkunSays mood="cute" title={`Okaeri, ${person!.first_name}!`} sub="Enter your PIN." />
       ) : (
-        <MikkunSays mood="cute" title="Konnichiwa! Who are you?" sub={canSignUp ? "Tap your name. Not here yet? Tap New here." : "Tap your name."} />
+        <MikkunSays mood="cute" title="Konnichiwa! Who are you?" sub={
+            canSignUp
+              ? "Tap your name. Not here yet? Tap New here."
+              : pub?.drawn
+                ? "Tap your name to log in."
+                : "Tap your name to log in. New here? Sign-up isn't open right now, so ask the organizer~"
+          }
+        />
       )}
 
       <div className="grid grid-cols-3 gap-2">
