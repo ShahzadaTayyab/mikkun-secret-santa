@@ -9,6 +9,9 @@ import type { MikkunMood } from "../components/mikkun";
 
 // 2 Join (design/screens/Join.dc.html): pick your name, set a 4-digit PIN.
 // A name that already has a PIN switches to "enter your PIN" (log in on any phone).
+// Self-signup (Dec 5): while registration is open, "+ New here?" lets people type their
+// own first name. After that it's on the roster and they log in by tapping it.
+const NEW = "__new__";
 export function Join() {
   const { pub, signIn } = useSession();
   const navigate = useNavigate();
@@ -17,11 +20,17 @@ export function Join() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ mood: MikkunMood; title: string; sub?: string; alarm?: boolean } | null>(null);
 
+  const [name, setName] = useState("");
+
   const roster = pub?.roster ?? [];
-  const person = roster.find((p) => p.id === sel) ?? null;
+  const canSignUp = pub?.stage === "registration" && !pub?.drawn;
+  // Nobody has joined yet: open straight on "type your name".
+  const isNew = sel === NEW || (canSignUp && roster.length === 0 && sel === null);
+  const person = isNew ? null : (roster.find((p) => p.id === sel) ?? null);
   // has_pin, not joined: after a PIN reset someone has joined but must set a new PIN.
   const loggingIn = Boolean(person?.has_pin ?? person?.joined);
-  const ready = Boolean(person) && pin.length === 4;
+  const cleanName = name.trim().replace(/\s+/g, " ");
+  const ready = (isNew ? cleanName.length > 0 : Boolean(person)) && pin.length === 4;
 
   const press = (d: string) => setPin((p) => (p.length < 4 ? p + d : p));
   const pick = (id: string) => {
@@ -31,11 +40,15 @@ export function Join() {
   };
 
   const submit = async () => {
-    if (!person || pin.length !== 4) return;
+    if (!ready) return;
     setBusy(true);
     setMsg(null);
     try {
-      if (loggingIn) {
+      if (isNew) {
+        const r = await api.joinNew(cleanName, pin);
+        await signIn(r.token);
+        navigate("/wishlist");
+      } else if (person && loggingIn) {
         const r = await api.login(person.id, pin);
         if (r.ok) {
           await signIn(r.token);
@@ -55,7 +68,7 @@ export function Join() {
         } else {
           setMsg({ mood: "why", title: friendlyError(new ApiError(r.error)), alarm: true });
         }
-      } else {
+      } else if (person) {
         const r = await api.join(person.id, pin);
         await signIn(r.token);
         navigate("/wishlist");
@@ -82,10 +95,12 @@ export function Join() {
 
       {msg ? (
         <MikkunSays key={msg.title} className="mk-rise" mood={msg.mood} title={msg.title} sub={msg.sub} tone={msg.alarm ? "alarm" : "sweet"} />
+      ) : isNew ? (
+        <MikkunSays mood="cute" title="Hajimemashite!" sub="Type your first name. Everyone will see it, so keep it real~" />
       ) : loggingIn ? (
         <MikkunSays mood="cute" title={`Okaeri, ${person!.first_name}!`} sub="Enter your PIN." />
       ) : (
-        <MikkunSays mood="cute" title="Konnichiwa! Who are you?" sub="Tap your name." />
+        <MikkunSays mood="cute" title="Konnichiwa! Who are you?" sub={canSignUp ? "Tap your name. Not here yet? Tap New here." : "Tap your name."} />
       )}
 
       <div className="grid grid-cols-3 gap-2">
@@ -103,7 +118,37 @@ export function Join() {
             </button>
           );
         })}
+        {canSignUp && (
+          <button
+            onClick={() => pick(NEW)}
+            aria-pressed={isNew}
+            className="flex min-h-12 flex-col items-center justify-center rounded-2xl border-2 border-dashed p-1 leading-[1.15] text-ink"
+            style={{ background: isNew ? "#FF8A1F" : "#FFF6F9", borderColor: isNew ? "#E8590C" : "#FF9DB8" }}
+          >
+            <span className="font-heading text-[16px] font-semibold">+ New here?</span>
+          </button>
+        )}
       </div>
+
+      {isNew && (
+        <label className="flex flex-col gap-1">
+          <span className="text-[13px] font-extrabold text-muted">Your first name</span>
+          <input
+            value={name}
+            onChange={(e) => {
+              setName(e.target.value.slice(0, 20));
+              setMsg(null);
+            }}
+            autoFocus={roster.length > 0}
+            autoComplete="given-name"
+            autoCapitalize="words"
+            enterKeyHint="next"
+            maxLength={20}
+            placeholder="e.g. Haruka"
+            className="min-h-12 rounded-2xl border-2 border-line bg-white px-4 font-heading text-[20px] font-semibold text-ink outline-none focus:border-mikan"
+          />
+        </label>
+      )}
 
       <div className="mt-1 flex flex-col items-center gap-1.5">
         <span className="font-heading text-[20px] font-semibold">{loggingIn ? "Enter your PIN" : "Set a 4-digit PIN"}</span>
@@ -123,7 +168,7 @@ export function Join() {
             key={k.label}
             onClick={k.act}
             aria-label={k.label}
-            disabled={!person}
+            disabled={!person && !isNew}
             className="min-h-12 rounded-2xl border-0 font-extrabold text-ink disabled:opacity-50"
             style={{
               background: k.small ? "#FFD3E0" : "#FFFFFF",

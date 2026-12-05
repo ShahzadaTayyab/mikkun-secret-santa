@@ -22,6 +22,7 @@ const STAGES: [Stage, string][] = [
 
 const ACTIONS: Record<string, string> = {
   view_matches: "Showed the pairs",
+  rename_person: "Renamed",
   reset_pin: "Reset PIN",
   run_draw: "Ran the draw",
   remove_person: "Removed",
@@ -240,6 +241,9 @@ function People({ data, busy, run, meId }: { data: AdminOverview; busy: boolean;
         )
       }
     >
+      <p className="m-0 mx-1.5 text-[12px] text-muted">
+        People sign themselves up on the Join screen while the stage is Registration. You can also add a name here; they claim it when they join. Tap a name to fix it.
+      </p>
       {adding && (
         <form
           className="flex gap-2"
@@ -248,7 +252,7 @@ function People({ data, busy, run, meId }: { data: AdminOverview; busy: boolean;
             if (name.trim() && (await run(() => api.admin.addPerson(name.trim()), `Added ${name.trim()}`))) setName("");
           }}
         >
-          <input value={name} onChange={(ev) => setName(ev.target.value)} placeholder="First name" maxLength={30} className={`${field} min-w-0 flex-1`} aria-label="First name" />
+          <input value={name} onChange={(ev) => setName(ev.target.value)} placeholder="First name" maxLength={20} className={`${field} min-w-0 flex-1`} aria-label="First name" />
           <button type="submit" disabled={busy || !name.trim()} className="min-h-11 rounded-xl border-0 bg-mikan px-4 font-extrabold text-ink disabled:opacity-50">
             Add
           </button>
@@ -269,7 +273,17 @@ function People({ data, busy, run, meId }: { data: AdminOverview; busy: boolean;
             {data.people.map((p) => (
               <tr key={p.id} className="border-t border-[#FFE0EA]">
                 <td className="px-1.5 py-2 font-extrabold">
-                  {p.first_name}
+                  <button
+                    disabled={busy}
+                    title="Rename"
+                    className="border-0 bg-transparent p-0 text-left font-extrabold text-ink underline decoration-dotted decoration-[#FFB3C8] underline-offset-4"
+                    onClick={() => {
+                      const n = window.prompt(`Rename ${p.first_name} to:`, p.first_name)?.trim();
+                      if (n && n !== p.first_name) void run(() => api.admin.renamePerson(p.id, n), `Renamed ${p.first_name} to ${n}`);
+                    }}
+                  >
+                    {p.first_name}
+                  </button>
                   {p.is_admin && <span className="ml-1 text-[11px] text-muted">(admin)</span>}
                   {p.locked && <span className="ml-1 text-[11px] text-[#C40F2B]">locked</span>}
                 </td>
@@ -312,7 +326,7 @@ function People({ data, busy, run, meId }: { data: AdminOverview; busy: boolean;
           </tbody>
         </table>
       </div>
-      <p className="m-0 mx-1.5 mt-2 text-[12px] text-muted">&ldquo;Deal&rdquo; only shows whether someone finished Mikkun&rsquo;s chat. Their answers are never stored.</p>
+      <p className="m-0 mx-1.5 mt-2 text-[12px] text-muted">&ldquo;Deal&rdquo; shows whether someone finished Mikkun&rsquo;s chat.</p>
     </Section>
   );
 }

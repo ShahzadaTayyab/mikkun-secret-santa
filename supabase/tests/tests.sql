@@ -47,6 +47,40 @@ select t.ok((select count(*) from t.tok where token is not null) = 12, 'all 12 j
 select t.ok(jsonb_array_length(public.get_public_state('MIKANTEST2026')->'roster') = 12, 'roster has 12');
 select t.ok((public.get_public_state('MIKANTEST2026')->'roster'->0) ?& array['id','first_name','joined','has_pin'], 'roster fields');
 
+\echo '2b. self-signup: type your own name'
+select t.fails($$ select public.join_new('wrong', 'Zed', '1234') $$, 'bad_invite');
+select t.fails($$ select public.join_new('MIKANTEST2026', 'Zed', '12a4') $$, 'bad_pin_format');
+select t.fails($$ select public.join_new('MIKANTEST2026', '   ', '1234') $$, 'bad_name');
+select t.fails($$ select public.join_new('MIKANTEST2026', '1234', '1234') $$, 'bad_name');
+select t.fails($$ select public.join_new('MIKANTEST2026', 'abcdefghijklmnopqrstu', '1234') $$, 'bad_name');
+select t.fails($$ select public.join_new('MIKANTEST2026', '<b>x</b>', '1234') $$, 'bad_name');
+select t.fails($$ select public.join_new('MIKANTEST2026', ' HARUKA ', '1234') $$, 'name_taken');
+insert into t.tok select 'Zed', null, public.join_new('MIKANTEST2026', '  zed   the  great ', '5555')->>'token';
+update t.tok set id = t.pid('Zed the great') where name = 'Zed';
+select t.ok(t.tk('Zed') ~ '^[0-9a-f]{64}$', 'self-signup gets a session');
+select t.ok((public.get_me(t.tk('Zed'))->>'step') = 'joined', 'self-signup lands on joined');
+select t.ok(exists (select 1 from jsonb_array_elements(public.get_public_state('MIKANTEST2026')->'roster') r where r->>'first_name' = 'Zed the great' and (r->>'has_pin')::boolean), 'cleaned name is on the roster with a PIN');
+select t.ok((public.login('MIKANTEST2026', t.pid('Zed the great'), '5555')->>'ok')::boolean, 'self-signup logs in by tapping the name next time');
+select t.ok(exists (select 1 from public.app_events where participant_id = t.pid('Zed the great') and kind = 'join'), 'self-signup logs join');
+-- A name the organizer added without a PIN is claimed, not duplicated.
+select public.admin_add_person(t.tk('Tayyab'), 'Pending');
+select t.ok((public.join_new('MIKANTEST2026', 'pending', '6666')->>'first_name') = 'Pending', 'claims the organizer-added name');
+select t.ok((select count(*) from public.participants where lower(first_name) = 'pending') = 1, 'no duplicate row');
+select t.ok(exists (select 1 from public.app_events where participant_id = t.pid('Pending') and kind = 'join'), 'claim logs join');
+select t.fails($$ select public.join_new('MIKANTEST2026', 'Pending', '7777') $$, 'name_taken');
+-- Rename: organizer only, name rules, unique, logged.
+select t.fails($$ select public.admin_rename_person(t.tk('Haruka'), t.pid('Pending'), 'Penny') $$, 'not_admin');
+select t.fails($$ select public.admin_rename_person(t.tk('Tayyab'), t.pid('Pending'), 'haruka') $$, 'name_taken');
+select t.fails($$ select public.admin_rename_person(t.tk('Tayyab'), t.pid('Pending'), '') $$, 'bad_name');
+select public.admin_rename_person(t.tk('Tayyab'), t.pid('Pending'), 'penny');
+select t.ok(t.pid('Penny') is not null and t.pid('Pending') is null, 'renamed, first letter capitalized');
+select t.ok(exists (select 1 from public.admin_audit where action = 'rename_person' and reason = 'Pending to Penny'), 'rename logged');
+-- Clean up so the rest of the suite still has its 12 people.
+select public.admin_remove_person(t.tk('Tayyab'), t.pid('Penny'));
+select public.admin_remove_person(t.tk('Tayyab'), t.pid('Zed the great'));
+delete from t.tok where name = 'Zed';
+select t.ok((select count(*) from public.participants) = 12, 'back to 12 people');
+
 \echo '3. login + lockout (5 wrong = 10 min)'
 select t.ok((public.login('MIKANTEST2026', t.pid('Kenji'), '2222')->>'ok')::boolean, 'correct PIN logs in');
 select t.ok((public.login('MIKANTEST2026', t.pid('Kenji'), '0000')->>'tries_left')::int = 4, '4 tries left');
@@ -129,6 +163,7 @@ select t.fails($$ select public.finish_deal(t.tk('Haruka')) $$, 'locked_after_dr
 select t.fails($$ select public.admin_remove_person(t.tk('Tayyab'), t.pid('Dan')) $$, 'locked_after_draw');
 select t.fails($$ select public.admin_set_stage(t.tk('Tayyab'), 'waiting') $$, 'already_drawn');
 
+select t.fails($$ select public.join_new('MIKANTEST2026', 'Latecomer', '1234') $$, 'registration_closed');
 \echo '8. each player sees only their own match'
 select t.fails($$ select public.get_my_person(t.tk('Haruka')) $$, 'box_not_opened');
 select t.ok(public.open_my_box(t.tk(name))->>'receiver_id'
@@ -149,7 +184,9 @@ select t.ok(jsonb_array_length(public.get_questions_for_me(t.tk((select first_na
 select t.ok(not exists (
   select 1 from jsonb_path_query(public.get_questions_for_me(t.tk((select first_name from recv))), 'strict $.** ? (@.type() == "object").keyvalue().key') k
    where k #>> '{}' in ('giver_id','question','santa','first_name')), 'no giver or raw question for the receiver');
-select t.fails(format($$ select public.answer_question(t.tk('Kenji'), %L, 'x', 'y') $$,
+-- Someone who is neither the asker nor the receiver (was Kenji, which failed when Haruka drew Kenji).
+select t.fails(format($$ select public.answer_question(t.tk(%L), %L, 'x', 'y') $$,
+                      (select name from t.tok where token is not null and name not in ('Haruka', (select first_name from recv)) order by name limit 1),
                       (select id from public.hint_questions limit 1)), 'not_found');
 select public.answer_question(t.tk((select first_name from recv)), (select id from public.hint_questions order by created_at limit 1),
                               'cozy', 'Mikkun says: think warm and fluffy~');
@@ -184,7 +221,9 @@ select t.ok((public.admin_forgive_results(t.tk('Tayyab'))->>'never')::int = 1, '
 
 \echo '12b. event log: every person action is logged, logging never breaks anything'
 create function t.ev(k text) returns bigint language sql as $$ select count(*) from public.app_events where kind = k $$;
-select t.ok(t.ev('join') = 12, 'joins logged');
+-- 12 people, plus the 2 self-signups from 2b that were removed again: their log rows stay.
+select t.ok(t.ev('join') = 14, 'joins logged');
+select t.ok((select count(*) from public.app_events where kind = 'join' and participant_id is null and first_name in ('Zed the great', 'Penny', 'Pending')) = 2, 'removed people keep their join rows');
 select t.ok(t.ev('login_ok') >= 13, 'logins logged');
 select t.ok(t.ev('login_failed') >= 4 and t.ev('login_locked') = 1, 'failed logins and the lock logged');
 select t.ok(t.ev('pin_reset') = 1 and t.ev('new_pin') = 1, 'PIN reset and new PIN logged');
@@ -257,6 +296,8 @@ select t.fails($$ select app_private.pick_loop(array[]::uuid[]) $$, 'permission 
 select t.fails($$ insert into public.assignments values (gen_random_uuid(), gen_random_uuid()) $$, 'permission denied for table assignments');
 select t.ok((public.ping()->>'ok')::boolean, 'anon can ping');
 select t.ok(public.get_public_state('MIKANTEST2026') ? 'roster', 'anon can call get_public_state');
+select t.fails($$ select public.join_new('MIKANTEST2026', 'Latecomer', '1234') $$, 'registration_closed');
+select t.fails($$ select app_private.clean_name('x') $$, 'permission denied for schema app_private');
 reset role;
 select t.ok(not exists (
   select 1 from information_schema.role_table_grants

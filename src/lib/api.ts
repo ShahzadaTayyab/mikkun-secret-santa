@@ -76,6 +76,9 @@ export const api = {
   // Public
   publicState: (invite = inv()) => call<PublicState>("get_public_state", { p_invite: invite }),
   join: (personId: string, pin: string) => call<{ ok: true; token: string }>("join", { p_invite: inv(), p_participant_id: personId, p_pin: pin }),
+  /** Self-signup: type your own first name. Claims an organizer-added name that has no PIN yet. */
+  joinNew: (firstName: string, pin: string) =>
+    call<{ ok: true; token: string; first_name: string }>("join_new", { p_invite: inv(), p_first_name: firstName, p_pin: pin }),
   login: (personId: string, pin: string) => call<LoginResult>("login", { p_invite: inv(), p_participant_id: personId, p_pin: pin }),
   logout: () => call<void>("logout", { p_token: tok() }),
   me: () => call<Me>("get_me", { p_token: tok() }),
@@ -117,6 +120,8 @@ export const api = {
       }),
     addPerson: (firstName: string) => call<string>("admin_add_person", { p_token: tok(), p_first_name: firstName }),
     removePerson: (id: string) => call<void>("admin_remove_person", { p_token: tok(), p_participant_id: id }),
+    renamePerson: (id: string, firstName: string) =>
+      call<void>("admin_rename_person", { p_token: tok(), p_participant_id: id, p_first_name: firstName }),
     resetPin: (id: string) => call<void>("admin_reset_pin", { p_token: tok(), p_participant_id: id }),
     addExclusion: (a: string, b: string, note?: string) => call<void>("admin_add_exclusion", { p_token: tok(), p_a: a, p_b: b, p_note: note ?? null }),
     removeExclusion: (a: string, b: string) => call<void>("admin_remove_exclusion", { p_token: tok(), p_a: a, p_b: b }),
