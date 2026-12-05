@@ -15,7 +15,7 @@ Build order and plan: [`HANDOVER.md`](HANDOVER.md) section 8.
 | HANDOFF 1 to 3: setup, Mikkun, invite code, teaser, join, wishlist, Santa HQ, FAQ | Done |
 | A1. Supabase projects, secrets, `setup_event` (Tayyab) | Waiting on Tayyab |
 | A2. Staging site, seed script, manual production migrate | Done |
-| A3. Snapshots, restore, backup download | |
+| A3. Snapshots, restore, backup download | Done (staging round trip waits for the staging project) |
 | A4. Event logging, error reporting | |
 | A5. Wishlist local draft, wipe lock | |
 | A6. Copy changes, test updates | |
@@ -125,9 +125,23 @@ VITE_SUPABASE_URL=http://localhost:54321 VITE_SUPABASE_PUBLISHABLE_KEY=dev npm r
 
 ## Data wipe and backups
 
+Supabase Free has no automatic backups, so the app keeps its own.
+
+- **Snapshots in the database** (`app_private.snapshots`): a full copy of every table, taken automatically before the draw, before removing a person, before every restore and at the start of every migration, plus one a day (the keep-alive's `ping()` takes one when the newest is over 20 hours old; the newest 30 daily ones are kept). Santa HQ lists them under **Backups**.
+- **Download full backup** (Santa HQ, Backups): one JSON file with every table, plus an `about` field that explains it. It leaves out PIN hashes (a 4-digit PIN can be cracked from its hash) and sessions, so after restoring from a file everyone sets a new PIN on the Join screen, like a PIN reset. Nothing else is lost. Every download is logged. Keep the file private: it has wishlists, deal answers and the pairs.
+- **Restore** (Supabase SQL editor only, never from the site). Both take a `before restore` snapshot first, so a restore can be undone:
+
+  ```sql
+  -- from a snapshot (ids are listed in Santa HQ, Backups)
+  select app_private.restore_snapshot(42);
+  -- from a downloaded file: paste the whole file between the $backup$ markers
+  select app_private.restore_from_backup($backup$ {...the file...} $backup$::jsonb);
+  ```
+
+- **Round trip check** (on staging, before registration opens): seed staging, download a backup in Santa HQ, wipe (or delete a few rows by hand in the SQL editor), run `restore_from_backup` with the file, then check Santa HQ shows the same people, wishlists and settings, and log in again with a new PIN. `supabase/tests/tests.sql` (section 13b) runs the same round trip on every push.
 - **Wipe:** everything is deleted 14 days after exchange day. Press **Wipe all data** on the admin page (type `WIPE`). From that day on, the **Keep-alive** workflow fails on purpose so GitHub emails you a reminder.
-- **Backup:** `npm run backup` on your laptop writes `backups/mikkun-<date>.sql`. It needs `SUPABASE_DB_URL` in `.env` and the PostgreSQL 17 client tools (`pg_dump`). The file contains names, wishlists and matches: never commit it or upload it anywhere. Good moments: after registration closes and right after the draw.
-- **Keep-alive:** free Supabase projects pause after a week of low activity, so a GitHub Actions cron calls `ping()` every 2 days.
+- **Laptop backup (optional):** `npm run backup` writes `backups/mikkun-<date>.sql` with `pg_dump`. It needs `SUPABASE_DB_URL` in `.env` and the PostgreSQL 17 client tools. Never commit or upload it.
+- **Keep-alive:** free Supabase projects pause after a week of low activity, so a GitHub Actions cron calls `ping()` on both projects every day.
 
 ## FAQ ("How it works")
 

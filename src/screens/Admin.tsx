@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { useSession } from "../app/sessionContext";
 import { Mikkun } from "../components/mikkun";
 import { Menu } from "../components/ui";
-import { api, type AdminOverview, type Stage } from "../lib/api";
+import { api, type AdminOverview, type BackupsInfo, type Stage } from "../lib/api";
 import { friendlyError } from "../lib/errors";
 import { fromJstInput, shortDateTime, shortDay, toJstInput, yen } from "../lib/time";
 
@@ -27,6 +27,7 @@ const ACTIONS: Record<string, string> = {
   remove_person: "Removed",
   set_stage: "Stage",
   change_invite_code: "Changed the invite code",
+  download_backup: "Downloaded a backup",
 };
 
 const MISSING: Record<string, string> = { join: "join", wishlist: "3+ wishlist items", deal: "Mikkun's deal" };
@@ -176,7 +177,11 @@ export function Admin() {
             </div>
 
             <div className="flex flex-wrap items-start gap-[18px]">
+              <Backups stage={e!.stage} onDownloaded={load} />
               <Settings data={data} busy={busy} run={run} />
+            </div>
+
+            <div className="flex flex-wrap items-start gap-[18px]">
               <Wipe busy={busy} run={run} />
             </div>
           </>
@@ -630,12 +635,106 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   return <label className="flex min-w-0 flex-col gap-1 text-[12px] font-extrabold text-muted">{label}{children}</label>;
 }
 
+/** Backup age turns red past 24 hours while real data is coming in (registration to exchange day). */
+const BACKUP_WATCH: Stage[] = ["registration", "waiting", "draw", "shopping", "exchange"];
+
+function Backups({ stage, onDownloaded }: { stage: Stage; onDownloaded: () => Promise<void> }) {
+  const [info, setInfo] = useState<BackupsInfo | null>(null);
+  const [now, setNow] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ text: string; bad?: boolean } | null>(null);
+  const [all, setAll] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      const b = await api.admin.backups();
+      setInfo(b);
+      setNow(Date.now());
+    } catch (e) {
+      setMsg({ text: friendlyError(e), bad: true });
+    }
+  }, []);
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const download = async () => {
+    setBusy(true);
+    setMsg(null);
+    try {
+      const file = await api.admin.downloadBackup();
+      // Japan time in the file name, like every time on this page.
+      const stamp = new Date(new Date(file.exported_at).getTime() + 9 * 36e5).toISOString().slice(0, 16).replace(/[-:]/g, "").replace("T", "-");
+      const blob = new Blob([JSON.stringify(file, null, 1)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `mikkun-backup-${stamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      setMsg({ text: "Saved. Keep it somewhere private (it has everyone's wishlists and the pairs)." });
+      await Promise.all([load(), onDownloaded()]);
+    } catch (e) {
+      setMsg({ text: friendlyError(e), bad: true });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const last = info?.last_download_at ? new Date(info.last_download_at).getTime() : null;
+  const hours = last === null || !now ? null : (now - last) / 36e5;
+  const stale = BACKUP_WATCH.includes(stage) && info !== null && (hours === null || hours > 24);
+  const snaps = info?.snapshots ?? [];
+
+  return (
+    <Section title="Backups" className="flex-[1_1_280px]">
+      <span className="text-[13px] font-extrabold" style={{ color: stale ? "#C40F2B" : undefined }}>
+        {info === null ? "Loading…" : last === null ? "Never downloaded" : `Last download: ${shortDateTime(info.last_download_at)} (${ageText(hours!)})`}
+        {stale && ". Download one now, onegai."}
+      </span>
+      <button disabled={busy} onClick={() => void download()} className="min-h-11 rounded-full border-0 bg-ink font-extrabold text-bg disabled:opacity-50">
+        {busy ? "Packing it up…" : "Download full backup"}
+      </button>
+      {msg && <span className="text-[13px] font-bold" style={{ color: msg.bad ? "#C40F2B" : "#1E7A4C" }}>{msg.text}</span>}
+      <span className="text-[12px] text-muted">
+        One JSON file with everything (people, wishlists, deal answers, pairs, logs). No PINs: after a restore everyone just sets a new one. Restoring is done in the Supabase SQL editor (see README).
+      </span>
+      <h3 className="m-0 mt-1 text-[14px] font-extrabold">Snapshots in the database</h3>
+      {snaps.length === 0 && <span className="text-[13px] text-muted">None yet. One is taken every day once people join, and before the draw or removing someone.</span>}
+      <ul className="m-0 flex list-none flex-col gap-1 p-0">
+        {(all ? snaps : snaps.slice(0, 5)).map((s) => (
+          <li key={s.id} className="flex justify-between gap-2 rounded-[10px] bg-[#FFF6F9] px-2.5 py-1.5 text-[13px]">
+            <span>
+              <span className="font-extrabold">#{s.id}</span> {s.reason}
+              <span className="block text-[11px] text-muted">{shortDateTime(s.taken_at)}</span>
+            </span>
+            <span className="shrink-0 text-[12px] text-muted">{Math.max(1, Math.round(s.size_bytes / 1024))} KB</span>
+          </li>
+        ))}
+      </ul>
+      {snaps.length > 5 && (
+        <button className={smallBtn} onClick={() => setAll((v) => !v)}>
+          {all ? "Show fewer" : `Show all ${snaps.length}`}
+        </button>
+      )}
+    </Section>
+  );
+}
+
+function ageText(hours: number) {
+  if (hours < 1) return "just now";
+  if (hours < 48) return `${Math.floor(hours)}h ago`;
+  return `${Math.floor(hours / 24)} days ago`;
+}
+
 function Wipe({ busy, run }: { busy: boolean; run: RunFn }) {
   const [typed, setTyped] = useState("");
   return (
     <Section title="Wipe all data" className="flex-[1_1_280px] !border-[#E0102F]">
       <span className="text-[13px] text-muted">
-        Due 14 days after exchange day. Deletes every person, wishlist, match, hint and vote, and the invite code. Can&rsquo;t be undone. Take a backup first if you want one (npm run backup).
+        Due 14 days after exchange day. Deletes every person, wishlist, match, hint and vote, and the invite code. Can&rsquo;t be undone. Download a full backup first if you want one (Backups, above).
       </span>
       <input value={typed} onChange={(ev) => setTyped(ev.target.value)} placeholder="Type WIPE" aria-label="Type WIPE to confirm" className={field} />
       <button

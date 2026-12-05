@@ -24,7 +24,7 @@ async function call<T>(fn: string, args: Record<string, unknown> = {}): Promise<
 const tok = () => storage.token() ?? "";
 const inv = () => storage.invite() ?? "";
 
-export type RosterEntry = { id: string; first_name: string; joined: boolean };
+export type RosterEntry = { id: string; first_name: string; joined: boolean; has_pin?: boolean };
 export type PublicState = {
   stage: Stage; budget_yen: number; registration_at: string | null; draw_at: string | null;
   exchange_at: string | null; drawn: boolean; server_now: string; roster: RosterEntry[];
@@ -42,6 +42,8 @@ export type MyPerson = { receiver_id: string; first_name: string; wishlist: Wish
 export type HintItem = { id: string; question: string; mikkun_text: string; hint_text: string | null; answered: boolean; created_at: string };
 export type QuestionForMe = { id: string; mikkun_text: string; answered: boolean; created_at: string };
 export type BoardPair = { santa: string; person: string; added_at: string };
+export type BackupFile = { about: string; app: string; format: number; exported_at: string; migration: string | null; tables: Record<string, unknown[]> };
+export type BackupsInfo = { last_download_at: string | null; snapshots: { id: number; taken_at: string; reason: string; size_bytes: number }[] };
 export type AdminOverview = {
   event: {
     stage: Stage; budget_yen: number; registration_at: string | null; draw_at: string | null; exchange_at: string | null;
@@ -110,6 +112,8 @@ export const api = {
         "admin_tv_reveal", { p_token: tok(), p_step: step }),
     forgiveResults: () => call<{ forgive: number; never: number; total: number }>("admin_forgive_results", { p_token: tok() }),
     wipeAll: () => call<void>("admin_wipe_all", { p_token: tok(), p_confirm: "WIPE" }),
+    downloadBackup: () => call<BackupFile>("admin_download_backup", { p_token: tok() }),
+    backups: () => call<BackupsInfo>("admin_backups", { p_token: tok() }),
   },
 };
 

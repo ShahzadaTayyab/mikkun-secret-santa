@@ -19,7 +19,8 @@ export function Join() {
 
   const roster = pub?.roster ?? [];
   const person = roster.find((p) => p.id === sel) ?? null;
-  const loggingIn = Boolean(person?.joined);
+  // has_pin, not joined: after a PIN reset someone has joined but must set a new PIN.
+  const loggingIn = Boolean(person?.has_pin ?? person?.joined);
   const ready = Boolean(person) && pin.length === 4;
 
   const press = (d: string) => setPin((p) => (p.length < 4 ? p + d : p));

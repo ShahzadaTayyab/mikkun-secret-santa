@@ -136,7 +136,8 @@ Steps 1–5 must be live before draw night. Steps 6–7 can follow.
 `HANDOVER.md` in the repo root is now the source of truth and the plan (Phase A to D). The Dec 1 notes below are kept for history.
 
 - **A2 done:** the staging copy builds into `/staging/` (banner, its own phone storage), `npm run seed:staging` (refuses anything but the staging ref), database workflow migrates staging on push and production only by hand with `PRODUCTION`, keep-alive pings both. Project refs go in `supabase/projects.json`.
-- **Next:** A1 (Tayyab: projects, refs, secrets), then A3.
+- **A3 done:** snapshots (daily via `ping()`, before the draw, removing a person, restores and migrations), restore functions (SQL editor only), the "Download full backup" button. The draw keeps nudges now.
+- **Next:** A4 (logging, error reporting). A1 is Tayyab's (projects, refs, secrets).
 
 ## Build progress (Dec 1)
 
