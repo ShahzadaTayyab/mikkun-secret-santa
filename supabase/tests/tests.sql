@@ -161,11 +161,17 @@ select t.fails($$ select public.get_board(t.tk('Kenji')) $$, 'add_your_pair_firs
 select public.board_add_my_pair(t.tk('Kenji'));
 select t.ok(jsonb_array_length(public.get_board(t.tk('Kenji'))->'pairs') = 1, 'Kenji sees the board');
 
-\echo '11. admin match view needs a reason and is logged'
-select t.fails($$ select public.admin_view_matches(t.tk('Tayyab'), '') $$, 'reason_required');
-select t.fails($$ select public.admin_view_matches(t.tk('Haruka'), 'curious about it') $$, 'not_admin');
-select t.ok(jsonb_array_length(public.admin_view_matches(t.tk('Tayyab'), 'Dan says his box is empty')) = 12, 'matches shown');
-select t.ok(public.admin_overview(t.tk('Tayyab'))->'audit'->0->>'reason' = 'Dan says his box is empty', 'view logged with reason');
+\echo '11. Show pairs: one tap, admin only, every show logged, never in the overview'
+select t.fails($$ select public.admin_view_matches(t.tk('Haruka')) $$, 'not_admin');
+create temp table audit_before as select count(*) n from public.admin_audit where action = 'view_matches';
+select t.ok(jsonb_array_length(public.admin_view_matches(t.tk('Tayyab'))) = 12, 'pairs shown without a reason');
+select t.ok((public.admin_view_matches(t.tk('Tayyab'), 'old clients still send one')->0) ?& array['santa','person','box_opened','bought'], 'pair fields');
+select t.ok((select count(*) from public.admin_audit where action = 'view_matches') = (select n from audit_before) + 2, 'every show logged');
+select t.ok(public.admin_overview(t.tk('Tayyab'))->'audit'->0->>'action' = 'view_matches', 'show is in the admin log');
+select t.ok(not exists (
+  select 1 from jsonb_path_query(public.admin_overview(t.tk('Tayyab')), 'strict $.** ? (@.type() == "object").keyvalue().key') k
+   where k #>> '{}' in ('receiver_id','receiver','target_id','weight','santa','person','giver_id')),
+  'overview still has no pairs or nudges after the draw');
 
 \echo '12. exchange day'
 select public.submit_guess(t.tk(name), (select id from t.tok o where o.name <> t.tok.name order by o.name limit 1)) from t.tok;

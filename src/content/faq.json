@@ -27,17 +27,15 @@
     {
       "q": "Mikkun's secret deal",
       "a": [
-        "It's a prank. Mikkun offers to \"rig\" the draw for you. The chat stays on your phone and is never sent or saved.",
-        "Fine print (yes, really): your final answer can nudge the odds a tiny bit. Only the nudge is saved: who it's about and a number. It's deleted the moment the draw runs, and nobody ever sees it, not even the organizer.",
+        "It's a prank. Mikkun offers to \"rig\" the draw for you.",
+        "Fine print (yes, really): your final answer can nudge the odds a tiny bit. The app saves your answers so the organizer can fix things if something breaks. He can see them, but he promised not to look. Everything is wiped 14 days after exchange day.",
         "Want to take an answer back? Play the deal again. Only your last run counts."
       ]
     },
     {
       "q": "Who can see the matches?",
       "a": [
-        "The draw is random and done by the app.",
-        "Only the admin can look up matches, only to fix problems, and every look is logged. The log (when and why) is on the admin page.",
-        "Everyone else only ever sees their own person."
+        "The draw is random and done by the app. The organizer can see everything in the app, only to fix problems, and he promised not to peek. Every time the pairs are shown on his page, it's logged. Everyone else only ever sees their own person."
       ]
     },
     {
@@ -73,8 +71,7 @@
     {
       "q": "What happens to my data?",
       "a": [
-        "Only first names, your wishlist, and what the game needs. Sent over HTTPS and stored encrypted by our database provider (Supabase).",
-        "Everything is wiped 14 days after exchange day. Mata ne!"
+        "Only first names, your wishlist, and what the game needs. The app also logs what happens (logins, saves, errors, which phone and browser) so the organizer can fix problems. No IP addresses, and nobody can see your PIN. Sent over HTTPS and stored encrypted by our database provider (Supabase). Everything is wiped 14 days after exchange day. Mata ne!"
       ]
     }
   ]

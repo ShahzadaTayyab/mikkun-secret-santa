@@ -64,9 +64,13 @@ Keep it under 4 seconds total. Respect `prefers-reduced-motion`: switch the shak
 
 ## Rules the code must keep
 
-- The secret deal runs fully on the phone. Never send or store its answers or the chat. Only the final nudge is saved (see Deal nudges), and it is deleted in the draw transaction.
+(Updated Dec 5 to match `HANDOVER.md` sections 3 and 4, which win where anything here disagrees.)
+
+- The secret deal runs on the phone, but every finished run is saved (outcome, target, the path of choices, timestamps) so the organizer can fix things. The latest run sets the nudge. Nudges are kept until the wipe.
 - The draw is one random loop, nobody gets themselves, "don't match" pairs are respected, and it runs on the server.
-- Admin endpoints never return assignments or nudges, with two exceptions: the admin "Matches" tab (behind a typed reason, every view saved to an audit log shown on the admin page) and the exchange-day TV reveal.
+- The organizer's admin account is the one super user and sees everything, only to fix problems. The admin overview never returns assignments or nudges. Pairs come only from the "Show pairs (spoils your fun)" tap (every show logged) and the exchange-day TV reveal.
+- Save everything (wishlist history, deal runs, logins, errors, device and browser) in `app_events` and friends. Never store PINs readable or IP addresses. Logging never blocks a user action.
+- Production data is sacred: additive migrations, a snapshot first, staging first, production by hand. Daily snapshots and the backup download are the safety net (Supabase Free has no backups).
 - Names in the designs are sample data.
 
 ## Backend (GitHub Pages + Supabase free)
@@ -76,14 +80,14 @@ Keep it under 4 seconds total. Respect `prefers-reduced-motion`: switch the shak
 - Progress: save every wishlist edit as it happens, plus a `step` per person (joined, wishlist, deal done). After login, resume at that step.
 - Wishlists can be edited until the draw, then they lock. After the draw, "My wishlist" and "My person" are always visible.
 - The draw runs once, in one transaction. No redo. It refuses to run if assignments exist, and unless EVERY roster person is done: joined, 3+ wishlist items, deal finished or skipped. The admin overview lists who is blocking it; the organizer can remove a no-show first. Unique constraints: one giver and one receiver per person.
-- Keep-alive: a GitHub Actions cron pings Supabase every 2–3 days (free projects pause after a week of low activity). Export a backup after registration closes and right after the draw.
+- Keep-alive: a GitHub Actions cron pings both projects every day (free projects pause after a week of low activity); each ping takes the daily snapshot. Download a backup from Santa HQ at least daily between registration and exchange day.
 
 ## Deal nudges (the prank affects the odds a little)
 
-- Store only `giver_id`, `target_id` and a `weight` (0.5 for "pick them", 2 for "hate them"). Never store the words or the chat.
+- The nudge is `giver_id`, `target_id` and a `weight` (0.5 for "pick them", 2 for "hate them"). Every finished run is also saved in full (see Rules).
 - The latest finished run of the deal counts, so people can replay to take back an answer.
-- Draw: generate about 20,000 random single loops that respect the "don't match" pairs. Score each loop by multiplying the weights along it, then pick one with probability proportional to its score. Delete all nudges in the same transaction.
-- The deal's fine print and Mikkun's confession both tell people this.
+- Draw: generate about 20,000 random single loops that respect the "don't match" pairs. Score each loop by multiplying the weights along it, then pick one with probability proportional to its score. Nudges are kept (not deleted) until the wipe.
+- The deal's fine print and Mikkun's confession both tell people this, including that the answers are saved and the organizer can see them.
 
 ## AI and price check (Supabase Edge Functions hold every key)
 
@@ -104,7 +108,7 @@ Keep it under 4 seconds total. Respect `prefers-reduced-motion`: switch the shak
 
 ## Tables
 
-`participants` (id, display_name, pin_hash, step, is_admin, joined_at) · `sessions` (token, participant_id, expires_at) · `wishlist_items` (participant_id, title, price_yen ≤ budget, sort) · `likes` (participant_id, key, value) · `exclusions` (person_a, person_b) · `event` (stage, budget_yen, registration_at, draw_at, exchange_at) · `nudges` (giver_id, target_id, weight; deleted at draw) · `assignments` (giver_id, receiver_id) · `hint_questions` (giver_id, question, mikkun_text, answer, hint_text, created_at; max 3 per giver) · `gift_status` (giver_id, bought_at) · `guesses` (participant_id, guessed_santa_id) · `forgive_votes` (participant_id, vote).
+`participants` (id, display_name, pin_hash, step, is_admin, joined_at) · `sessions` (token, participant_id, expires_at) · `wishlist_items` (participant_id, title, price_yen ≤ budget, sort) · `likes` (participant_id, key, value) · `exclusions` (person_a, person_b) · `event` (stage, budget_yen, registration_at, draw_at, exchange_at) · `nudges` (giver_id, target_id, weight; kept until the wipe) · `app_events` (the per-person log) · `deal_runs` (step 8) · `assignments` (giver_id, receiver_id) · `hint_questions` (giver_id, question, mikkun_text, answer, hint_text, created_at; max 3 per giver) · `gift_status` (giver_id, bought_at) · `guesses` (participant_id, guessed_santa_id) · `forgive_votes` (participant_id, vote).
 
 ## Build order
 
@@ -139,7 +143,8 @@ Steps 1–5 must be live before draw night. Steps 6–7 can follow.
 - **A3 done:** snapshots (daily via `ping()`, before the draw, removing a person, restores and migrations), restore functions (SQL editor only), the "Download full backup" button. The draw keeps nudges now.
 - **A4 done:** `app_events` log (triggers plus a few RPCs), device and browser parsed on the phone and sent in the `x-mikkun-client` header, `report_error` and `log_view`, error boundary. All fire-and-forget.
 - **A5 done:** wishlist changes queue on the phone and retry ("Not saved, tap to retry"), the add form survives a reload, the wipe is locked until 14 days after exchange day, and exchange day can't be backdated.
-- **Next:** A6 (copy changes, tests). A1 is Tayyab's (projects, refs, secrets).
+- **A6 done:** the approved copy (deal fine print, FAQ, confession, README) and "Show pairs (spoils your fun)" in Santa HQ (no typed reason, still logged).
+- **Next:** A7: Tayyab checks production on his phone, then posts the invite code. Then Phase B.
 
 ## Build progress (Dec 1)
 

@@ -18,7 +18,7 @@ Build order and plan: [`HANDOVER.md`](HANDOVER.md) section 8.
 | A3. Snapshots, restore, backup download | Done (staging round trip waits for the staging project) |
 | A4. Event logging, error reporting | Done |
 | A5. Wishlist local draft, wipe lock | Done |
-| A6. Copy changes, test updates | |
+| A6. Copy changes, test updates | Done |
 | A7. Check on production, post the invite code | |
 | B. The secret deal, Santa HQ person drawer, pairs, health | |
 | C. Waiting room, draw night, unwrap, repair tools, rehearsal | |
@@ -116,12 +116,15 @@ VITE_SUPABASE_URL=http://localhost:54321 VITE_SUPABASE_PUBLISHABLE_KEY=dev npm r
 
 ## How the data is protected
 
-- All access goes through `security definer` functions with a fixed `search_path`. They work out who you are from your session token, never from an ID the phone sends.
-- PINs are 4 digits, stored as bcrypt hashes. 5 wrong tries locks the name for 10 minutes. Session tokens are stored as SHA-256 hashes; the token itself stays on the phone.
-- The invite code is stored as a SHA-256 hash and is needed to see the name list, join or log in.
-- Players only ever see their own match. The admin overview never includes matches or nudges. The admin **Matches** tab needs a typed reason, and every look is saved to the audit log shown on the admin page.
-- The draw runs on the server in one transaction: once only, one random loop, nobody gets themselves, "don't match" pairs respected, and only when everyone is done. Deal nudges (0.5 or 2) shift the odds a little and are deleted in the same transaction.
-- `supabase/tests/tests.sql` checks all of this, including 1,000 test draws and that the browser role can't read any table.
+- All access goes through `security definer` functions with a fixed `search_path`. They work out who you are from your session token, never from an ID the phone sends. Every table has row-level security with no policies, and the browser role has no table rights at all.
+- PINs are 4 digits, stored only as bcrypt hashes, never readable. 5 wrong tries locks the name for 10 minutes. Session tokens are stored as SHA-256 hashes; the token itself stays on the phone. The backup file leaves PIN hashes out.
+- The invite code is stored as a SHA-256 hash and is needed to see the name list, join or log in. First names only, and every page is `noindex`.
+- **One super user:** the organizer's own admin account sees everything, only to fix problems. The pairs stay hidden behind a **Show pairs (spoils your fun)** tap, and every show is saved to the admin log. The admin overview never includes pairs or nudges.
+- **Everything is saved,** so a person (or Claude) can finish any step by hand from the data: every wishlist add, edit and delete (old and new values), every deal answer, nudges (kept until the wipe), logins, errors, and which phone and browser. **No IP addresses** are ever stored: the database reads only the user agent and the app's own device header.
+- Logging and error reports are fire-and-forget: they never block or break what someone is doing, even offline.
+- The draw runs on the server in one transaction: once only, one random loop, nobody gets themselves, "don't match" pairs respected, and only when everyone is done. Deal nudges (0.5 or 2) shift the odds a little. A snapshot is taken first.
+- **Production data is never touched destructively:** migrations are additive, each one starts with a snapshot, staging gets them first, and production only migrates by hand (the word `PRODUCTION`).
+- `supabase/tests/tests.sql` checks all of this, including 1,000 test draws, the backup round trip, the event log and that the browser role can't read any table.
 
 ## Data wipe and backups
 
@@ -171,19 +174,15 @@ You can edit your list until the draw. After that it locks so your Santa can sho
 
 ### Mikkun's secret deal
 
-It's a prank. Mikkun offers to "rig" the draw for you. The chat stays on your phone and is never sent or saved.
+It's a prank. Mikkun offers to "rig" the draw for you.
 
-Fine print (yes, really): your final answer can nudge the odds a tiny bit. Only the nudge is saved: who it's about and a number. It's deleted the moment the draw runs, and nobody ever sees it, not even the organizer.
+Fine print (yes, really): your final answer can nudge the odds a tiny bit. The app saves your answers so the organizer can fix things if something breaks. He can see them, but he promised not to look. Everything is wiped 14 days after exchange day.
 
 Want to take an answer back? Play the deal again. Only your last run counts.
 
 ### Who can see the matches?
 
-The draw is random and done by the app.
-
-Only the admin can look up matches, only to fix problems, and every look is logged. The log (when and why) is on the admin page.
-
-Everyone else only ever sees their own person.
+The draw is random and done by the app. The organizer can see everything in the app, only to fix problems, and he promised not to peek. Every time the pairs are shown on his page, it's logged. Everyone else only ever sees their own person.
 
 ### I forgot my PIN
 
@@ -215,8 +214,6 @@ Stay for the end. Mikkun has something to confess.
 
 ### What happens to my data?
 
-Only first names, your wishlist, and what the game needs. Sent over HTTPS and stored encrypted by our database provider (Supabase).
-
-Everything is wiped 14 days after exchange day. Mata ne!
+Only first names, your wishlist, and what the game needs. The app also logs what happens (logins, saves, errors, which phone and browser) so the organizer can fix problems. No IP addresses, and nobody can see your PIN. Sent over HTTPS and stored encrypted by our database provider (Supabase). Everything is wiped 14 days after exchange day. Mata ne!
 
 <!-- FAQ:END -->

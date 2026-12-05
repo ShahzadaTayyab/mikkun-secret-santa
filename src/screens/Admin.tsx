@@ -8,7 +8,7 @@ import { friendlyError } from "../lib/errors";
 import { fromJstInput, shortDateTime, shortDay, toJstInput, yen } from "../lib/time";
 
 // 11 Organizer dashboard (design/screens/Admin.dc.html). Responsive.
-// Never shows matches, except the Matches lookup: typed reason first, every look logged.
+// Pairs stay hidden behind a "Show pairs (spoils your fun)" tap. Every show is logged.
 
 const STAGES: [Stage, string][] = [
   ["teaser", "Teaser"],
@@ -21,7 +21,7 @@ const STAGES: [Stage, string][] = [
 ];
 
 const ACTIONS: Record<string, string> = {
-  view_matches: "Looked up matches",
+  view_matches: "Showed the pairs",
   reset_pin: "Reset PIN",
   run_draw: "Ran the draw",
   remove_person: "Removed",
@@ -132,7 +132,7 @@ export function Admin() {
               {e?.exchange_at ? ` Exchange day ${shortDay(e.exchange_at)}.` : " Exchange day not set yet."}
             </p>
           </div>
-          <span className="rounded-xl bg-ink px-3.5 py-2 text-[13px] font-extrabold text-bg">Matches stay hidden. Every lookup is logged.</span>
+          <span className="rounded-xl bg-ink px-3.5 py-2 text-[13px] font-extrabold text-bg">Pairs stay hidden. Every look is logged.</span>
         </div>
 
         {toast && (
@@ -464,63 +464,35 @@ function Pairs({ data, busy, run }: { data: AdminOverview; busy: boolean; run: R
 }
 
 function Matches({ drawn, onViewed }: { drawn: boolean; onViewed: () => Promise<void> }) {
-  const [step, setStep] = useState<"closed" | "reason" | "open">("closed");
-  const [reason, setReason] = useState("");
-  const [rows, setRows] = useState<Awaited<ReturnType<typeof api.admin.viewMatches>>>([]);
+  const [rows, setRows] = useState<Awaited<ReturnType<typeof api.admin.viewMatches>> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  const show = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      setRows(await api.admin.viewMatches());
+      await onViewed();
+    } catch (e) {
+      setError(friendlyError(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
-    <Section title="Matches" className="flex-[3_1_460px]">
+    <Section title="Pairs" className="flex-[3_1_460px]">
       {!drawn ? (
         <span className="text-[13px] text-muted">Nothing to see before the draw.</span>
-      ) : step === "closed" ? (
+      ) : rows === null ? (
         <>
-          <span className="text-[13px] text-muted">Only to fix a problem, like a lost PIN or a broken box. Every look is logged with your reason, and the log is on this page.</span>
-          <button className={smallBtn} onClick={() => setStep("reason")}>
-            Look up matches…
+          <span className="text-[13px] text-muted">Hidden so you don&rsquo;t spoil your own fun. Only to fix a problem. Every time you show them, it&rsquo;s logged on this page.</span>
+          {error && <span className="text-[13px] font-bold text-[#C40F2B]">{error}</span>}
+          <button className={smallBtn} disabled={busy} onClick={() => void show()}>
+            {busy ? "One moment…" : "Show pairs (spoils your fun)"}
           </button>
         </>
-      ) : step === "reason" ? (
-        <form
-          className="mk-rise flex flex-col gap-2"
-          onSubmit={async (ev) => {
-            ev.preventDefault();
-            setBusy(true);
-            setError(null);
-            try {
-              setRows(await api.admin.viewMatches(reason.trim()));
-              setStep("open");
-              setReason("");
-              await onViewed();
-            } catch (e) {
-              setError(friendlyError(e));
-            } finally {
-              setBusy(false);
-            }
-          }}
-        >
-          <label className="flex flex-col gap-1 text-[13px] font-extrabold">
-            Why do you need to look? (saved to the log)
-            <textarea
-              value={reason}
-              onChange={(ev) => setReason(ev.target.value)}
-              rows={2}
-              maxLength={200}
-              placeholder="e.g. Dan says his box shows the wrong name"
-              className={`${field} py-2`}
-            />
-          </label>
-          {error && <span className="text-[13px] font-bold text-[#C40F2B]">{error}</span>}
-          <div className="flex gap-2">
-            <button type="submit" disabled={busy || reason.trim().length < 5} className="min-h-11 flex-1 rounded-full border-0 bg-ink font-extrabold text-bg disabled:opacity-50">
-              Log it and show matches
-            </button>
-            <button type="button" className={smallBtn} onClick={() => setStep("closed")}>
-              Cancel
-            </button>
-          </div>
-        </form>
       ) : (
         <>
           <div className="overflow-x-auto">
@@ -538,21 +510,15 @@ function Matches({ drawn, onViewed }: { drawn: boolean; onViewed: () => Promise<
                   <tr key={r.santa} className="border-t border-[#FFE0EA]">
                     <td className="px-1.5 py-2 font-extrabold">{r.santa}</td>
                     <td className="px-1.5 py-2 font-extrabold">{r.person}</td>
-                    <td className="px-1.5 py-2 text-muted">{r.box_opened ? "Opened" : "—"}</td>
-                    <td className="px-1.5 py-2 text-muted">{r.bought ? "Yes" : "—"}</td>
+                    <td className="px-1.5 py-2 text-muted">{r.box_opened ? "Opened" : "Not yet"}</td>
+                    <td className="px-1.5 py-2 text-muted">{r.bought ? "Yes" : "Not yet"}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <button
-            className={smallBtn}
-            onClick={() => {
-              setRows([]);
-              setStep("closed");
-            }}
-          >
-            Hide matches
+          <button className={smallBtn} onClick={() => setRows(null)}>
+            Hide pairs
           </button>
         </>
       )}

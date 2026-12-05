@@ -121,8 +121,8 @@ export const api = {
     addExclusion: (a: string, b: string, note?: string) => call<void>("admin_add_exclusion", { p_token: tok(), p_a: a, p_b: b, p_note: note ?? null }),
     removeExclusion: (a: string, b: string) => call<void>("admin_remove_exclusion", { p_token: tok(), p_a: a, p_b: b }),
     runDraw: () => call<{ ok: true; people: number }>("admin_run_draw", { p_token: tok() }),
-    viewMatches: (reason: string) =>
-      call<{ santa: string; person: string; box_opened: boolean; bought: boolean }[]>("admin_view_matches", { p_token: tok(), p_reason: reason }),
+    /** "Show pairs (spoils your fun)". Logged on the server every time. */
+    viewMatches: () => call<{ santa: string; person: string; box_opened: boolean; bought: boolean }[]>("admin_view_matches", { p_token: tok() }),
     tvReveal: (step = 0) =>
       call<{ total: number; revealed: number; pairs: { santa: string; person: string; person_guessed: boolean; guessed_right: boolean }[] }>(
         "admin_tv_reveal", { p_token: tok(), p_step: step }),
