@@ -154,6 +154,16 @@ select t.ok(exists (select 1 from public.app_events where participant_id = t.pid
 select public.admin_delete_wishlist_item(t.tk('Tayyab'), t.pid('Kenji'), (select id from fixw));
 select t.ok(not exists (select 1 from public.wishlist_items where id = (select id from fixw)), 'organizer removed it');
 select t.ok((select count(*) from public.admin_audit where action in ('unlock', 'edit_wishlist')) >= 4, 'fixes logged');
+\echo '6c. tour access: organizer grants it, get_me says so, logged'
+select t.fails($$ select public.admin_set_tour(t.tk('Haruka'), t.pid('Kenji'), true) $$, 'not_admin');
+select t.ok(not (public.get_me(t.tk('Kenji'))->>'can_tour')::boolean, 'no tour by default');
+select t.ok((public.get_me(t.tk('Tayyab'))->>'can_tour')::boolean, 'admin can always tour');
+select public.admin_set_tour(t.tk('Tayyab'), t.pid('Kenji'), true);
+select t.ok((public.get_me(t.tk('Kenji'))->>'can_tour')::boolean, 'Kenji can tour');
+select t.ok((public.admin_person(t.tk('Tayyab'), t.pid('Kenji'))->'person'->>'can_tour')::boolean, 'drawer shows tour access');
+select public.admin_set_tour(t.tk('Tayyab'), t.pid('Kenji'), false);
+select t.ok(not (public.get_me(t.tk('Kenji'))->>'can_tour')::boolean, 'tour removed');
+select t.ok((select count(*) from public.admin_audit where action in ('tour_on','tour_off')) = 2, 'tour changes logged');
 \echo '7. the draw'
 create temp table nudges_before as select count(*) n from public.nudges;
 select t.ok((public.admin_run_draw(t.tk('Tayyab'))->>'people')::int = 12, 'draw ran');

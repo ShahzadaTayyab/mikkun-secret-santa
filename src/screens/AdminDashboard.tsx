@@ -305,11 +305,14 @@ export function PersonDrawer({ id, data, run, busy, meId, onClose }: {
   const [p, setP] = useState<AdminPerson | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [allActivity, setAllActivity] = useState(false);
+  const [tourOn, setTourOn] = useState(false);
   const drawn = Boolean(data.event.drawn_at);
 
   const load = useCallback(async () => {
     try {
-      setP(await api.admin.person(id));
+      const d = await api.admin.person(id);
+      setP(d);
+      setTourOn(Boolean(d.person.can_tour));
       setErr(null);
     } catch (e) {
       setErr(friendlyError(e));
@@ -393,6 +396,11 @@ export function PersonDrawer({ id, data, run, busy, meId, onClose }: {
                       window.confirm(`Reset ${person!.first_name}'s PIN? They pick their name again and set a new one. Nothing else is lost.`) &&
                       void fix(() => api.admin.resetPin(id), `${person!.first_name} can set a new PIN now. Tell them right away.`)
                     }>Reset PIN</button>
+                  )}
+                  {isStaging && (
+                    <button className={smallBtn} disabled={busy} onClick={() =>
+                      void fix(() => api.admin.setTour(id, !tourOn), tourOn ? `${person!.first_name} can't tour anymore` : `${person!.first_name} can tour now. Tell them to log in on staging.`).then((ok) => ok && setTourOn(!tourOn))
+                    }>{tourOn ? "Remove tour access" : "Give tour access"}</button>
                   )}
                   {person!.locked_until && (
                     <button className={smallBtn} disabled={busy} onClick={() => void fix(() => api.admin.unlock(id), `Unlocked ${person!.first_name}`)}>Unlock</button>

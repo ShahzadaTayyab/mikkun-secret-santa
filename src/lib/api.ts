@@ -46,7 +46,7 @@ export type PublicState = {
   exchange_at: string | null; drawn: boolean; server_now: string; roster: RosterEntry[];
 };
 export type Me = {
-  id: string; first_name: string; is_admin: boolean; step: Step; wishlist_count: number; stage: Stage;
+  id: string; first_name: string; is_admin: boolean; can_tour?: boolean; step: Step; wishlist_count: number; stage: Stage;
   budget_yen: number; registration_at: string | null; draw_at: string | null; exchange_at: string | null;
   drawn: boolean; box_opened: boolean; bought: boolean; on_board: boolean; server_now: string;
 };
@@ -62,7 +62,7 @@ export type BackupFile = { about: string; app: string; format: number; exported_
 type Ev = { at: string };
 type Device = { device: string | null; os: string | null; browser: string | null };
 export type AdminPerson = {
-  person: { id: string; first_name: string; is_admin: boolean; step: Step; created_at: string; joined_at: string | null; has_pin: boolean; locked_until: string | null; failed_pins: number };
+  person: { id: string; first_name: string; is_admin: boolean; can_tour?: boolean; step: Step; created_at: string; joined_at: string | null; has_pin: boolean; locked_until: string | null; failed_pins: number };
   wishlist: WishItem[];
   wishlist_history: (Ev & { kind: "wishlist_add" | "wishlist_edit" | "wishlist_delete"; old?: { title: string; price_yen: number } | null; new?: { title: string; price_yen: number } | null })[];
   nudge: { target: string; weight: number } | null;
@@ -151,6 +151,7 @@ export const api = {
     health: () => call<AdminHealth>("admin_health", { p_token: tok() }),
     dryRun: () => call<DryRun>("admin_dry_run", { p_token: tok() }),
     unlock: (id: string) => call<void>("admin_unlock", { p_token: tok(), p_participant_id: id }),
+    setTour: (id: string, on: boolean) => call<void>("admin_set_tour", { p_token: tok(), p_participant_id: id, p_on: on }),
     skipDeal: (id: string) => call<void>("admin_skip_deal", { p_token: tok(), p_participant_id: id }),
     saveWishFor: (personId: string, item: { id?: string | null; title: string; price_yen: number }) =>
       call<WishItem>("admin_save_wishlist_item", { p_token: tok(), p_participant_id: personId, p_id: item.id ?? null, p_title: item.title, p_price_yen: item.price_yen }),

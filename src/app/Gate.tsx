@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from "react";
 import { Navigate, Outlet, useLocation } from "react-router";
+import { TourBar } from "../components/TourBar";
 import { MikkunMessage } from "../components/ui";
 import { isStaging } from "../lib/build";
 import { logView } from "../lib/report";
@@ -21,6 +22,7 @@ export function Root() {
       {isStaging && <StagingBanner />}
       <ViewLogger />
       <Outlet />
+      <TourBar />
     </SessionProvider>
   );
 }

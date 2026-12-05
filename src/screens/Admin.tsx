@@ -572,7 +572,6 @@ function Settings({ data, busy, run }: { data: AdminOverview; busy: boolean; run
   const [reg, setReg] = useState(toJstInput(e.registration_at));
   const [draw, setDraw] = useState(toJstInput(e.draw_at));
   const [exch, setExch] = useState(toJstInput(e.exchange_at));
-  const [code, setCode] = useState("");
 
   return (
     <Section title="Settings" className="flex-[3_1_460px]">
@@ -580,19 +579,16 @@ function Settings({ data, busy, run }: { data: AdminOverview; busy: boolean; run
         className="grid grid-cols-1 gap-3 sm:grid-cols-2"
         onSubmit={async (ev) => {
           ev.preventDefault();
-          if (code.trim() && !window.confirm("Change the invite code? Everyone (you too, on other phones) will need the new code to get in.")) return;
-          const ok = await run(
+          await run(
             () =>
               api.admin.updateEvent({
                 budget_yen: e.drawn_at ? undefined : Number(budget) || undefined,
                 registration_at: fromJstInput(reg),
                 draw_at: fromJstInput(draw),
                 exchange_at: fromJstInput(exch),
-                invite_code: code.trim() || undefined,
               }),
-            code.trim() ? "Saved. Post the new invite code in the group chat." : "Saved",
+            "Saved",
           );
-          if (ok) setCode("");
         }}
       >
         <Field label="Budget per item (¥)">
@@ -607,8 +603,8 @@ function Settings({ data, busy, run }: { data: AdminOverview; busy: boolean; run
         <Field label="Exchange day (Japan time)">
           <input type="datetime-local" value={exch} onChange={(ev) => setExch(ev.target.value)} className={field} />
         </Field>
-        <Field label={`New invite code ${e.invite_set ? "(leave empty to keep the current one)" : ""}`}>
-          <input value={code} onChange={(ev) => setCode(ev.target.value)} name="mk-new-invite" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} data-1p-ignore data-lpignore="true" placeholder="8+ letters or numbers" className={field} />
+        <Field label="Invite code">
+          <span className="flex min-h-11 items-center text-[13px] text-muted">Set once and locked (no changes from here). It stays the same for the whole game.</span>
         </Field>
         <div className="flex items-end">
           <button type="submit" disabled={busy} className="min-h-11 w-full rounded-full border-0 bg-mikan font-heading text-[16px] font-bold text-ink shadow-[0_4px_0_#E8590C] disabled:opacity-60">
