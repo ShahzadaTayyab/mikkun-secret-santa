@@ -28,9 +28,9 @@ function OgCard() {
         <span className="font-heading text-[40px] font-semibold text-muted">Mikkun&rsquo;s</span>
         <span className="font-heading text-[92px] font-bold leading-[0.95]">Secret Santa</span>
         <span className="mt-2 w-max rounded-full bg-strawberry px-7 py-3 font-heading text-[44px] font-bold text-white shadow-[0_7px_0_#C9284F]">
-          Registration is OPEN!
+          Coming soon~
         </span>
-        <span className="mt-3 text-[32px] font-extrabold">Join in 2 minutes · ¥3,000 gifts</span>
+        <span className="mt-3 text-[32px] font-extrabold">¥3,000 gifts · one big loop</span>
         <span className="text-[28px] text-muted">Then tap Mikkun 5 times… if you dare</span>
       </div>
     </div>

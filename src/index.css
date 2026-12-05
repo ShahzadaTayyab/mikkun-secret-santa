@@ -78,3 +78,8 @@ button { font-family: inherit; }
 @keyframes mk-fade-swap { from { opacity: 0; transform: translateY(4px); } to { opacity: .6; transform: none; } }
 .mk-fade-swap { animation: mk-fade-swap .5s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .mk-fade-swap { animation: none; } }
+
+/* Teaser tantrum: a soft red glow pulsing at the screen edges. */
+@keyframes mk-rage-glow { 0%,100% { box-shadow: inset 0 0 60px 10px rgba(255,45,85,.25) } 50% { box-shadow: inset 0 0 90px 24px rgba(255,45,85,.45) } }
+.mk-rage-glow { animation: mk-rage-glow .5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .mk-rage-glow { animation: none; box-shadow: inset 0 0 60px 10px rgba(255,45,85,.3) } .mk-tremble { animation: none } }

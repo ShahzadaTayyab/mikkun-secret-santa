@@ -369,6 +369,33 @@ export function MikkunArt({ v, uid, label, className }: Props) {
             <Anim attributeName="opacity" values="1;0.2;1" dur="0.3s" repeatCount="indefinite" />
           </path>
         </g>
+        {/* angry (Dec 5, not in Mikkun.dc.html): puffed cheeks, glare, angry brows, pout, anger mark, steam */}
+        <g display={v.dAngry}>
+          <ellipse cx="57" cy="131" rx="15" ry="10" fill="#FF2D55" opacity="0.5">
+            <Anim attributeName="opacity" values="0.4;0.65;0.4" dur="0.9s" repeatCount="indefinite" />
+          </ellipse>
+          <ellipse cx="143" cy="131" rx="15" ry="10" fill="#FF2D55" opacity="0.5">
+            <Anim attributeName="opacity" values="0.4;0.65;0.4" dur="0.9s" repeatCount="indefinite" />
+          </ellipse>
+          <ellipse cx="77" cy="111" rx="10" ry="11" fill={`url(#${uid("mk-eye")})`} />
+          <ellipse cx="123" cy="111" rx="10" ry="11" fill={`url(#${uid("mk-eye")})`} />
+          <circle cx="80" cy="107" r="3" fill="#FFFFFF" />
+          <circle cx="126" cy="107" r="3" fill="#FFFFFF" />
+          <path d="M60 92 L90 103 M140 92 L110 103" stroke="#3A2117" style={{ strokeWidth: "5.5", strokeLinecap: "round" }} />
+          <path d="M89 139 Q94 132 100 137 Q106 132 111 139" fill="none" stroke="#7A1E1E" style={{ strokeWidth: "3.2", strokeLinecap: "round", strokeLinejoin: "round" }} />
+          <g transform="translate(152 56)">
+            <path d="M-11 -3 Q-4 -4 -3 -11 M3 -11 Q4 -4 11 -3 M11 3 Q4 4 3 11 M-3 11 Q-4 4 -11 3" fill="none" stroke="#FF2D55" style={{ strokeWidth: "3.6", strokeLinecap: "round" }} />
+            <Anim attributeName="opacity" values="1;0.35;1" dur="0.7s" repeatCount="indefinite" />
+          </g>
+          <circle cx="40" cy="70" r="7" fill="#FFFFFF" opacity="0.85">
+            <Anim attributeName="cy" values="72;46" dur="1.1s" repeatCount="indefinite" />
+            <Anim attributeName="opacity" values="0.9;0" dur="1.1s" repeatCount="indefinite" />
+          </circle>
+          <circle cx="30" cy="80" r="5" fill="#FFFFFF" opacity="0.85">
+            <Anim attributeName="cy" values="82;58" dur="1.1s" begin="0.5s" repeatCount="indefinite" />
+            <Anim attributeName="opacity" values="0.9;0" dur="1.1s" begin="0.5s" repeatCount="indefinite" />
+          </circle>
+        </g>
         <g display={v.dWhy}>
           <circle cx="76" cy="108" r="14" fill="#FFFFFF" stroke="#3A2117" style={{ strokeWidth: "2.5" }} />
           <circle cx="124" cy="108" r="14" fill="#FFFFFF" stroke="#3A2117" style={{ strokeWidth: "2.5" }} />

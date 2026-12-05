@@ -1,6 +1,7 @@
 // Port of renderVals() from design/screens/Mikkun.dc.html. Keep in sync with the design.
 
-export const MIKKUN_MOODS = ["cute", "naughty", "strain", "teary", "sus", "crack", "evil", "why", "sorry", "sleep"] as const;
+// "angry" (Dec 5) is not in Mikkun.dc.html: re-add it after running `npm run port:mikkun`.
+export const MIKKUN_MOODS = ["cute", "naughty", "strain", "teary", "sus", "crack", "evil", "why", "sorry", "sleep", "angry"] as const;
 export type MikkunMood = (typeof MIKKUN_MOODS)[number];
 export type MikkunOutfit = "suit" | "suitScarf" | "none";
 export type MikkunHat = "on" | "off";
@@ -17,6 +18,7 @@ const ANIMS: Record<MikkunMood, [string, string, string]> = {
   why: ["rotate", "-10 100 184; 10 100 184; -10 100 184", "0.8s"],
   sorry: ["rotate", "0 100 188; 12 100 188; 0 100 188", "1.8s"],
   sleep: ["translate", "0 0; 0 3; 0 0", "3s"],
+  angry: ["translate", "0 0; 0 -7; 0 0; -2 -4; 2 -4; 0 0", "0.45s"],
 };
 
 export const MIKKUN_LABELS: Record<MikkunMood, string> = {
@@ -30,6 +32,7 @@ export const MIKKUN_LABELS: Record<MikkunMood, string> = {
   why: "Mikkun asking why",
   sorry: "Mikkun apologizing",
   sleep: "Mikkun asleep",
+  angry: "Mikkun, puffed up and angry",
 };
 
 export function mikkunVals(mood: MikkunMood, outfit: MikkunOutfit, hat: MikkunHat, hair: MikkunHair) {
@@ -74,7 +77,7 @@ export function mikkunVals(mood: MikkunMood, outfit: MikkunOutfit, hat: MikkunHa
           : "0 152 118; 0 152 118",
     waveDur: m === "strain" ? "0.66s" : "0.9s",
     dStrain: show("strain"),
-    leafTf: m === "sus" || m === "sorry" || crack ? "rotate(38 136 46)" : "rotate(0 136 46)",
+    leafTf: m === "sus" || m === "sorry" || m === "angry" || crack ? "rotate(38 136 46)" : "rotate(0 136 46)",
     dCheeks: ["cute", "naughty", "teary", "sorry", "why", "sleep"].includes(m) ? "inline" : "none",
     dNaughty: show("naughty"),
     dCrackLines: evil || crack ? "inline" : "none",
@@ -86,6 +89,7 @@ export function mikkunVals(mood: MikkunMood, outfit: MikkunOutfit, hat: MikkunHa
     dWhy: show("why"),
     dSorry: show("sorry"),
     dSleep: show("sleep"),
+    dAngry: show("angry"),
   };
 }
 
