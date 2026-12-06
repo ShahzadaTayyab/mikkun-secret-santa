@@ -32,6 +32,9 @@ On your first commit, copy the "Rules" section at the bottom into a root `CLAUDE
 
 **Steps 8 and 10 (Dec 5, original session):** `DealSoon`, `WaitingSoon` and `BoxSoon` are gone; `ComingSoon.tsx` is deleted. See the step 8 and 10 notes below.
 
+- **Dec 6, from production data:** people stopped at the wishlist (I'm done sat below the fold on small iPhones) and nobody finished a deal round. Fixes: I'm done pinned to the bottom and pulsing at 3 wishes; the deal has no Skip for players (organizer skip stays in the drawer) and needs 2 rounds, round 2 starting by itself on the other branch (`finish_deal_run` marks done at 2 runs, migration 17); Mikkun's nudge popup (`src/components/NudgePopup.tsx`) shows each player their next step once per app open with one button there (3+ wishes goes straight to the deal); the Add to Home Screen popup now waits until the deal is done; Santa HQ has a LINE reminder card and home-screen stats (`admin_install_stats`). Tayyab can't post reminders in LINE himself, so the in-app nudge is the main reminder.
+- **Open problem (Tayyab, Dec 6): wishlists are too exact.** People search Amazon and paste the exact title and price, so the Santa just buys it and there's no surprise. Options discussed: A) ask for hints not products, drop the Amazon button for players, Mikkun pushes back on pasted-looking wishes; B) with the hint mission, Mikkun (Gemini) rewrites wishes into vague hints for the Santa; C) the Santa sees only some wishes. Not decided yet.
+
 **Placeholders (historical, before Dec 5) in `src/screens/ComingSoon.tsx`:** `DealSoon` (step 4), `WaitingSoon` and `BoxSoon` (step 5). Until the deal ships, nobody can finish it, so the draw stays blocked.
 
 **Not set up yet:**
