@@ -297,10 +297,18 @@ export function Wishlist() {
       )}
       {!error && ok && <MikkunSays className="mk-rise" mood="cute" size={84} title="Sugoi! That fits." sub="Tap Add and it's on your list." />}
       {!error && isFull && !locked && <MikkunSays className="mk-rise" mood="naughty" size={84} title="5 things. Perfect." sub="Your Santa has options now." />}
+      {/* Dec 6: people stopped at 3 wishes and never tapped I'm done, so they never met the deal. */}
+      {!error && !locked && !isFull && list.length >= 3 && me?.step !== "wishlist" && me?.step !== "deal_done" && (
+        <MikkunSays className="mk-rise" mood="naughty" size={84} title="Psst… you're ready!" sub="Tap I'm done below. Mikkun has a secret for you~" />
+      )}
 
+      {/* Dec 6: pinned to the bottom of the screen. On small iPhones it used to sit below the
+          fold, people missed it and never reached the secret deal. */}
+      {!locked && <div aria-hidden="true" className="h-[96px] shrink-0" />}
       {!locked && (
+        <div className="fixed inset-x-0 bottom-0 z-[40] flex justify-center bg-gradient-to-t from-bg via-bg/95 to-transparent px-5 pb-[max(14px,env(safe-area-inset-bottom))] pt-5">
         <PillButton
-          className="mt-auto font-heading text-[20px]"
+          className={`w-full max-w-[390px] font-heading text-[20px] ${list.length >= 3 && !pending && me?.step !== "deal_done" ? "mk-ready-pulse" : ""}`}
           disabled={list.length < 3 || pending}
           busy={busyDone}
           onClick={done}
@@ -308,6 +316,7 @@ export function Wishlist() {
         >
           I&rsquo;m done
         </PillButton>
+        </div>
       )}
       {locked && (
         <div className="mt-auto flex justify-center">

@@ -119,6 +119,7 @@ select t.fails($$ select public.finish_deal_run(t.tk('Mei'), 'pick', null) $$, '
 select t.fails($$ select public.finish_deal_run(t.tk('Mei'), 'hate', t.pid('Mei')) $$, 'bad_target');
 select public.finish_deal_run(t.tk('Mei'), 'hate', t.pid('Dan'), '["open","random","tempt:Dan","no","sure","no","hate","maybe","amends"]', now() - interval '2 minutes');
 select t.ok((select weight from public.nudges where giver_id = t.pid('Mei')) = 2, 'hate run: nudge 2');
+select t.ok((select step from public.participants where first_name = 'Mei') <> 'deal_done', 'one round is not enough: the deal needs 2');
 select public.finish_deal_run(t.tk('Mei'), 'pick', t.pid('Yuki'), '["open","pickList","pick:Yuki"]', now() + interval '1 hour');   -- replay replaces
 select t.ok((select count(*) from public.nudges where giver_id = t.pid('Mei')) = 1, 'one nudge per giver');
 select t.ok((select weight = 0.5 and target_id = t.pid('Yuki') from public.nudges where giver_id = t.pid('Mei')), 'pick run: nudge 0.5 on the latest target');
@@ -126,7 +127,7 @@ select t.ok((select count(*) from public.deal_runs where first_name = 'Mei') = 2
 select t.ok((select outcome = 'hate' and target_name = 'Dan' and jsonb_array_length(path) = 9 and started_at is not null
                from public.deal_runs where first_name = 'Mei' order by id limit 1), 'run keeps outcome, target, path, start time');
 select t.ok((select started_at is null from public.deal_runs where first_name = 'Mei' order by id desc limit 1), 'a start time in the future is dropped');
-select t.ok((select step from public.participants where first_name = 'Mei') = 'deal_done', 'run finishes the deal');
+select t.ok((select step from public.participants where first_name = 'Mei') = 'deal_done', 'the second round finishes the deal');
 select public.finish_deal(t.tk(name)) from t.tok where name not in ('Mei', 'Omar');
 select t.ok(jsonb_array_length(public.admin_overview(t.tk('Tayyab'))->'blockers') = 1, 'Omar blocks the draw');
 select t.ok(public.admin_overview(t.tk('Tayyab'))->'blockers'->0->>'first_name' = 'Omar', 'blocker is named');
@@ -176,6 +177,10 @@ select t.ok((public.admin_person(t.tk('Tayyab'), t.pid('Kenji'))->'person'->>'ca
 select public.admin_set_tour(t.tk('Tayyab'), t.pid('Kenji'), false);
 select t.ok(not (public.get_me(t.tk('Kenji'))->>'can_tour')::boolean, 'tour removed');
 select t.ok((select count(*) from public.admin_audit where action in ('tour_on','tour_off')) = 2, 'tour changes logged');
+\echo '6d. install stats: organizer only, from logged screen views'
+select public.log_view(t.tk('Kenji'), 'app:home-screen');
+select t.fails($$ select public.admin_install_stats(t.tk('Haruka')) $$, 'not_admin');
+select t.ok(public.admin_install_stats(t.tk('Tayyab'))->'home_screen' ? 'Kenji', 'Kenji has the app on his home screen');
 \echo '7. the draw'
 create temp table nudges_before as select count(*) n from public.nudges;
 select t.ok((public.admin_run_draw(t.tk('Tayyab'))->>'people')::int = 12, 'draw ran');

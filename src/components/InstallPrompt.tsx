@@ -4,6 +4,7 @@ import { useSession } from "../app/sessionContext";
 import { isStaging } from "../lib/build";
 import { isInAppBrowser } from "../lib/device";
 import { install, isIosSafari, isStandalone } from "../lib/install";
+import { logView } from "../lib/report";
 import { Mikkun } from "./mikkun";
 
 // "Put Mikkun on your home screen" popup. Shows once someone has joined, a few seconds
@@ -36,6 +37,10 @@ export function InstallPrompt() {
   const [canPrompt, setCanPrompt] = useState(install.canPrompt());
 
   useEffect(() => install.onChange(() => setCanPrompt(install.canPrompt())), []);
+  // So the organizer can see who has Mikkun on their home screen (Santa HQ).
+  useEffect(() => {
+    if (me && isStandalone()) logView("app:home-screen");
+  }, [me]);
 
   const quietPage = pathname.startsWith("/admin") || pathname.startsWith("/dev") || pathname === "/join" || pathname === "/draw";
   const kind: "android" | "ios" | "inapp" | null = isStandalone()
@@ -53,7 +58,10 @@ export function InstallPrompt() {
       setShow(false);
       return;
     }
-    const t = window.setTimeout(() => setShow(true), 2500);
+    const t = window.setTimeout(() => {
+      setShow(true);
+      logView("app:install-popup-" + kind);
+    }, 2500);
     return () => window.clearTimeout(t);
   }, [me, quietPage, kind]);
 
@@ -77,7 +85,7 @@ export function InstallPrompt() {
         {kind === "android" && (
           <button
             onClick={async () => {
-              await install.prompt();
+              if (await install.prompt()) logView("app:installed");
               snooze();
               setShow(false);
             }}

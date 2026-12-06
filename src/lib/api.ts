@@ -171,6 +171,7 @@ export const api = {
     health: () => call<AdminHealth>("admin_health", { p_token: tok() }),
     progress: () => call<AdminProgress>("admin_progress", { p_token: tok() }),
     dryRun: () => call<DryRun>("admin_dry_run", { p_token: tok() }),
+    installStats: () => call<{ home_screen: string[]; saw_popup: string[] }>("admin_install_stats", { p_token: tok() }),
     unlock: (id: string) => call<void>("admin_unlock", { p_token: tok(), p_participant_id: id }),
     setTour: (id: string, on: boolean) => call<void>("admin_set_tour", { p_token: tok(), p_participant_id: id, p_on: on }),
     skipDeal: (id: string) => call<void>("admin_skip_deal", { p_token: tok(), p_participant_id: id }),

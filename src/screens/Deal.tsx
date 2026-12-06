@@ -55,6 +55,11 @@ export function Deal() {
   const [end, setEnd] = useState<[string, string]>(["", ""]);
   const [save, setSave] = useState<SaveState>("idle");
   const [saveError, setSaveError] = useState<string | null>(null);
+  // Dec 6 (Tayyab): no Skip for players, and at least 2 rounds. Round 2 starts by itself on
+  // the branch round 1 didn't take ("let me pick" then "what about…?", or the other way).
+  const [round, setRound] = useState(1);
+  const [firstBranch, setFirstBranch] = useState<"pick" | "random" | null>(null);
+  const round2Timer = useRef<number | undefined>(undefined);
 
   const path = useRef<string[]>(["open"]);
   const startedAt = useRef(new Date().toISOString());
@@ -142,9 +147,18 @@ export function Deal() {
     [],
   );
 
-  const restart = () => {
+  const tempt = (p: Person, nextUsed: string[], n: number) => {
+    setPerson(p);
+    setUsed(nextUsed);
+    setTried(n);
+    go("tempt");
+    mark("tempt:" + p.name);
+  };
+
+  const reset = () => {
     window.clearInterval(rigTimer.current);
     window.clearTimeout(later.current);
+    window.clearTimeout(round2Timer.current);
     afterFlip.current = null;
     flip.reset();
     path.current = ["open"];
@@ -158,30 +172,45 @@ export function Deal() {
     setSave("idle");
     setSaveError(null);
   };
-
-  const skip = () => {
-    afterFlip.current = null;
-    flip.reset();
-    mark("skip");
-    result.current = { outcome: "skip", target: null };
-    finish("Okay okay. Mata ne~", SEE_YOU);
+  /** Play again (after round 2): a fresh round from the start. */
+  const restart = () => {
+    reset();
+    setRound((r) => r + 1);
+  };
+  /** Round 2: straight into the branch round 1 didn't take. */
+  const startRound2 = () => {
+    reset();
+    setRound(2);
+    mark("round2");
+    if (firstBranch === "random") {
+      path.current = ["open", "round2", "pickList"];
+      setStep("pickList");
+    } else {
+      path.current = ["open", "round2", "random"];
+      const p = pickRandom([]);
+      if (!p) return finish("Fine, fine. Fully random it is…", "Probably.");
+      tempt(p, [p.id], 1);
+    }
   };
 
-  const tempt = (p: Person, nextUsed: string[], n: number) => {
-    setPerson(p);
-    setUsed(nextUsed);
-    setTried(n);
-    go("tempt");
-    mark("tempt:" + p.name);
-  };
+  // Round 1 saved: Mikkun starts round 2 by himself after a moment.
+  useEffect(() => {
+    if (step !== "end" || round !== 1 || save !== "saved") return;
+    round2Timer.current = window.setTimeout(() => startRound2(), 3500);
+    return () => window.clearTimeout(round2Timer.current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, round, save]);
+
 
   const a = {
     choosePick: () => {
       unlockAudio();
+      if (round === 1) setFirstBranch("pick");
       go("pickList");
     },
     chooseRandom: () => {
       unlockAudio();
+      if (round === 1) setFirstBranch("random");
       mark("random");
       const p = pickRandom([]);
       if (!p) return finish("Fine, fine. Fully random it is…", "Probably.");
@@ -276,10 +305,8 @@ export function Deal() {
           Mikkun&rsquo;s secret deal
         </span>
         <div className="flex items-center gap-1">
-          {step !== "end" && (
-            <button onClick={skip} className="min-h-11 border-0 bg-transparent px-1.5 text-[13px] font-extrabold underline" style={{ color: "inherit" }}>
-              Skip
-            </button>
+          {round > 1 && step !== "end" && (
+            <span className="rounded-full bg-ink px-2.5 py-1 text-[11px] font-extrabold text-bg">Round {round}</span>
           )}
           <Menu dark={flip.scary} />
         </div>
@@ -307,7 +334,11 @@ export function Deal() {
 
       {showStep && step === "pickList" && (
         <Choices>
-          <Bubble sub="I won't tell. Pinky promise.">Who? Whisper it to me ♡</Bubble>
+          {round === 2 && firstBranch === "random" ? (
+            <Bubble sub="Round 2. I won't tell. Pinky promise.">Okay okay, random was boring. Now YOU pick. Who are you hoping for? ♡</Bubble>
+          ) : (
+            <Bubble sub="I won't tell. Pinky promise.">Who? Whisper it to me ♡</Bubble>
+          )}
           {others.length === 0 && <p className="m-0 text-center text-[14px] text-muted">Nobody else is here yet. Try again later~</p>}
           <div className="grid max-h-[40dvh] grid-cols-2 gap-2 overflow-y-auto">
             {others.map((p) => (
@@ -344,8 +375,8 @@ export function Deal() {
         <Choices>
           <div className="mk-rise flex items-start gap-2 rounded-[22px] border-2 border-line bg-white px-4 py-3.5">
             <div className="flex-1">
-              <div className="font-heading text-[24px] font-semibold">Hmm… what about {name}?</div>
-              <div className="text-[12px] text-muted">Think carefully.</div>
+              <div className="font-heading text-[24px] font-semibold">{round === 2 && tried === 1 ? `Wait wait… but what about ${name}?` : `Hmm… what about ${name}?`}</div>
+              <div className="text-[12px] text-muted">{round === 2 && tried === 1 ? "Round 2. Mikkun isn't done with you yet~" : "Think carefully."}</div>
             </div>
             <span className="text-[12px] font-extrabold text-muted">{tried} of 3</span>
           </div>
@@ -405,15 +436,21 @@ export function Deal() {
             <PillButton className="font-heading text-[20px]" bg="#FF4F7B" shadow="#D63462" sub={saveError ?? undefined} onClick={() => { const r = loadPending(pid); if (r) void send(r); }}>
               Not saved, tap to retry
             </PillButton>
+          ) : round === 1 ? (
+            <PillButton className="font-heading text-[20px]" busy={save === "saving"} disabled={save !== "saved"} sub="Mikkun isn't done with you yet~" onClick={startRound2}>
+              Round 2 →
+            </PillButton>
           ) : (
             <PillButton className="font-heading text-[20px]" busy={save === "saving"} disabled={save !== "saved"} onClick={() => navigate("/waiting")}>
               To the waiting room
             </PillButton>
           )}
           {saveError && save === "saved" && <p className="m-0 text-center text-[12px] text-muted">{saveError}</p>}
-          <button onClick={restart} className="min-h-12 rounded-full border-2 border-line bg-white text-[15px] font-extrabold text-ink">
-            Play again
-          </button>
+          {round > 1 && (
+            <button onClick={restart} className="min-h-12 rounded-full border-2 border-line bg-white text-[15px] font-extrabold text-ink">
+              Play again
+            </button>
+          )}
         </Choices>
       )}
 

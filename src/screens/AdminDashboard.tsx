@@ -93,6 +93,64 @@ export function useHealth() {
   return { health, fetchedAt, rtt, error, load };
 }
 
+/**
+ * LINE reminder (Dec 6): the team is all in one LINE group, so instead of push
+ * notifications the organizer copies a ready message that names who still has to do what.
+ */
+export function ReminderCard({ health }: { health: AdminHealth | null }) {
+  const [copied, setCopied] = useState(false);
+  const [installs, setInstalls] = useState<{ home_screen: string[]; saw_popup: string[] } | null>(null);
+  useEffect(() => {
+    api.admin.installStats().then(setInstalls).catch(() => setInstalls(null));
+  }, [health]);
+  if (!health) return null;
+  const players = health.activity;
+  const wishlist = players.filter((p) => p.wishlist_count < 3).map((p) => p.first_name);
+  const doneButton = players.filter((p) => p.wishlist_count >= 3 && p.step === "joined").map((p) => p.first_name);
+  const deal = players.filter((p) => p.step === "wishlist").map((p) => p.first_name);
+  const link = `${isStaging ? STAGING_URL : PRODUCTION_URL}/?openExternalBrowser=1`;
+  const lines = [
+    "Mikkun here 🍊 Quick reminder~",
+    wishlist.length ? `• Wishlist (add 3 or more, then tap "I'm done"): ${wishlist.join(", ")}` : "",
+    doneButton.length ? `• You have 3 wishes, just tap "I'm done": ${doneButton.join(", ")}` : "",
+    deal.length ? `• Mikkun's secret deal is waiting for you (2 rounds): ${deal.join(", ")}` : "",
+    `Open the app: ${link}`,
+    "Onegai~ the draw needs everyone!",
+  ].filter(Boolean);
+  const everyoneDone = !wishlist.length && !doneButton.length && !deal.length;
+  const text = lines.join("\n");
+  return (
+    <Section title="LINE reminder">
+      {everyoneDone ? (
+        <span className="text-[13px] text-muted">Everyone has finished the wishlist and the deal. Sugoi!</span>
+      ) : (
+        <>
+          <pre className="m-0 whitespace-pre-wrap break-words rounded-xl bg-[#FFF6F9] p-3 font-body text-[13px] text-ink">{text}</pre>
+          <button
+            className={smallBtn}
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(text);
+                setCopied(true);
+                window.setTimeout(() => setCopied(false), 2500);
+              } catch {
+                window.prompt("Copy this:", text);
+              }
+            }}
+          >
+            {copied ? "Copied! Paste it in LINE" : "Copy for LINE"}
+          </button>
+        </>
+      )}
+      {installs && (
+        <span className="text-[12px] text-muted">
+          On their home screen: {installs.home_screen.length ? installs.home_screen.join(", ") : "nobody yet"}. Saw the install popup: {installs.saw_popup.length}.
+        </span>
+      )}
+    </Section>
+  );
+}
+
 export function NeedsAttention({ health, onOpen }: { health: AdminHealth | null; onOpen: (id: string) => void }) {
   if (!health) return null;
   const stuck = health.activity.filter((p) => p.stuck.length > 0);

@@ -117,3 +117,8 @@ button { font-family: inherit; }
   .mk-tag { animation: mk-fade .3s both; }
 }
 
+
+/* Wishlist: "I'm done" gently pulses once there are 3 wishes, so nobody misses the deal. */
+@keyframes mk-ready-pulse { 0%,100% { transform: scale(1) } 50% { transform: scale(1.035) } }
+.mk-ready-pulse { animation: mk-ready-pulse 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .mk-ready-pulse { animation: none } }
