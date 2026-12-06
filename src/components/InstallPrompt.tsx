@@ -54,7 +54,8 @@ export function InstallPrompt() {
           : null;
 
   useEffect(() => {
-    if (!me || quietPage || !kind || snoozed()) {
+    // Dec 6: only after the deal, so it never piles up with Mikkun's nudge.
+    if (!me || me.step !== "deal_done" || quietPage || !kind || snoozed()) {
       setShow(false);
       return;
     }
