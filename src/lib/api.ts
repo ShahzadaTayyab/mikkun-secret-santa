@@ -17,6 +17,10 @@ export class ApiError extends Error {
 
 // Routine answers that aren't worth an error report (an old session, a mistyped invite code).
 const ROUTINE = new Set(["not_logged_in", "bad_invite"]);
+// Background reads that poll and retry by themselves. iPhone Safari cuts them when the phone
+// locks or switches apps ("Load failed"); the person never sees it, so it isn't reported.
+const BACKGROUND = new Set(["get_public_state", "get_me", "log_view"]);
+const NETWORK_BLIP = /Load failed|Failed to fetch|NetworkError|network/i;
 
 async function call<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
   if (!supabase) throw new ApiError("not_configured");
@@ -30,7 +34,8 @@ async function call<T>(fn: string, args: Record<string, unknown> = {}): Promise<
   const { data, error } = res;
   if (error) {
     const code = error.message || "network_error";
-    if (!ROUTINE.has(code)) reportError(code, `${fn} failed: ${code}`, { fn, pg_code: error.code, details: error.details, hint: error.hint });
+    const blip = BACKGROUND.has(fn) && NETWORK_BLIP.test(code);
+    if (!ROUTINE.has(code) && !blip) reportError(code, `${fn} failed: ${code}`, { fn, pg_code: error.code, details: error.details, hint: error.hint });
     throw new ApiError(code);
   }
   connectionWorks();

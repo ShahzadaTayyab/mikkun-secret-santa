@@ -128,6 +128,13 @@ select t.ok((select outcome = 'hate' and target_name = 'Dan' and jsonb_array_len
                from public.deal_runs where first_name = 'Mei' order by id limit 1), 'run keeps outcome, target, path, start time');
 select t.ok((select started_at is null from public.deal_runs where first_name = 'Mei' order by id desc limit 1), 'a start time in the future is dropped');
 select t.ok((select step from public.participants where first_name = 'Mei') = 'deal_done', 'the second round finishes the deal');
+-- An old version's Skip button: saved, but doesn't count toward the 2 rounds.
+select public.finish_deal_run(t.tk('Omar'), 'skip', null, '["open","pickList","skip","end"]');
+select public.finish_deal_run(t.tk('Omar'), 'skip', null, '["open","random","tempt","skip","end"]');
+select t.ok((select step from public.participants where first_name = 'Omar') <> 'deal_done', 'two Skip-button runs are not 2 rounds');
+select t.ok((select count(*) from public.deal_runs where first_name = 'Omar') = 2, 'Skip-button runs are still saved');
+select t.ok((public.finish_deal_run(t.tk('Omar'), 'skip', null, '["open","random","tempt:Dan","no","why","stop","end"]')->>'runs')::int = 1, 'a fully random ending counts as a round');
+
 select public.finish_deal(t.tk(name)) from t.tok where name not in ('Mei', 'Omar');
 select t.ok(jsonb_array_length(public.admin_overview(t.tk('Tayyab'))->'blockers') = 1, 'Omar blocks the draw');
 select t.ok(public.admin_overview(t.tk('Tayyab'))->'blockers'->0->>'first_name' = 'Omar', 'blocker is named');
@@ -324,7 +331,8 @@ select t.ok(t.ev('pin_reset') = 1 and t.ev('new_pin') = 1, 'PIN reset and new PI
 select t.ok(t.ev('wishlist_add') >= 38 and t.ev('wishlist_done') = 12, 'wishlist adds and done logged');
 select t.ok((select detail->>'outcome' = 'pick' and detail->>'target' = 'Yuki' from public.app_events
               where kind = 'deal_finished' and first_name = 'Mei' order by id desc limit 1), 'deal outcome and target logged (latest run)');
-select t.ok(t.ev('deal_finished') = 13, 'every deal run logged, replays too');
+-- 13, plus Omar's 3 runs from the Skip-button test (all logged, even the ones that don't count).
+select t.ok(t.ev('deal_finished') = 16, 'every deal run logged, replays too');
 select t.ok(t.ev('box_opened') >= 1 and t.ev('hint_asked') >= 1 and t.ev('hint_answered') >= 1, 'box and hints logged');
 select t.ok(t.ev('guess') = 12 and t.ev('vote') = 12 and t.ev('board_add') >= 1, 'guesses, votes and board logged');
 -- Device info comes from the x-mikkun-client header. Other headers (like the IP) are never read.

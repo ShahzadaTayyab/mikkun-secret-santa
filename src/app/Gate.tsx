@@ -6,6 +6,7 @@ import { TourBar } from "../components/TourBar";
 import { MikkunMessage } from "../components/ui";
 import { isStaging } from "../lib/build";
 import { logView } from "../lib/report";
+import { reloadIfStale } from "../lib/update";
 import { SessionProvider } from "./SessionProvider";
 import { useSession } from "./sessionContext";
 
@@ -38,6 +39,9 @@ function ViewLogger() {
   useEffect(() => {
     if (me) logView(pathname);
   }, [pathname, me]);
+  useEffect(() => {
+    reloadIfStale();   // a newer version went live: load it on the next screen change
+  }, [pathname]);
   return null;
 }
 
