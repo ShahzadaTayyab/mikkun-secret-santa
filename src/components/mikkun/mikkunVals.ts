@@ -1,7 +1,7 @@
 // Port of renderVals() from design/screens/Mikkun.dc.html. Keep in sync with the design.
 
-// "angry" (Dec 5), "sob" and "boss" (Dec 11) are not in Mikkun.dc.html: re-add it after running `npm run port:mikkun`.
-export const MIKKUN_MOODS = ["cute", "naughty", "strain", "teary", "sus", "crack", "evil", "why", "sorry", "sleep", "angry", "sob", "boss"] as const;
+// "angry" (Dec 5), "sob" and "boss" (Dec 11), "shachiku" (Dec 12) are not in Mikkun.dc.html: re-add it after running `npm run port:mikkun`.
+export const MIKKUN_MOODS = ["cute", "naughty", "strain", "teary", "sus", "crack", "evil", "why", "sorry", "sleep", "angry", "sob", "boss", "shachiku"] as const;
 export type MikkunMood = (typeof MIKKUN_MOODS)[number];
 export type MikkunOutfit = "suit" | "suitScarf" | "none";
 export type MikkunHat = "on" | "off";
@@ -21,6 +21,7 @@ const ANIMS: Record<MikkunMood, [string, string, string]> = {
   angry: ["translate", "0 0; 0 -7; 0 0; -2 -4; 2 -4; 0 0", "0.45s"],
   sob: ["translate", "0 0; -2 2; 2 2; -2 0; 2 0; 0 0", "0.5s"],
   boss: ["rotate", "-4 100 184; 4 100 184; -4 100 184", "1.8s"],
+  shachiku: ["rotate", "-3 100 184; 2 100 184; -3 100 184", "3.2s"],
 };
 
 export const MIKKUN_LABELS: Record<MikkunMood, string> = {
@@ -37,6 +38,7 @@ export const MIKKUN_LABELS: Record<MikkunMood, string> = {
   angry: "Mikkun, puffed up and angry",
   sob: "Mikkun, sobbing with rivers of tears",
   boss: "Mikkun the boss, sunglasses up and a gold chain",
+  shachiku: "Mikkun the exhausted office worker, necktie on his head, energy drink in hand",
 };
 
 export function mikkunVals(mood: MikkunMood, outfit: MikkunOutfit, hat: MikkunHat, hair: MikkunHair) {
@@ -45,8 +47,9 @@ export function mikkunVals(mood: MikkunMood, outfit: MikkunOutfit, hat: MikkunHa
   const a = ANIMS[m];
   const evil = m === "evil";
   const crack = m === "crack";
-  const hatOff = hat === "off";
-  const dressed = outfit !== "none";
+  const office = m === "shachiku";   // black-company look: business suit, no Santa hat or beard
+  const hatOff = hat === "off" || office;
+  const dressed = outfit !== "none" && !office;
   return {
     mood: m,
     animType: a[0],
@@ -63,13 +66,13 @@ export function mikkunVals(mood: MikkunMood, outfit: MikkunOutfit, hat: MikkunHa
     beltFill: evil ? "#12060A" : "#3A2117",
     buckle: evil ? "#FF2D55" : "#FFD84D",
     trimFill: evil ? "#5E5560" : "#FFFFFF",
-    dScarf: !evil && outfit === "suitScarf" ? "inline" : "none",
-    dBeard: !evil && outfit === "suit" ? "inline" : "none",
+    dScarf: !evil && !office && outfit === "suitScarf" ? "inline" : "none",
+    dBeard: !evil && !office && outfit === "suit" ? "inline" : "none",
     dGloves: dressed ? "inline" : "none",
-    footFill: dressed ? "#2A1B14" : "#E0600F",
+    footFill: dressed || office ? "#2A1B14" : "#E0600F",
     footShine: dressed ? "#8A7A70" : "#FFB060",
-    armFill: dressed ? "#FFFFFF" : "#F27A1E",
-    armLine: dressed ? "#E6DDE8" : "#F27A1E",
+    armFill: office ? "#2B3550" : dressed ? "#FFFFFF" : "#F27A1E",
+    armLine: office ? "#1C2338" : dressed ? "#E6DDE8" : "#F27A1E",
     dLeaf: evil ? "none" : "inline",
     dArms: evil ? "none" : "inline",
     dFeet: evil ? "none" : "inline",
@@ -96,6 +99,7 @@ export function mikkunVals(mood: MikkunMood, outfit: MikkunOutfit, hat: MikkunHa
     dAngry: show("angry"),
     dSob: show("sob"),
     dBoss: show("boss"),
+    dShachiku: show("shachiku"),
   };
 }
 

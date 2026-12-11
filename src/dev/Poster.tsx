@@ -1,4 +1,5 @@
 import { Mikkun } from "../components/mikkun";
+import { YuzuKun } from "../components/mikkun/YuzuKun";
 
 // Shareable images, rendered from the real Mikkun art and saved as PNGs:
 //   #/dev/mikkun?poster=og     1200x630 link preview (public/og.png, used by index.html)
@@ -8,10 +9,10 @@ import { Mikkun } from "../components/mikkun";
 
 const DOTS = "radial-gradient(#FFC9DA 5px, transparent 5.5px) 0 0 / 40px 40px, #FFE6EF";
 
-export function Poster({ kind }: { kind: "og" | "story" | "icon" | "moods" }) {
+export function Poster({ kind }: { kind: "og" | "story" | "icon" | "moods" | "punish" }) {
   return (
     <div className="fixed inset-0 z-[3000] overflow-hidden text-ink" style={{ background: DOTS }}>
-      {kind === "og" ? <OgCard /> : kind === "icon" ? <AppIcon /> : kind === "moods" ? <NewMoods /> : <StoryPoster />}
+      {kind === "og" ? <OgCard /> : kind === "icon" ? <AppIcon /> : kind === "moods" ? <NewMoods /> : kind === "punish" ? <PunishOptions /> : <StoryPoster />}
     </div>
   );
 }
@@ -35,6 +36,82 @@ function NewMoods() {
           <span className="font-heading text-[36px] font-bold">{label}</span>
         </div>
       ))}
+    </div>
+  );
+}
+
+/** 1200x1300 punishment options (Dec 12), to show the organizer. */
+function Bubble({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return (
+    <div className={`absolute rounded-[20px] border-[3px] border-line bg-white px-4 py-2 font-heading text-[24px] font-bold leading-tight shadow-[0_5px_0_#FFC0D3] ${className}`}>
+      {children}
+    </div>
+  );
+}
+
+function Panel({ n, title, sub, children }: { n: number; title: string; sub: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col items-center rounded-[34px] border-[3px] border-[#FFC0D3] bg-white/70 px-4 pb-4 pt-3">
+      <div className="flex w-full items-baseline gap-3">
+        <span className="grid size-11 place-items-center rounded-full bg-mikan font-heading text-[26px] font-bold">{n}</span>
+        <span className="font-heading text-[32px] font-bold">{title}</span>
+      </div>
+      <div className="relative h-[470px] w-[540px]">{children}</div>
+      <span className="text-center text-[19px] font-bold text-muted">{sub}</span>
+    </div>
+  );
+}
+
+function BossChair() {
+  return (
+    <svg viewBox="0 0 300 300" width="300" height="300" aria-label="A big boss chair turned away, with a SHEZY nameplate on the desk">
+      <rect x="138" y="222" width="24" height="40" fill="#3A3A44" />
+      <path d="M100 270 L200 270 M150 262 L150 278 M112 270 l-6 10 M188 270 l6 10" stroke="#3A3A44" strokeWidth="8" strokeLinecap="round" />
+      <rect x="66" y="30" width="168" height="200" rx="46" fill="#4A2A1C" />
+      <rect x="78" y="42" width="144" height="176" rx="38" fill="#5E3624" />
+      {[[110, 80], [150, 80], [190, 80], [110, 125], [150, 125], [190, 125], [110, 170], [150, 170], [190, 170]].map(([x, y]) => (
+        <circle key={x + "-" + y} cx={x} cy={y} r="4" fill="#3A1F14" />
+      ))}
+      <path d="M90 60 Q150 40 210 60" fill="none" stroke="#FFFFFF" strokeWidth="4" opacity="0.18" strokeLinecap="round" />
+      <path d="M126 24 Q150 4 174 24 Q168 34 150 34 Q132 34 126 24 Z" fill="#1E1410" />
+    </svg>
+  );
+}
+
+function PunishOptions() {
+  return (
+    <div className="flex h-[1300px] w-[1200px] flex-col gap-4 px-6 pt-5">
+      <span className="text-center font-heading text-[46px] font-bold">Mikkun is GUILTY ⚖️ Pick his punishment</span>
+      <div className="grid grid-cols-2 gap-5">
+        <Panel n={1} title="Shachiku Mikkun" sub="Black-company worker: no sleep until the midnight draw. Everyone can poke him awake.">
+          <div className="absolute left-[60px] top-[10px]"><Mikkun mood="shachiku" size={420} animated={false} /></div>
+          <Bubble className="right-0 top-[6px] rotate-[4deg]">Overtime: 14h 32m… 💀</Bubble>
+        </Panel>
+        <Panel n={2} title="Yuzu-kun takes over" sub="Mikkun's strict little brother runs the app today. Glasses, suit, zero jokes.">
+          <div className="absolute left-[70px] top-[20px]"><YuzuKun size={400} /></div>
+          <Bubble className="left-0 top-[6px] rotate-[-4deg]">I&rsquo;m in charge now. No naps.</Bubble>
+        </Panel>
+        <Panel n={3} title="Please take me back!" sub="Mikkun on the floor, holding Yuzu-kun's leg and begging.">
+          <div className="absolute right-[0px] top-[40px]"><YuzuKun size={380} look="down" /></div>
+          <div className="absolute left-[118px] top-[226px] rotate-[14deg]"><Mikkun mood="sob" size={230} animated={false} /></div>
+          <svg className="absolute left-0 top-0" width="540" height="470" viewBox="0 0 540 470" aria-hidden="true">
+            <ellipse cx="318" cy="338" rx="15" ry="11" fill="#FFFFFF" stroke="#E6DDE8" strokeWidth="1.5" transform="rotate(-20 318 338)" />
+            <ellipse cx="326" cy="362" rx="15" ry="11" fill="#FFFFFF" stroke="#E6DDE8" strokeWidth="1.5" transform="rotate(-10 326 362)" />
+            <path d="M282 420 q8 -14 20 -6 M274 300 l-8 -10 M290 292 l0 -12 M260 312 l-12 -4" fill="none" stroke="#8FD3FF" strokeWidth="3" strokeLinecap="round" />
+          </svg>
+          <Bubble className="left-0 top-[16px] rotate-[-3deg]">Bossu~ please<br />take me back 😭</Bubble>
+          <Bubble className="right-[10px] top-[0px] rotate-[3deg] text-[20px]">…Hmph.</Bubble>
+        </Panel>
+        <Panel n={4} title="Boss Shezy" sub="The boss's chair turns away. Mikkun begs for his job.">
+          <div className="absolute right-[0px] top-[60px]"><BossChair /></div>
+          <div className="absolute right-[-6px] top-[318px] h-[26px] w-[330px] rounded-[8px] bg-[#8A5A3A] shadow-[0_10px_0_#6B4229]" />
+          <div className="absolute right-[64px] top-[278px] rounded-[10px] border-[3px] border-[#C99A12] bg-[#FFE27A] px-4 py-1 font-heading text-[24px] font-bold">SHEZY · BOSS</div>
+          <div className="absolute right-[28px] top-[262px] text-[40px]">☕</div>
+          <div className="absolute left-[-10px] top-[190px]"><Mikkun mood="sob" size={270} animated={false} /></div>
+          <Bubble className="left-0 top-[16px] rotate-[-3deg]">Boss, please forgive me!<br />Please don&rsquo;t fire me 😭</Bubble>
+          <Bubble className="right-[20px] top-[20px] rotate-[3deg] text-[20px]">…</Bubble>
+        </Panel>
+      </div>
     </div>
   );
 }

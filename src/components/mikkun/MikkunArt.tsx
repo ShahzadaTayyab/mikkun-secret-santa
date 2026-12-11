@@ -464,6 +464,34 @@ export function MikkunArt({ v, uid, label, className }: Props) {
           <circle cx="44" cy="119" r="1.6" fill="#A8E6FF" />
           <circle cx="156" cy="115" r="1.6" fill="#A8E6FF" />
         </g>
+        <g display={v.dShachiku}>
+          <g style={{ clipPath: `url(#${uid("mk-body-clip")})` }}>
+            <path d="M20 132 Q100 156 180 132 L190 200 L10 200 Z" fill="#2B3550" />
+            <path d="M80 140 L100 178 L120 140 Q100 147 80 140 Z" fill="#FFFFFF" />
+            <path d="M80 140 L94 168 L86 200 L60 200 L66 138 Z M120 140 L106 168 L114 200 L140 200 L134 138 Z" fill="#232B44" />
+            <path d="M95 146 L105 146 L107 154 L100 180 L93 154 Z" fill="#C8102E" />
+            <path d="M94 146 L106 146 L104 151 L96 151 Z" fill="#9E0B23" />
+          </g>
+          <path d="M38 86 Q100 60 162 86" fill="none" stroke="#C8102E" style={{ strokeWidth: "10", strokeLinecap: "round" }} />
+          <path d="M44 84 L52 78 M64 76 L72 71 M86 70 L94 67 M108 67 L116 68 M130 71 L138 74 M150 78 L156 82" stroke="#2B3550" opacity="0.6" style={{ strokeWidth: "3", strokeLinecap: "round" }} />
+          <path d="M158 80 L188 64 L184 76 L192 84 Z" fill="#C8102E" />
+          <path d="M160 86 L186 98 L176 102 L174 112 Z" fill="#A50E27" />
+          <circle cx="160" cy="84" r="6" fill="#9E0B23" />
+          <ellipse cx="78" cy="112" rx="11" ry="8" fill="#FFFFFF" />
+          <ellipse cx="122" cy="112" rx="11" ry="8" fill="#FFFFFF" />
+          <circle cx="79" cy="115" r="4.6" fill={`url(#${uid("mk-eye")})`} />
+          <circle cx="121" cy="115" r="4.6" fill={`url(#${uid("mk-eye")})`} />
+          <path d="M66 109 L90 109 L90 104 Q78 101 66 104 Z M110 109 L134 109 L134 104 Q122 101 110 104 Z" fill="#E8761A" />
+          <path d="M66 109 L90 109 M110 109 L134 109" stroke="#3A2117" style={{ strokeWidth: "3.2", strokeLinecap: "round" }} />
+          <path d="M66 123 Q78 130 90 123 M68 127 Q78 133 88 127 M110 123 Q122 130 134 123 M112 127 Q122 133 132 127" fill="none" stroke="#7B4FA0" opacity="0.75" style={{ strokeWidth: "2.2", strokeLinecap: "round" }} />
+          <path d="M90 140 q5 -4 10 0 q5 4 10 0" fill="none" stroke="#3A2117" style={{ strokeWidth: "3", strokeLinecap: "round" }} />
+          <path d="M146 100 q-6 9 0 12 q6 -3 0 -12 Z" fill="#8FD3FF" />
+          <g transform="rotate(14 166 104)">
+            <rect x="157" y="86" width="18" height="32" rx="4" fill="#1E7BD9" stroke="#14549A" style={{ strokeWidth: "1.5" }} />
+            <rect x="157" y="86" width="18" height="5" rx="2" fill="#C9D6E3" />
+            <path d="M168 94 L162 104 L167 104 L163 114 L171 101 L166 101 Z" fill="#FFE15A" />
+          </g>
+        </g>
         <g display={v.dWhy}>
           <circle cx="76" cy="108" r="14" fill="#FFFFFF" stroke="#3A2117" style={{ strokeWidth: "2.5" }} />
           <circle cx="124" cy="108" r="14" fill="#FFFFFF" stroke="#3A2117" style={{ strokeWidth: "2.5" }} />
