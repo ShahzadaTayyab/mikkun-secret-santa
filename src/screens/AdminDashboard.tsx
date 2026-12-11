@@ -151,6 +151,65 @@ export function ReminderCard({ health }: { health: AdminHealth | null }) {
   );
 }
 
+/** Mikkun's apology popup (Dec 11): who saw it and what they tapped, step by step. */
+const APOLOGY_STEP: Record<string, { label: string; tone: "good" | "bad" | "warn" | "plain" }> = {
+  shown: { label: "saw it 🥺", tone: "plain" },
+  ask: { label: "saw it 🥺", tone: "plain" },
+  sparkle: { label: "Yes ✨", tone: "good" },
+  yes: { label: "Yes ✨", tone: "good" },
+  thanks: { label: "Sure! Forgave ♡", tone: "good" },
+  reask: { label: "changed my mind 🥺", tone: "warn" },
+  no: { label: "No 😭", tone: "warn" },
+  grudge: { label: "No, I don't 😈", tone: "bad" },
+  closed: { label: "okay bye", tone: "plain" },
+};
+export function ApologyLog() {
+  const [rows, setRows] = useState<{ first_name: string; steps: { at: string; screen: string }[] }[] | null>(null);
+  useEffect(() => {
+    api.admin.apologyLog().then(setRows).catch(() => setRows([]));
+  }, []);
+  if (!rows) return null;
+  const parse = (screen: string) => {
+    const parts = screen.split(":");
+    return { run: parts.length >= 4 ? parts[1] : "old", step: parts[parts.length - 1] };
+  };
+  const ending = (steps: { screen: string }[]) => {
+    const last = [...steps].reverse().map((s) => parse(s.screen).step).find((x) => x !== "closed" && x !== "shown");
+    return last === "thanks" || last === "yes" || last === "sparkle" ? "forgave" : last === "grudge" ? "grudge" : last ? "still deciding" : "only saw it";
+  };
+  const forgave = rows.filter((r) => ending(r.steps) === "forgave").length;
+  const grudges = rows.filter((r) => ending(r.steps) === "grudge").length;
+  const color = { good: ["#EFFAF3", "#1E7A4C"], bad: ["#1E0A0F", "#FF6B85"], warn: ["#FFF8E8", "#B36B00"], plain: ["#F4EEF0", "#8A4B35"] };
+  return (
+    <Section title="Mikkun's apology" right={<span className="text-[12px] font-extrabold text-muted">{rows.length} saw it · {forgave} forgave · {grudges} 😈</span>}>
+      {rows.length === 0 ? (
+        <span className="text-[13px] text-muted">Nobody has opened the app since the apology went live.</span>
+      ) : (
+        rows.map((r) => (
+          <div key={r.first_name} className="flex flex-col gap-1 rounded-xl bg-[#FFF6F9] px-3 py-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[14px] font-extrabold">{r.first_name}</span>
+              <span className="text-[11px] text-muted">{ending(r.steps)} · {ago(r.steps[r.steps.length - 1]?.at)}</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-1">
+              {r.steps.map((s, i) => {
+                const st = APOLOGY_STEP[parse(s.screen).step] ?? { label: parse(s.screen).step, tone: "plain" as const };
+                const [bg, fg] = color[st.tone];
+                return (
+                  <span key={i} className="flex items-center gap-1 text-[12px]">
+                    {i > 0 && <span className="text-muted">→</span>}
+                    <span className="rounded-full px-2 py-0.5 font-extrabold" style={{ background: bg, color: fg }} title={shortDateTime(s.at)}>{st.label}</span>
+                  </span>
+                );
+              })}
+            </div>
+          </div>
+        ))
+      )}
+    </Section>
+  );
+}
+
 export function NeedsAttention({ health, onOpen }: { health: AdminHealth | null; onOpen: (id: string) => void }) {
   if (!health) return null;
   const stuck = health.activity.filter((p) => p.stuck.length > 0);

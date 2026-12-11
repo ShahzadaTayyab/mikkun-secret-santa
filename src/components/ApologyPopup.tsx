@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router";
 import { useSession } from "../app/sessionContext";
 import { isStaging } from "../lib/build";
@@ -50,10 +50,20 @@ export function ApologyPopup() {
   // A link with ?apology=again shows it again on this phone (for the organizer to watch it).
   const again = new URLSearchParams(search).get("apology") === "again";
   const [step, setStep] = useState<Step | null>(null);
+  // Every step is logged as its own entry ("apology:<run>:<n>:<step>") so Santa HQ can show
+  // each person's exact path, back-and-forth included.
+  const [run] = useState(() => Date.now().toString(36));
+  const seq = useRef(0);
+  const resetDone = useRef(false);
+  const logStep = (name: string) => {
+    logView(`apology:${run}:${seq.current}:${name}`);
+    seq.current += 1;
+  };
   const quiet = pathname.startsWith("/admin") || pathname.startsWith("/dev") || pathname === "/join";
 
   useEffect(() => {
-    if (again) {
+    if (again && !resetDone.current) {   // once per page load, or it would reopen after closing
+      resetDone.current = true;
       try {
         localStorage.removeItem(KEY);
       } catch {
@@ -63,7 +73,7 @@ export function ApologyPopup() {
     if (!me || quiet || step || !apologyPending()) return;
     const t = window.setTimeout(() => {
       setStep("ask");
-      logView("apology:shown");
+      logStep("shown");
     }, 900);
     return () => window.clearTimeout(t);
   }, [me, quiet, step, again]);
@@ -72,11 +82,12 @@ export function ApologyPopup() {
   const s = STEP[step];
   const evil = step === "grudge";
   const answer = (next: Step, done?: string) => {
-    logView("apology:" + next);
+    logStep(next);
     setStep(next);
     if (done) markSeen(done);
   };
   const close = () => {
+    logStep("closed");
     markSeen(step);
     setStep(null);
   };

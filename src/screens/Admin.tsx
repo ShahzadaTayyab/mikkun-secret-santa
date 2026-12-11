@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { DryRunButton, EnvSwitch, HealthTab, NeedsAttention, ReminderCard, PersonDrawer, Tabs, useHealth, type Tab } from "./AdminDashboard";
+import { ApologyLog, DryRunButton, EnvSwitch, HealthTab, NeedsAttention, ReminderCard, PersonDrawer, Tabs, useHealth, type Tab } from "./AdminDashboard";
 import { ProgressDots, useProgress } from "./adminJourney";
 import { field, Section, smallBtn, Tile, type RunFn } from "./adminUi";
 import { Link } from "react-router";
@@ -197,6 +197,7 @@ export function Admin() {
               <div className="flex min-w-0 flex-[3_1_460px] flex-col gap-3.5">
                 <NeedsAttention health={health.health} onOpen={setOpenId} />
                 <ReminderCard health={health.health} />
+                <ApologyLog />
                 <People data={data} busy={busy} run={run} meId={me.id} onOpen={setOpenId} compact />
               </div>
               <div className="flex min-w-0 flex-[1_1_280px] flex-col gap-3.5">

@@ -195,6 +195,12 @@ select public.admin_update_event(t.tk('Tayyab'), p_invite_code => '');
 select public.admin_update_event(t.tk('Tayyab'), p_invite_code => '   ');
 select t.ok((select invite_hash from public.event) = (select h from inv), 'settings save keeps the invite code');
 select t.ok(public.get_public_state('MIKANTEST2026') ? 'roster', 'the invite code still works after saving settings');
+\echo '6f. apology log: organizer only, every step in order'
+select public.log_view(t.tk('Kenji'), 'apology:r1:0:shown');
+select public.log_view(t.tk('Kenji'), 'apology:r1:1:no');
+select public.log_view(t.tk('Kenji'), 'apology:r1:2:grudge');
+select t.fails($$ select public.admin_apology_log(t.tk('Haruka')) $$, 'not_admin');
+select t.ok((select jsonb_array_length(x->'steps') from jsonb_array_elements(public.admin_apology_log(t.tk('Tayyab'))) x where x->>'first_name' = 'Kenji') = 3, 'all 3 apology steps kept, in order');
 \echo '7. the draw'
 create temp table nudges_before as select count(*) n from public.nudges;
 select t.ok((public.admin_run_draw(t.tk('Tayyab'))->>'people')::int = 12, 'draw ran');
