@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from "react";
 import { Navigate, Outlet, useLocation } from "react-router";
 import { InstallPrompt } from "../components/InstallPrompt";
+import { ApologyPopup } from "../components/ApologyPopup";
 import { NudgePopup } from "../components/NudgePopup";
 import { TourBar } from "../components/TourBar";
 import { MikkunMessage } from "../components/ui";
@@ -28,6 +29,7 @@ export function Root() {
       <TourBar />
       <InstallPrompt />
       <NudgePopup />
+      <ApologyPopup />
     </SessionProvider>
   );
 }
