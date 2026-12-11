@@ -11,6 +11,25 @@ import { Mikkun, type MikkunMood } from "./mikkun";
 // No again: evil Mikkun accepts the grudge.
 
 const KEY = (isStaging ? "mk-staging-" : "mk-") + "apology-dec11";
+// Round 2 (Dec 11, Tayyab): only for people who forgave. Smug side-eye Mikkun brags about
+// the creator's bet; "he's right, punish him" drops them back into the apology flow.
+const KEY2 = (isStaging ? "mk-staging-" : "mk-") + "apology-round2";
+
+function read(k: string): string | null {
+  try {
+    return localStorage.getItem(k);
+  } catch {
+    return null;
+  }
+}
+function write(k: string, v: string | null) {
+  try {
+    if (v === null) localStorage.removeItem(k);
+    else localStorage.setItem(k, v);
+  } catch {
+    /* storage blocked */
+  }
+}
 
 export function apologyPending(): boolean {
   try {
@@ -18,6 +37,15 @@ export function apologyPending(): boolean {
   } catch {
     return false;
   }
+}
+/** This phone forgave Mikkun and hasn't seen round 2 yet. */
+function followupPending(): boolean {
+  return (read(KEY) ?? "").startsWith("yes") && !read(KEY2);
+}
+let openNow = false;
+/** Any apology popup still to show, or open right now (the nudge waits for it). */
+export function popupPending(): boolean {
+  return openNow || apologyPending() || followupPending();
 }
 function markSeen(answer: string) {
   try {
@@ -30,7 +58,7 @@ function markSeen(answer: string) {
 // Tayyab's flow: watery eyes asks. No: sobbing, then No again: devil. Yes: sparkly
 // "sure sure?", then Sure: "Shanku~" and back to the app, or "I changed my mind": back to
 // watery eyes ("ehh?!"), and from there the same No path.
-type Step = "ask" | "reask" | "sparkle" | "thanks" | "no" | "grudge";
+type Step = "ask" | "reask" | "sparkle" | "thanks" | "no" | "grudge" | "smug" | "smugYes";
 
 const STEP: Record<Step, { mood: MikkunMood; title: string; sub: string }> = {
   ask: { mood: "teary", title: "Gomen ne~ ukkari nechatta… 💤🥺", sub: "(Oops, I accidentally fell asleep… and took the app with me!) Do you forgive me?" },
@@ -39,6 +67,11 @@ const STEP: Record<Step, { mood: MikkunMood; title: string; sub: string }> = {
   thanks: { mood: "cute", title: "Shanku~! ♡", sub: "You're the best. Mikkun is wide awake now, promise!" },
   no: { mood: "sob", title: "Pien… gomen gomen gomen!", sub: "It was only one hour… I'll never nap again. Onegai? 😭" },
   grudge: { mood: "evil", title: "Fine. Hold your grudge…", sub: "I'll try my chances. Muahahaha 😈" },
+  smug: {
+    mood: "sus", title: "You forgave me, right? 😏",
+    sub: "My creator bet me nobody would forgive me… he said if more than 3 people don't, I get punished. Hmph. I was worrying for nothing, huh~",
+  },
+  smugYes: { mood: "naughty", title: "Hehe~ told you, creator 😏✌️", sub: "Shanku~ I knew you'd forgive me. Too easy~" },
 };
 
 const primary = "min-h-[52px] flex-1 rounded-full border-0 bg-mikan font-heading text-[18px] font-bold text-ink shadow-[0_5px_0_#E8590C]";
@@ -48,7 +81,8 @@ export function ApologyPopup() {
   const { me } = useSession();
   const { pathname, search } = useLocation();
   // A link with ?apology=again shows it again on this phone (for the organizer to watch it).
-  const again = new URLSearchParams(search).get("apology") === "again";
+  const linkParam = new URLSearchParams(search).get("apology");
+  const again = linkParam === "again" || linkParam === "round2";
   const [step, setStep] = useState<Step | null>(null);
   // Every step is logged as its own entry ("apology:<run>:<n>:<step>") so Santa HQ can show
   // each person's exact path, back-and-forth included.
@@ -64,20 +98,28 @@ export function ApologyPopup() {
   useEffect(() => {
     if (again && !resetDone.current) {   // once per page load, or it would reopen after closing
       resetDone.current = true;
-      try {
-        localStorage.removeItem(KEY);
-      } catch {
-        /* storage blocked */
+      if (linkParam === "round2") {
+        write(KEY, "yes");   // pretend this phone forgave, to watch round 2
+        write(KEY2, null);
+      } else {
+        write(KEY, null);
       }
     }
-    if (!me || quiet || step || !apologyPending()) return;
+    if (!me || quiet || step || !popupPending()) return;
     const t = window.setTimeout(() => {
-      setStep("ask");
-      logStep("shown");
+      if (apologyPending()) {
+        setStep("ask");
+        logStep("shown");
+      } else {
+        write(KEY2, "seen");   // once, even if they close the app halfway
+        setStep("smug");
+        logStep("round2");
+      }
     }, 900);
     return () => window.clearTimeout(t);
   }, [me, quiet, step, again]);
 
+  openNow = step !== null;
   if (!step) return null;
   const s = STEP[step];
   const evil = step === "grudge";
@@ -115,6 +157,17 @@ export function ApologyPopup() {
           <span className={`text-[14px] ${evil ? "text-[#FFD7DE]" : "text-muted"}`}>{s.sub}</span>
         </div>
 
+        {step === "smug" && (
+          <div className="flex w-full flex-col gap-2">
+            <button onClick={() => answer("smugYes", "yes-round2")} className={primary}>Yes, I did ♡</button>
+            <button onClick={() => answer("reask")} className={`${secondary} !text-[14px] leading-tight`}>You know what, he&rsquo;s right. You should be punished</button>
+          </div>
+        )}
+        {step === "smugYes" && (
+          <button onClick={close} className="min-h-[52px] w-full rounded-full border-0 bg-mikan font-heading text-[18px] font-bold text-ink shadow-[0_5px_0_#E8590C]">
+            Hmph~ okay okay
+          </button>
+        )}
         {(step === "ask" || step === "reask") && (
           <div className="flex w-full gap-2">
             <button onClick={() => answer("sparkle")} className={primary}>Yes~ ♡</button>

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { useSession } from "../app/sessionContext";
 import { logView } from "../lib/report";
-import { apologyPending } from "./ApologyPopup";
+import { popupPending } from "./ApologyPopup";
 import { Mikkun, type MikkunMood } from "./mikkun";
 
 // Mikkun's nudge (Dec 6). The team can't be reminded in LINE, so when someone opens the
@@ -51,11 +51,11 @@ export function NudgePopup() {
   const registrationOpen = pub?.stage === "registration" || pub?.stage === "waiting";
 
   useEffect(() => {
-    if (shownThisOpen || !me || me.drawn || quiet || !registrationOpen || apologyPending()) return;   // the apology goes first
+    if (shownThisOpen || !me || me.drawn || quiet || !registrationOpen || popupPending()) return;   // the apology goes first
     const n = nudgeFor(me.step, me.wishlist_count, me.first_name, pathname);
     if (!n) return;
     const t = window.setTimeout(() => {
-      if (apologyPending()) return;   // checked again: the apology may have just been reset to show
+      if (popupPending()) return;   // checked again: the apology may have just been reset to show
       shownThisOpen = true;
       setNudge(n);
       logView("nudge:" + n.key);
