@@ -38,18 +38,27 @@ const STEP: Record<Step, { mood: MikkunMood; title: string; sub: string }> = {
 
 export function ApologyPopup() {
   const { me } = useSession();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  // A link with ?apology=again shows it again on this phone (for the organizer to watch it).
+  const again = new URLSearchParams(search).get("apology") === "again";
   const [step, setStep] = useState<Step | null>(null);
   const quiet = pathname.startsWith("/admin") || pathname.startsWith("/dev") || pathname === "/join";
 
   useEffect(() => {
+    if (again) {
+      try {
+        localStorage.removeItem(KEY);
+      } catch {
+        /* storage blocked */
+      }
+    }
     if (!me || quiet || step || !apologyPending()) return;
     const t = window.setTimeout(() => {
       setStep("ask");
       logView("apology:shown");
     }, 900);
     return () => window.clearTimeout(t);
-  }, [me, quiet, step]);
+  }, [me, quiet, step, again]);
 
   if (!step) return null;
   const s = STEP[step];
