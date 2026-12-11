@@ -8,10 +8,10 @@ import { Mikkun } from "../components/mikkun";
 
 const DOTS = "radial-gradient(#FFC9DA 5px, transparent 5.5px) 0 0 / 40px 40px, #FFE6EF";
 
-export function Poster({ kind }: { kind: "og" | "story" | "icon" }) {
+export function Poster({ kind }: { kind: "og" | "story" | "icon" | "moods" }) {
   return (
     <div className="fixed inset-0 z-[3000] overflow-hidden text-ink" style={{ background: DOTS }}>
-      {kind === "og" ? <OgCard /> : kind === "icon" ? <AppIcon /> : <StoryPoster />}
+      {kind === "og" ? <OgCard /> : kind === "icon" ? <AppIcon /> : kind === "moods" ? <NewMoods /> : <StoryPoster />}
     </div>
   );
 }
@@ -21,6 +21,20 @@ function AppIcon() {
   return (
     <div className="grid h-[512px] w-[512px] place-items-center" style={{ background: "radial-gradient(circle at 50% 40%, #FFF3F7 0%, #FFD3E0 75%)" }}>
       <div className="translate-y-[6px]"><Mikkun mood="naughty" size={360} animated={false} /></div>
+    </div>
+  );
+}
+
+/** 1200x620 preview of the Dec 11 moods (crying v2 and boss), to show the organizer. */
+function NewMoods() {
+  return (
+    <div className="flex h-[620px] w-[1200px] items-center justify-around px-10">
+      {([["sob", "Crying Mikkun (cuter)"], ["boss", "Boss Mikkun 😎"]] as const).map(([m, label]) => (
+        <div key={m} className="flex flex-col items-center gap-2">
+          <Mikkun mood={m} size={460} animated={false} />
+          <span className="font-heading text-[36px] font-bold">{label}</span>
+        </div>
+      ))}
     </div>
   );
 }

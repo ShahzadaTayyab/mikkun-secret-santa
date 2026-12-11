@@ -396,30 +396,74 @@ export function MikkunArt({ v, uid, label, className }: Props) {
             <Anim attributeName="opacity" values="0.9;0" dur="1.1s" begin="0.5s" repeatCount="indefinite" />
           </circle>
         </g>
-        {/* sob (Dec 11, not in Mikkun.dc.html): 😭 squeezed eyes, worried brows, wailing mouth, tear rivers */}
+        {/* sob (Dec 11, cuter v2): >< eyes, tear pools, anime waterfall tears, wobbly mouth, blush */}
         <g display={v.dSob}>
-          <path d="M58 116 Q50 140 56 172" fill="none" stroke="#8FD3FF" style={{ strokeWidth: "8", strokeLinecap: "round", strokeDasharray: "9 5" }}>
-            <Anim attributeName="stroke-dashoffset" values="0;-28" dur="0.6s" repeatCount="indefinite" />
+          <ellipse cx="60" cy="128" rx="12" ry="7" fill="#FF4F7B" opacity="0.45" />
+          <ellipse cx="140" cy="128" rx="12" ry="7" fill="#FF4F7B" opacity="0.45" />
+          <path d="M66 116 Q64 146 70 176 L84 176 Q80 146 84 116 Z" fill="#9ADBFF" opacity="0.92" />
+          <path d="M116 116 Q120 146 116 176 L130 176 Q136 146 134 116 Z" fill="#9ADBFF" opacity="0.92" />
+          <path d="M71 120 Q70 148 74 172 M121 120 Q124 148 121 172" fill="none" stroke="#FFFFFF" opacity="0.85" style={{ strokeWidth: "2.5", strokeLinecap: "round", strokeDasharray: "8 10" }}>
+            <Anim attributeName="stroke-dashoffset" values="0;-36" dur="0.7s" repeatCount="indefinite" />
           </path>
-          <path d="M142 116 Q150 140 144 172" fill="none" stroke="#8FD3FF" style={{ strokeWidth: "8", strokeLinecap: "round", strokeDasharray: "9 5" }}>
-            <Anim attributeName="stroke-dashoffset" values="0;-28" dur="0.6s" repeatCount="indefinite" />
+          <circle cx="77" cy="180" r="5" fill="#9ADBFF">
+            <Anim attributeName="cy" values="178;194;178" dur="0.6s" repeatCount="indefinite" />
+          </circle>
+          <circle cx="123" cy="180" r="5" fill="#9ADBFF">
+            <Anim attributeName="cy" values="194;178;194" dur="0.6s" repeatCount="indefinite" />
+          </circle>
+          <ellipse cx="75" cy="116" rx="11" ry="4.5" fill="#9ADBFF" />
+          <ellipse cx="125" cy="116" rx="11" ry="4.5" fill="#9ADBFF" />
+          <ellipse cx="71" cy="114.5" rx="3" ry="1.4" fill="#FFFFFF" />
+          <ellipse cx="121" cy="114.5" rx="3" ry="1.4" fill="#FFFFFF" />
+          <path d="M64 101 L84 108 L64 115 M136 101 L116 108 L136 115" fill="none" stroke="#3A2117" style={{ strokeWidth: "5", strokeLinecap: "round", strokeLinejoin: "round" }} />
+          <path d="M62 92 Q72 90 84 85 M138 92 Q128 90 116 85" fill="none" stroke="#3A2117" style={{ strokeWidth: "3.5", strokeLinecap: "round" }} />
+          <g>
+            <path d="M89 138 Q94.5 131 100 137 Q105.5 131 111 138 Q106 149 100 147 Q94 149 89 138 Z" fill="#7A1E1E" />
+            <ellipse cx="100" cy="144" rx="5" ry="2.5" fill="#FF7A93" />
+            <AnimT attributeName="transform" type="translate" values="0 0;0.8 0.6;-0.8 0.6;0 0" dur="0.25s" repeatCount="indefinite" />
+          </g>
+        </g>
+        {/* boss (Dec 11, v2): side-eye smirk, raised brow, shades pushed up, double gold chain with a
+            diamond BOSS pendant, gold bracelets on both wrists */}
+        <g display={v.dBoss}>
+          <ellipse cx="60" cy="130" rx="11" ry="6" fill="#FF4F7B" opacity="0.3" />
+          <ellipse cx="140" cy="130" rx="11" ry="6" fill="#FF4F7B" opacity="0.3" />
+          <path d="M62 112 Q75 102 90 107 Q78 117 62 112 Z" fill="#3A2117" />
+          <path d="M110 107 Q125 102 138 112 Q122 117 110 107 Z" fill="#3A2117" />
+          <ellipse cx="80" cy="108.5" rx="2.6" ry="1.5" fill="#FFFFFF" />
+          <ellipse cx="128" cy="108.5" rx="2.6" ry="1.5" fill="#FFFFFF" />
+          <path d="M72 126 Q100 130 128 126 Q124 152 100 154 Q76 152 72 126 Z" fill="#7A1E1E" />
+          <path d="M75 127 Q100 131 125 127 Q124 134 100 135 Q76 134 75 127 Z" fill="#FFFFFF" />
+          <ellipse cx="100" cy="147" rx="11" ry="4" fill="#FF7A93" />
+          <path d="M70 125 Q68 121 66 120 M130 125 Q132 121 134 120" fill="none" stroke="#7A1E1E" style={{ strokeWidth: "2.5", strokeLinecap: "round" }} />
+          <g transform="rotate(-3 100 80)">
+            <path d="M52 74 Q52 96 74 96 Q94 95 95 76 Z" fill="#1A1A2E" />
+            <path d="M105 76 Q106 95 126 96 Q148 96 148 74 Z" fill="#1A1A2E" />
+            <path d="M48 74 L152 74" stroke="#1A1A2E" style={{ strokeWidth: "5", strokeLinecap: "round" }} />
+            <path d="M95 78 Q100 75 105 78" fill="none" stroke="#1A1A2E" style={{ strokeWidth: "3.5" }} />
+            <path d="M60 80 L72 80 M113 80 L125 80" stroke="#7FD0FF" opacity="0.8" style={{ strokeWidth: "3", strokeLinecap: "round" }}>
+              <Anim attributeName="opacity" values="0.2;0.9;0.2" dur="1.6s" repeatCount="indefinite" />
+            </path>
+          </g>
+          <path d="M58 146 Q100 174 142 146" fill="none" stroke="#C99A12" style={{ strokeWidth: "6.5", strokeLinecap: "round" }} />
+          <path d="M58 146 Q100 174 142 146" fill="none" stroke="#FFD84D" style={{ strokeWidth: "4", strokeLinecap: "round", strokeDasharray: "4 2.5" }} />
+          <path d="M50 150 Q100 188 150 150" fill="none" stroke="#C99A12" style={{ strokeWidth: "7.5", strokeLinecap: "round" }} />
+          <path d="M50 150 Q100 188 150 150" fill="none" stroke="#FFE27A" style={{ strokeWidth: "4.5", strokeLinecap: "round", strokeDasharray: "5 3" }} />
+          <path d="M141 160 L141 166" stroke="#C99A12" style={{ strokeWidth: "3" }} />
+          <path d="M141 164 L150 172 L141 182 L132 172 Z" fill="#A8E6FF" stroke="#5BC0EB" style={{ strokeWidth: "1.5" }} />
+          <path d="M132 172 L150 172 M141 164 L137 172 L141 182 M141 164 L145 172 L141 182" fill="none" stroke="#FFFFFF" opacity="0.8" style={{ strokeWidth: "1" }} />
+          <rect x="125" y="183" width="32" height="12" rx="3" fill="#FFD84D" stroke="#C99A12" style={{ strokeWidth: "1.5" }} />
+          <text x="141" y="192.5" textAnchor="middle" fill="#3A2117" style={{ font: "800 9px 'Fredoka', 'M PLUS Rounded 1c', sans-serif", letterSpacing: "0.5px" }}>BOSS</text>
+          <path d="M154 158 l2 -6 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2 Z" fill="#FFFFFF">
+            <Anim attributeName="opacity" values="0;1;0" dur="1.2s" repeatCount="indefinite" />
           </path>
-          <ellipse cx="56" cy="174" rx="5" ry="6" fill="#8FD3FF">
-            <Anim attributeName="cy" values="172;196" dur="0.7s" repeatCount="indefinite" />
-            <Anim attributeName="opacity" values="1;0" dur="0.7s" repeatCount="indefinite" />
-          </ellipse>
-          <ellipse cx="144" cy="174" rx="5" ry="6" fill="#8FD3FF">
-            <Anim attributeName="cy" values="172;196" dur="0.7s" begin="0.35s" repeatCount="indefinite" />
-            <Anim attributeName="opacity" values="1;0" dur="0.7s" begin="0.35s" repeatCount="indefinite" />
-          </ellipse>
-          <ellipse cx="60" cy="128" rx="11" ry="6" fill="#FF4F7B" opacity="0.35" />
-          <ellipse cx="140" cy="128" rx="11" ry="6" fill="#FF4F7B" opacity="0.35" />
-          <path d="M62 112 Q76 100 90 112 M110 112 Q124 100 138 112" fill="none" stroke="#3A2117" style={{ strokeWidth: "5", strokeLinecap: "round" }} />
-          <path d="M60 94 Q72 92 86 84 M140 94 Q128 92 114 84" fill="none" stroke="#3A2117" style={{ strokeWidth: "4", strokeLinecap: "round" }} />
-          <path d="M80 136 Q100 116 120 136 Q122 160 100 160 Q78 160 80 136 Z" fill="#7A1E1E">
-            <Anim attributeName="d" values="M80 136 Q100 116 120 136 Q122 160 100 160 Q78 160 80 136 Z;M82 136 Q100 120 118 136 Q119 154 100 154 Q81 154 82 136 Z;M80 136 Q100 116 120 136 Q122 160 100 160 Q78 160 80 136 Z" dur="0.5s" repeatCount="indefinite" />
+          <path d="M150 64 l1.6 -5 l1.6 5 l5 1.6 l-5 1.6 l-1.6 5 l-1.6 -5 l-5 -1.6 Z" fill="#FFD84D">
+            <Anim attributeName="opacity" values="1;0;1" dur="1.2s" repeatCount="indefinite" />
           </path>
-          <ellipse cx="100" cy="153" rx="9" ry="4.5" fill="#FF7A93" />
+          <ellipse cx="41" cy="125" rx="3.2" ry="10" fill="#FFD84D" stroke="#C99A12" transform="rotate(-25 41 125)" style={{ strokeWidth: "1.5" }} />
+          <ellipse cx="159" cy="121" rx="3.2" ry="10" fill="#FFD84D" stroke="#C99A12" transform="rotate(25 159 121)" style={{ strokeWidth: "1.5" }} />
+          <circle cx="44" cy="119" r="1.6" fill="#A8E6FF" />
+          <circle cx="156" cy="115" r="1.6" fill="#A8E6FF" />
         </g>
         <g display={v.dWhy}>
           <circle cx="76" cy="108" r="14" fill="#FFFFFF" stroke="#3A2117" style={{ strokeWidth: "2.5" }} />

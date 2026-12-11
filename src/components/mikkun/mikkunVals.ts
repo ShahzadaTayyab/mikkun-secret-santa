@@ -1,7 +1,7 @@
 // Port of renderVals() from design/screens/Mikkun.dc.html. Keep in sync with the design.
 
-// "angry" (Dec 5) and "sob" (Dec 11) are not in Mikkun.dc.html: re-add it after running `npm run port:mikkun`.
-export const MIKKUN_MOODS = ["cute", "naughty", "strain", "teary", "sus", "crack", "evil", "why", "sorry", "sleep", "angry", "sob"] as const;
+// "angry" (Dec 5), "sob" and "boss" (Dec 11) are not in Mikkun.dc.html: re-add it after running `npm run port:mikkun`.
+export const MIKKUN_MOODS = ["cute", "naughty", "strain", "teary", "sus", "crack", "evil", "why", "sorry", "sleep", "angry", "sob", "boss"] as const;
 export type MikkunMood = (typeof MIKKUN_MOODS)[number];
 export type MikkunOutfit = "suit" | "suitScarf" | "none";
 export type MikkunHat = "on" | "off";
@@ -20,6 +20,7 @@ const ANIMS: Record<MikkunMood, [string, string, string]> = {
   sleep: ["translate", "0 0; 0 3; 0 0", "3s"],
   angry: ["translate", "0 0; 0 -7; 0 0; -2 -4; 2 -4; 0 0", "0.45s"],
   sob: ["translate", "0 0; -2 2; 2 2; -2 0; 2 0; 0 0", "0.5s"],
+  boss: ["rotate", "-4 100 184; 4 100 184; -4 100 184", "1.8s"],
 };
 
 export const MIKKUN_LABELS: Record<MikkunMood, string> = {
@@ -35,6 +36,7 @@ export const MIKKUN_LABELS: Record<MikkunMood, string> = {
   sleep: "Mikkun asleep",
   angry: "Mikkun, puffed up and angry",
   sob: "Mikkun, sobbing with rivers of tears",
+  boss: "Mikkun the boss, sunglasses up and a gold chain",
 };
 
 export function mikkunVals(mood: MikkunMood, outfit: MikkunOutfit, hat: MikkunHat, hair: MikkunHair) {
@@ -79,7 +81,7 @@ export function mikkunVals(mood: MikkunMood, outfit: MikkunOutfit, hat: MikkunHa
           : "0 152 118; 0 152 118",
     waveDur: m === "strain" ? "0.66s" : "0.9s",
     dStrain: show("strain"),
-    leafTf: m === "sus" || m === "sorry" || m === "angry" || crack ? "rotate(38 136 46)" : "rotate(0 136 46)",
+    leafTf: m === "sus" || m === "sorry" || m === "angry" || m === "boss" || crack ? "rotate(38 136 46)" : "rotate(0 136 46)",
     dCheeks: ["cute", "naughty", "teary", "sorry", "why", "sleep"].includes(m) ? "inline" : "none",
     dNaughty: show("naughty"),
     dCrackLines: evil || crack ? "inline" : "none",
@@ -93,6 +95,7 @@ export function mikkunVals(mood: MikkunMood, outfit: MikkunOutfit, hat: MikkunHa
     dSleep: show("sleep"),
     dAngry: show("angry"),
     dSob: show("sob"),
+    dBoss: show("boss"),
   };
 }
 

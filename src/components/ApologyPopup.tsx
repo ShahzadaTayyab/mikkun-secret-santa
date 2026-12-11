@@ -15,6 +15,10 @@ const KEY = (isStaging ? "mk-staging-" : "mk-") + "apology-dec11";
 // Round 2 (Dec 11, Tayyab): only for people who forgave. Smug side-eye Mikkun brags about
 // the creator's bet; "he's right, punish him" drops them back into the apology flow.
 const KEY2 = (isStaging ? "mk-staging-" : "mk-") + "apology-round2";
+// Round 3 (Dec 11): Boss Mikkun brags to people still on the forgave side; "you need
+// punishment" makes him panic and drops them into the apology flow. Replaces round 2 for
+// anyone who hasn't seen round 2 yet.
+const KEY3 = (isStaging ? "mk-staging-" : "mk-") + "apology-round3";
 
 function read(k: string): string | null {
   try {
@@ -39,14 +43,19 @@ export function apologyPending(): boolean {
     return false;
   }
 }
-/** This phone forgave Mikkun and hasn't seen round 2 yet. */
+const forgaveHere = () => (read(KEY) ?? "").startsWith("yes");
+/** This phone forgave Mikkun and hasn't seen round 3 yet. */
+function round3Pending(): boolean {
+  return forgaveHere() && !read(KEY3);
+}
+/** Round 2, only if round 3 isn't due (round 3 supersedes it). */
 function followupPending(): boolean {
-  return (read(KEY) ?? "").startsWith("yes") && !read(KEY2);
+  return forgaveHere() && !read(KEY2) && !round3Pending();
 }
 let openNow = false;
 /** Any apology popup still to show, or open right now (the nudge waits for it). */
 export function popupPending(): boolean {
-  return openNow || apologyPending() || followupPending();
+  return openNow || apologyPending() || round3Pending() || followupPending();
 }
 function markSeen(answer: string) {
   try {
@@ -59,7 +68,7 @@ function markSeen(answer: string) {
 // Tayyab's flow: watery eyes asks. No: sobbing, then No again: devil. Yes: sparkly
 // "sure sure?", then Sure: "Shanku~" and back to the app, or "I changed my mind": back to
 // watery eyes ("ehh?!"), and from there the same No path.
-type Step = "ask" | "reask" | "sparkle" | "thanks" | "no" | "grudge" | "smug" | "smugYes";
+type Step = "ask" | "reask" | "sparkle" | "thanks" | "no" | "grudge" | "smug" | "smugYes" | "boss" | "bossOk" | "panic";
 
 const STEP: Record<Step, { mood: MikkunMood; title: string; sub: string }> = {
   ask: { mood: "teary", title: "Gomen ne~ ukkari nechatta… 💤🥺", sub: "(Oops, I accidentally fell asleep… and took the app with me!) Do you forgive me?" },
@@ -73,6 +82,12 @@ const STEP: Record<Step, { mood: MikkunMood; title: string; sub: string }> = {
     sub: "My creator bet me nobody would forgive me… he said if more than 3 people don't, I get punished. Hmph. I was worrying for nothing, huh~",
   },
   smugYes: { mood: "naughty", title: "Hehe~ told you, creator 😏✌️", sub: "Shanku~ I knew you'd forgive me. Too easy~" },
+  boss: {
+    mood: "boss", title: "Hehe~ I'm winning this game 😎",
+    sub: "Most of you forgave me already. I can doze off whenever I want, it's not a big deal. Why should I work 24/7? My creator is crazy. I'll sleep whenever I want~ 💤",
+  },
+  bossOk: { mood: "boss", title: "Smart choice 😎", sub: "Now if you'll excuse me… boss nap time~ 💤" },
+  panic: { mood: "teary", title: "Ehh?! I was JOKING 🥺", sub: "Gomen gomen! I'll work 24/7, I promise! Onegai… do you forgive me?" },
 };
 
 const primary = "min-h-[52px] flex-1 rounded-full border-0 bg-mikan font-heading text-[18px] font-bold text-ink shadow-[0_5px_0_#E8590C]";
@@ -83,7 +98,7 @@ export function ApologyPopup() {
   const { pathname, search } = useLocation();
   // A link with ?apology=again shows it again on this phone (for the organizer to watch it).
   const linkParam = new URLSearchParams(search).get("apology");
-  const again = linkParam === "again" || linkParam === "round2";
+  const again = linkParam === "again" || linkParam === "round2" || linkParam === "round3";
   const [step, setStep] = useState<Step | null>(null);
   // Every step is logged as its own entry ("apology:<run>:<n>:<step>") so Santa HQ can show
   // each person's exact path, back-and-forth included.
@@ -102,6 +117,10 @@ export function ApologyPopup() {
       if (linkParam === "round2") {
         write(KEY, "yes");   // pretend this phone forgave, to watch round 2
         write(KEY2, null);
+        write(KEY3, "seen");
+      } else if (linkParam === "round3") {
+        write(KEY, "yes");   // pretend this phone forgave, to watch round 3
+        write(KEY3, null);
       } else {
         write(KEY, null);
       }
@@ -111,6 +130,11 @@ export function ApologyPopup() {
       if (apologyPending()) {
         setStep("ask");
         logStep("shown");
+      } else if (round3Pending()) {
+        write(KEY3, "seen");   // once, even if they close the app halfway
+        write(KEY2, "seen");
+        setStep("boss");
+        logStep("round3");
       } else {
         write(KEY2, "seen");   // once, even if they close the app halfway
         setStep("smug");
@@ -158,13 +182,30 @@ export function ApologyPopup() {
           <span className={`text-[14px] ${evil ? "text-[#FFD7DE]" : "text-muted"}`}>{s.sub}</span>
         </div>
 
+        {step === "boss" && (
+          <div className="flex w-full flex-col gap-2">
+            <button onClick={() => answer("bossOk", "yes-round3")} className={primary}>Okay fine, you&rsquo;re the boss 😎</button>
+            <button onClick={() => answer("panic")} className={`${secondary} !text-[15px] leading-tight`}>That&rsquo;s it. You need punishment 😤</button>
+          </div>
+        )}
+        {step === "bossOk" && (
+          <button onClick={close} className="min-h-[52px] w-full rounded-full border-0 bg-mikan font-heading text-[18px] font-bold text-ink shadow-[0_5px_0_#E8590C]">
+            Sleep well, boss 😴
+          </button>
+        )}
+        {step === "panic" && (
+          <div className="flex w-full gap-2">
+            <button onClick={() => answer("sparkle")} className={primary}>Yes~ ♡</button>
+            <button onClick={() => answer("no")} className={secondary}>No!</button>
+          </div>
+        )}
         {step === "smug" && (
           <div className="flex w-full flex-col gap-2">
             <button onClick={() => answer("smugYes", "yes-round2")} className={primary}>Yes, I did ♡</button>
             <button onClick={() => answer("reask")} className={`${secondary} !text-[14px] leading-tight`}>You know what, he&rsquo;s right. You should be punished</button>
           </div>
         )}
-        {(step === "thanks" || step === "grudge" || step === "smugYes") && <ApologyMeter compact />}
+        {(step === "thanks" || step === "grudge" || step === "smugYes" || step === "bossOk") && <ApologyMeter compact />}
         {step === "smugYes" && (
           <button onClick={close} className="min-h-[52px] w-full rounded-full border-0 bg-mikan font-heading text-[18px] font-bold text-ink shadow-[0_5px_0_#E8590C]">
             Hmph~ okay okay

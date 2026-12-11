@@ -164,6 +164,9 @@ const APOLOGY_STEP: Record<string, { label: string; tone: "good" | "bad" | "warn
   closed: { label: "closed", tone: "plain" },
   round2: { label: "round 2: smug 😏", tone: "plain" },
   smugYes: { label: "Yes, I did ♡", tone: "good" },
+  round3: { label: "round 3: boss 😎", tone: "plain" },
+  bossOk: { label: "you're the boss 😎", tone: "good" },
+  panic: { label: "punish him! 😤", tone: "warn" },
 };
 export function ApologyLog() {
   const [rows, setRows] = useState<{ first_name: string; steps: { at: string; screen: string }[] }[] | null>(null);
@@ -177,7 +180,7 @@ export function ApologyLog() {
   };
   const ending = (steps: { screen: string }[]) => {
     const last = [...steps].reverse().map((s) => parse(s.screen).step).find((x) => x !== "closed" && x !== "shown");
-    return last === "thanks" || last === "yes" || last === "sparkle" || last === "smugYes" ? "forgave" : last === "grudge" ? "grudge" : last === "round2" ? "saw round 2" : last ? "still deciding" : "only saw it";
+    return last === "thanks" || last === "yes" || last === "sparkle" || last === "smugYes" || last === "bossOk" ? "forgave" : last === "grudge" ? "grudge" : last === "round2" ? "saw round 2" : last === "round3" ? "saw round 3" : last ? "still deciding" : "only saw it";
   };
   const forgave = rows.filter((r) => ending(r.steps) === "forgave").length;
   const grudges = rows.filter((r) => ending(r.steps) === "grudge").length;

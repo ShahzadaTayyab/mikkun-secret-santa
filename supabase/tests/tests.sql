@@ -213,6 +213,15 @@ select t.ok((public.get_apology_meter(t.tk('Haruka'))->>'forgave')::int >= 1, 'a
 select t.ok((public.get_apology_meter(t.tk('Haruka'))->>'punish')::int >= 2, 'No and No-I-dont both count as punish (Dan, Kenji)');
 select t.ok((public.get_apology_meter(t.tk('Haruka'))->>'deciding')::int >= 1, 'saw it but no answer counts as deciding (Ryo)');
 select t.ok(not (public.get_apology_meter(t.tk('Haruka'))::text ~ '(Aiko|Dan|Ryo|Kenji)'), 'the meter never names anyone');
+\echo '6h. meter and round 3'
+select public.log_view(t.tk('Mei'), 'apology:m1:0:shown');
+select public.log_view(t.tk('Mei'), 'apology:m1:1:sparkle');
+select public.log_view(t.tk('Mei'), 'apology:m1:2:thanks');
+create temp table m0 as select (public.get_apology_meter(t.tk('Haruka'))->>'forgave')::int f;
+select public.log_view(t.tk('Mei'), 'apology:m2:0:round3');
+select t.ok((public.get_apology_meter(t.tk('Haruka'))->>'forgave')::int = (select f from m0), 'just seeing round 3 keeps you on forgave');
+select public.log_view(t.tk('Mei'), 'apology:m2:1:bossOk');
+select t.ok((public.get_apology_meter(t.tk('Haruka'))->>'forgave')::int = (select f from m0), 'you are the boss still counts as forgave');
 \echo '7. the draw'
 create temp table nudges_before as select count(*) n from public.nudges;
 select t.ok((public.admin_run_draw(t.tk('Tayyab'))->>'people')::int = 12, 'draw ran');
