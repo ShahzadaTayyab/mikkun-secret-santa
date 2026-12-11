@@ -188,6 +188,13 @@ select t.ok((select count(*) from public.admin_audit where action in ('tour_on',
 select public.log_view(t.tk('Kenji'), 'app:home-screen');
 select t.fails($$ select public.admin_install_stats(t.tk('Haruka')) $$, 'not_admin');
 select t.ok(public.admin_install_stats(t.tk('Tayyab'))->'home_screen' ? 'Kenji', 'Kenji has the app on his home screen');
+\echo '6e. saving settings never touches the invite code (Dec 11 bug)'
+create temp table inv as select invite_hash h from public.event;
+select public.admin_update_event(t.tk('Tayyab'), p_budget_yen => 3000);
+select public.admin_update_event(t.tk('Tayyab'), p_invite_code => '');
+select public.admin_update_event(t.tk('Tayyab'), p_invite_code => '   ');
+select t.ok((select invite_hash from public.event) = (select h from inv), 'settings save keeps the invite code');
+select t.ok(public.get_public_state('MIKANTEST2026') ? 'roster', 'the invite code still works after saving settings');
 \echo '7. the draw'
 create temp table nudges_before as select count(*) n from public.nudges;
 select t.ok((public.admin_run_draw(t.tk('Tayyab'))->>'people')::int = 12, 'draw ran');
