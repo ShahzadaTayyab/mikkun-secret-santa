@@ -1,7 +1,7 @@
 // Port of renderVals() from design/screens/Mikkun.dc.html. Keep in sync with the design.
 
-// "angry" (Dec 5) is not in Mikkun.dc.html: re-add it after running `npm run port:mikkun`.
-export const MIKKUN_MOODS = ["cute", "naughty", "strain", "teary", "sus", "crack", "evil", "why", "sorry", "sleep", "angry"] as const;
+// "angry" (Dec 5) and "sob" (Dec 11) are not in Mikkun.dc.html: re-add it after running `npm run port:mikkun`.
+export const MIKKUN_MOODS = ["cute", "naughty", "strain", "teary", "sus", "crack", "evil", "why", "sorry", "sleep", "angry", "sob"] as const;
 export type MikkunMood = (typeof MIKKUN_MOODS)[number];
 export type MikkunOutfit = "suit" | "suitScarf" | "none";
 export type MikkunHat = "on" | "off";
@@ -19,6 +19,7 @@ const ANIMS: Record<MikkunMood, [string, string, string]> = {
   sorry: ["rotate", "0 100 188; 12 100 188; 0 100 188", "1.8s"],
   sleep: ["translate", "0 0; 0 3; 0 0", "3s"],
   angry: ["translate", "0 0; 0 -7; 0 0; -2 -4; 2 -4; 0 0", "0.45s"],
+  sob: ["translate", "0 0; -2 2; 2 2; -2 0; 2 0; 0 0", "0.5s"],
 };
 
 export const MIKKUN_LABELS: Record<MikkunMood, string> = {
@@ -33,6 +34,7 @@ export const MIKKUN_LABELS: Record<MikkunMood, string> = {
   sorry: "Mikkun apologizing",
   sleep: "Mikkun asleep",
   angry: "Mikkun, puffed up and angry",
+  sob: "Mikkun, sobbing with rivers of tears",
 };
 
 export function mikkunVals(mood: MikkunMood, outfit: MikkunOutfit, hat: MikkunHat, hair: MikkunHair) {
@@ -90,6 +92,7 @@ export function mikkunVals(mood: MikkunMood, outfit: MikkunOutfit, hat: MikkunHa
     dSorry: show("sorry"),
     dSleep: show("sleep"),
     dAngry: show("angry"),
+    dSob: show("sob"),
   };
 }
 

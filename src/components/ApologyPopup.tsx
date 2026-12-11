@@ -30,9 +30,9 @@ function markSeen(answer: string) {
 type Step = "ask" | "yes" | "no" | "grudge";
 
 const STEP: Record<Step, { mood: MikkunMood; title: string; sub: string }> = {
-  ask: { mood: "teary", title: "Gomen ne~ ukkari nechatta… 💤🥺", sub: "(Oops, I accidentally fell asleep… and took the app with me!) Do you forgive me?" },
+  ask: { mood: "sob", title: "Gomen ne~ ukkari nechatta… 💤🥺", sub: "(Oops, I accidentally fell asleep… and took the app with me!) Do you forgive me?" },
   yes: { mood: "cute", title: "Shanku~! ♡", sub: "You're the best. Mikkun is wide awake now, promise!" },
-  no: { mood: "teary", title: "Pien… gomen gomen gomen!", sub: "It was only one hour… I'll never nap again. Onegai? 🥺" },
+  no: { mood: "sob", title: "Pien… gomen gomen gomen!", sub: "It was only one hour… I'll never nap again. Onegai? 🥺" },
   grudge: { mood: "evil", title: "Fine. Hold your grudge…", sub: "I'll try my chances. Muahahaha 😈" },
 };
 
@@ -68,7 +68,7 @@ export function ApologyPopup() {
     <div className="fixed inset-0 z-[970] flex items-center justify-center bg-[#3A2117]/45 px-4" role="dialog" aria-label="Mikkun says sorry">
       <div
         key={step}
-        className={`mk-rise flex w-full max-w-[380px] flex-col items-center gap-3 rounded-[28px] border-2 px-5 pb-5 pt-4 text-center ${evil ? "mk-tremble" : ""}`}
+        className={`mk-rise flex w-full max-w-[380px] flex-col items-center gap-3 rounded-[28px] border-2 px-5 pb-5 pt-4 text-center ${evil || step === "no" ? "mk-tremble" : ""}`}
         style={{
           background: evil ? "radial-gradient(circle at 50% 30%, #5A0A16 0%, #12060A 75%)" : "#FFFFFF",
           borderColor: evil ? "#FF2D55" : "#FF8A1F",

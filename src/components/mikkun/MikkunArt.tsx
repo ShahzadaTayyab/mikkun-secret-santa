@@ -396,6 +396,31 @@ export function MikkunArt({ v, uid, label, className }: Props) {
             <Anim attributeName="opacity" values="0.9;0" dur="1.1s" begin="0.5s" repeatCount="indefinite" />
           </circle>
         </g>
+        {/* sob (Dec 11, not in Mikkun.dc.html): 😭 squeezed eyes, worried brows, wailing mouth, tear rivers */}
+        <g display={v.dSob}>
+          <path d="M58 116 Q50 140 56 172" fill="none" stroke="#8FD3FF" style={{ strokeWidth: "8", strokeLinecap: "round", strokeDasharray: "9 5" }}>
+            <Anim attributeName="stroke-dashoffset" values="0;-28" dur="0.6s" repeatCount="indefinite" />
+          </path>
+          <path d="M142 116 Q150 140 144 172" fill="none" stroke="#8FD3FF" style={{ strokeWidth: "8", strokeLinecap: "round", strokeDasharray: "9 5" }}>
+            <Anim attributeName="stroke-dashoffset" values="0;-28" dur="0.6s" repeatCount="indefinite" />
+          </path>
+          <ellipse cx="56" cy="174" rx="5" ry="6" fill="#8FD3FF">
+            <Anim attributeName="cy" values="172;196" dur="0.7s" repeatCount="indefinite" />
+            <Anim attributeName="opacity" values="1;0" dur="0.7s" repeatCount="indefinite" />
+          </ellipse>
+          <ellipse cx="144" cy="174" rx="5" ry="6" fill="#8FD3FF">
+            <Anim attributeName="cy" values="172;196" dur="0.7s" begin="0.35s" repeatCount="indefinite" />
+            <Anim attributeName="opacity" values="1;0" dur="0.7s" begin="0.35s" repeatCount="indefinite" />
+          </ellipse>
+          <ellipse cx="60" cy="128" rx="11" ry="6" fill="#FF4F7B" opacity="0.35" />
+          <ellipse cx="140" cy="128" rx="11" ry="6" fill="#FF4F7B" opacity="0.35" />
+          <path d="M62 112 Q76 100 90 112 M110 112 Q124 100 138 112" fill="none" stroke="#3A2117" style={{ strokeWidth: "5", strokeLinecap: "round" }} />
+          <path d="M60 94 Q72 92 86 84 M140 94 Q128 92 114 84" fill="none" stroke="#3A2117" style={{ strokeWidth: "4", strokeLinecap: "round" }} />
+          <path d="M80 136 Q100 116 120 136 Q122 160 100 160 Q78 160 80 136 Z" fill="#7A1E1E">
+            <Anim attributeName="d" values="M80 136 Q100 116 120 136 Q122 160 100 160 Q78 160 80 136 Z;M82 136 Q100 120 118 136 Q119 154 100 154 Q81 154 82 136 Z;M80 136 Q100 116 120 136 Q122 160 100 160 Q78 160 80 136 Z" dur="0.5s" repeatCount="indefinite" />
+          </path>
+          <ellipse cx="100" cy="153" rx="9" ry="4.5" fill="#FF7A93" />
+        </g>
         <g display={v.dWhy}>
           <circle cx="76" cy="108" r="14" fill="#FFFFFF" stroke="#3A2117" style={{ strokeWidth: "2.5" }} />
           <circle cx="124" cy="108" r="14" fill="#FFFFFF" stroke="#3A2117" style={{ strokeWidth: "2.5" }} />
