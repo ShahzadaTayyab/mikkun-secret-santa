@@ -1,3 +1,4 @@
+import { ApologyMeter } from "../components/ApologyMeter";
 import { useCallback, useEffect, useState } from "react";
 import { Navigate } from "react-router";
 import { serverNow, useSession } from "../app/sessionContext";
@@ -70,6 +71,8 @@ export function Waiting() {
           <Menu />
         </div>
       </div>
+
+      <ApologyMeter />
 
       <div className="flex items-center gap-1.5">
         <Mikkun mood={left ? "sus" : "cute"} size={104} />

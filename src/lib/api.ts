@@ -124,6 +124,9 @@ export const api = {
     call<{ ok: true; token: string; first_name: string }>("join_new", { p_invite: inv(), p_first_name: firstName, p_pin: pin }),
   login: (personId: string, pin: string) => call<LoginResult>("login", { p_invite: inv(), p_participant_id: personId, p_pin: pin }),
   logout: () => call<void>("logout", { p_token: tok() }),
+  apologyMeter: () =>
+    call<{ forgave: number; punish: number; deciding: number; verdict_at: string | null; server_now: string; verdict: "guilty" | "forgiven" | null }>(
+      "get_apology_meter", { p_token: tok() }),
   me: () => call<Me>("get_me", { p_token: tok() }),
 
   // Wishlist

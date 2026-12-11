@@ -3,6 +3,7 @@ import { useLocation } from "react-router";
 import { useSession } from "../app/sessionContext";
 import { isStaging } from "../lib/build";
 import { logView } from "../lib/report";
+import { ApologyMeter } from "./ApologyMeter";
 import { Mikkun, type MikkunMood } from "./mikkun";
 
 // Mikkun's apology (Dec 11): the app was down for an hour (a settings save wiped the invite
@@ -163,6 +164,7 @@ export function ApologyPopup() {
             <button onClick={() => answer("reask")} className={`${secondary} !text-[14px] leading-tight`}>You know what, he&rsquo;s right. You should be punished</button>
           </div>
         )}
+        {(step === "thanks" || step === "grudge" || step === "smugYes") && <ApologyMeter compact />}
         {step === "smugYes" && (
           <button onClick={close} className="min-h-[52px] w-full rounded-full border-0 bg-mikan font-heading text-[18px] font-bold text-ink shadow-[0_5px_0_#E8590C]">
             Hmph~ okay okay
@@ -176,7 +178,7 @@ export function ApologyPopup() {
         )}
         {step === "sparkle" && (
           <div className="flex w-full flex-col gap-2">
-            <button onClick={() => { answer("thanks", "yes"); window.setTimeout(() => setStep(null), 1600); }} className={primary}>Sure! ♡</button>
+            <button onClick={() => { answer("thanks", "yes"); window.setTimeout(() => setStep(null), 3200); }} className={primary}>Sure! ♡</button>
             <button onClick={() => answer("reask")} className={`${secondary} !text-[15px]`}>You know what, I changed my mind</button>
           </div>
         )}

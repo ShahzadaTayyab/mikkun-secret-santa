@@ -1,3 +1,4 @@
+import { ApologyMeter } from "../components/ApologyMeter";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { useSession } from "../app/sessionContext";
@@ -203,6 +204,7 @@ export function Wishlist() {
           )
         }
       />
+      <ApologyMeter />
 
       <div>
         <h1 className="m-0 font-heading text-[32px] font-bold leading-[1.1]">Your wishlist</h1>

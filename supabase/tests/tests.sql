@@ -201,6 +201,18 @@ select public.log_view(t.tk('Kenji'), 'apology:r1:1:no');
 select public.log_view(t.tk('Kenji'), 'apology:r1:2:grudge');
 select t.fails($$ select public.admin_apology_log(t.tk('Haruka')) $$, 'not_admin');
 select t.ok((select jsonb_array_length(x->'steps') from jsonb_array_elements(public.admin_apology_log(t.tk('Tayyab'))) x where x->>'first_name' = 'Kenji') = 3, 'all 3 apology steps kept, in order');
+\echo '6g. forgive vs punish meter: totals only, players can see it'
+select public.log_view(t.tk('Aiko'), 'apology:a1:0:shown');
+select public.log_view(t.tk('Aiko'), 'apology:a1:1:sparkle');
+select public.log_view(t.tk('Aiko'), 'apology:a1:2:thanks');
+select public.log_view(t.tk('Dan'), 'apology:d1:0:shown');
+select public.log_view(t.tk('Dan'), 'apology:d1:1:no');
+select public.log_view(t.tk('Ryo'), 'apology:r1:0:shown');
+select t.fails($$ select public.get_apology_meter('nope') $$, 'not_logged_in');
+select t.ok((public.get_apology_meter(t.tk('Haruka'))->>'forgave')::int >= 1, 'a player sees the forgave count');
+select t.ok((public.get_apology_meter(t.tk('Haruka'))->>'punish')::int >= 2, 'No and No-I-dont both count as punish (Dan, Kenji)');
+select t.ok((public.get_apology_meter(t.tk('Haruka'))->>'deciding')::int >= 1, 'saw it but no answer counts as deciding (Ryo)');
+select t.ok(not (public.get_apology_meter(t.tk('Haruka'))::text ~ '(Aiko|Dan|Ryo|Kenji)'), 'the meter never names anyone');
 \echo '7. the draw'
 create temp table nudges_before as select count(*) n from public.nudges;
 select t.ok((public.admin_run_draw(t.tk('Tayyab'))->>'people')::int = 12, 'draw ran');
@@ -383,7 +395,7 @@ select public.log_view(t.tk('Aiko'), '/wishlist');
 select public.log_view(t.tk('Aiko'), '/wishlist');
 select public.log_view(t.tk('Aiko'), '/box');
 select public.log_view('bad-token', '/wishlist');
-select t.ok((select count(*) from public.app_events where kind = 'view' and first_name = 'Aiko') = 2, 'views throttled per screen');
+select t.ok((select count(*) from public.app_events where kind = 'view' and first_name = 'Aiko' and detail->>'screen' not like 'apology:%') = 2, 'views throttled per screen');
 -- Error reports: anonymous allowed, person filled in when known, deduped, rate limited.
 select t.tk('Aiko') as aiko_tok \gset
 set role anon;
