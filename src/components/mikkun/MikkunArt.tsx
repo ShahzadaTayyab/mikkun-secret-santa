@@ -428,14 +428,13 @@ export function MikkunArt({ v, uid, label, className }: Props) {
         <g display={v.dBoss}>
           <ellipse cx="60" cy="130" rx="11" ry="6" fill="#FF4F7B" opacity="0.3" />
           <ellipse cx="140" cy="130" rx="11" ry="6" fill="#FF4F7B" opacity="0.3" />
-          <path d="M62 112 Q75 102 90 107 Q78 117 62 112 Z" fill="#3A2117" />
-          <path d="M110 107 Q125 102 138 112 Q122 117 110 107 Z" fill="#3A2117" />
-          <ellipse cx="80" cy="108.5" rx="2.6" ry="1.5" fill="#FFFFFF" />
-          <ellipse cx="128" cy="108.5" rx="2.6" ry="1.5" fill="#FFFFFF" />
-          <path d="M72 126 Q100 130 128 126 Q124 152 100 154 Q76 152 72 126 Z" fill="#7A1E1E" />
-          <path d="M75 127 Q100 131 125 127 Q124 134 100 135 Q76 134 75 127 Z" fill="#FFFFFF" />
-          <ellipse cx="100" cy="147" rx="11" ry="4" fill="#FF7A93" />
-          <path d="M70 125 Q68 121 66 120 M130 125 Q132 121 134 120" fill="none" stroke="#7A1E1E" style={{ strokeWidth: "2.5", strokeLinecap: "round" }} />
+          <ellipse cx="78" cy="112" rx="12" ry="9" fill="#FFFFFF" />
+          <ellipse cx="124" cy="112" rx="12" ry="9" fill="#FFFFFF" />
+          <circle cx="86" cy="113" r="5.5" fill={`url(#${uid("mk-eye")})`} />
+          <circle cx="132" cy="113" r="5.5" fill={`url(#${uid("mk-eye")})`} />
+          <path d="M64 106 L92 106 M110 106 L138 106" stroke="#3A2117" style={{ strokeWidth: "5", strokeLinecap: "round" }} />
+          <path d="M74 131 Q100 150 128 129" fill="none" stroke="#3A2117" style={{ strokeWidth: "3.8", strokeLinecap: "round" }} />
+          <path d="M126 126 Q131 127 130 132" fill="none" stroke="#3A2117" style={{ strokeWidth: "2.6", strokeLinecap: "round" }} />
           <g transform="rotate(-3 100 80)">
             <path d="M52 74 Q52 96 74 96 Q94 95 95 76 Z" fill="#1A1A2E" />
             <path d="M105 76 Q106 95 126 96 Q148 96 148 74 Z" fill="#1A1A2E" />
