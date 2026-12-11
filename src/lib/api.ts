@@ -47,7 +47,7 @@ const inv = () => storage.invite() ?? "";
 
 export type RosterEntry = { id: string; first_name: string; joined: boolean; has_pin?: boolean; ready?: boolean };
 export type PublicState = {
-  stage: Stage; budget_yen: number; registration_at: string | null; draw_at: string | null;
+  stage: Stage; budget_yen: number; registration_at: string | null; wishlist_close_at?: string | null; draw_at: string | null;
   exchange_at: string | null; drawn: boolean; server_now: string; roster: RosterEntry[];
 };
 export type Me = {

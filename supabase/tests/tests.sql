@@ -25,6 +25,9 @@ create function t.norm(tabs jsonb) returns jsonb language sql as $$
 $$;
 
 \echo '1. setup, invite code, admin join during teaser'
+-- The real close and verdict times are fixed dates that pass; tests set their own.
+delete from app_private.settings where key = 'wishlist_close_at';
+update app_private.settings set value = (now() + interval '1 day')::text where key = 'apology_verdict_at';
 select app_private.setup_event('mikan-test 2026', 'Tayyab');
 select t.fails($$ select public.get_public_state('wrong') $$, 'bad_invite');
 select t.ok((public.get_public_state('MIKAN-TEST-2026')->>'stage') = 'teaser', 'invite normalized (case, spaces, dashes)');
@@ -169,6 +172,17 @@ create temp table fixw as select (public.admin_save_wishlist_item(t.tk('Tayyab')
 select t.ok(exists (select 1 from public.wishlist_items where id = (select id from fixw) and participant_id = t.pid('Kenji')), 'organizer added an item for Kenji');
 select t.fails(format($$ select public.admin_save_wishlist_item(t.tk('Tayyab'), t.pid('Kenji'), %L, 'x', 999999) $$, (select id from fixw)), 'over_budget');
 select public.admin_save_wishlist_item(t.tk('Tayyab'), t.pid('Kenji'), (select id from fixw), 'Organizer fixed this', 900);
+-- Wishlist close time: players are locked out, Santa HQ can still fix things.
+select t.ok((public.get_public_state('MIKANTEST2026') ? 'wishlist_close_at'), 'public state has wishlist_close_at');
+insert into app_private.settings values ('wishlist_close_at', (now() - interval '1 minute')::text);
+select t.ok((public.get_public_state('MIKANTEST2026')->>'wishlist_close_at') is not null, 'public state shows the close time');
+select t.fails($$ select public.save_wishlist_item(t.tk('Kenji'), null, 'Too late', 500) $$, 'wishlist_closed');
+select t.fails(format($$ select public.delete_wishlist_item(t.tk('Kenji'), %L) $$, (select id from fixw)), 'wishlist_closed');
+select public.admin_save_wishlist_item(t.tk('Tayyab'), t.pid('Kenji'), (select id from fixw), 'Organizer fixed this after close', 900);
+select t.ok((select title from public.wishlist_items where id = (select id from fixw)) = 'Organizer fixed this after close', 'HQ can still edit after close');
+update app_private.settings set value = (now() + interval '1 hour')::text where key = 'wishlist_close_at';
+select public.save_wishlist_item(t.tk('Kenji'), (select id from fixw), 'Organizer fixed this', 900);
+delete from app_private.settings where key = 'wishlist_close_at';
 select t.ok((select title from public.wishlist_items where id = (select id from fixw)) = 'Organizer fixed this', 'organizer edited it');
 select t.ok(exists (select 1 from public.app_events where participant_id = t.pid('Kenji') and kind = 'wishlist_edit'), 'edit is in Kenji''s history');
 select public.admin_delete_wishlist_item(t.tk('Tayyab'), t.pid('Kenji'), (select id from fixw));

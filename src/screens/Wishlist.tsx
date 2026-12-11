@@ -1,16 +1,16 @@
 import { ApologyMeter } from "../components/ApologyMeter";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
-import { useSession } from "../app/sessionContext";
+import { serverNow, useSession } from "../app/sessionContext";
 import { Mikkun } from "../components/mikkun";
-import { Header, MikkunSays, PillButton, Screen } from "../components/ui";
+import { Header, MikkunSays, PillButton, PillLink, Screen } from "../components/ui";
 import { amazonSearchUrl, api, type WishItem } from "../lib/api";
 import { errorCode, friendlyError } from "../lib/errors";
 import { yen } from "../lib/time";
 import { afterAdd, afterSent, applyOps, enqueue, isFinal, loadForm, loadQueue, newTempId, saveForm, saveQueue, type WishOp } from "../lib/wishQueue";
 
 // 3 Wishlist (design/screens/Wishlist.dc.html): 3 to 5 things, budget max each.
-// Every change saves itself. Tap an item to edit or remove it. Locks after the draw.
+// Every change saves itself. Tap an item to edit or remove it. Locks at the wishlist close time and after the draw.
 // Changes go into a queue kept on the phone (lib/wishQueue.ts) and a loop sends them,
 // retrying on a bad connection, so nothing typed is ever lost.
 type SaveState = "saved" | "saving" | "error";
@@ -19,10 +19,22 @@ const RETRY_MS = [2000, 5000, 10000, 20000, 30000, 60000];
 const digits = (s: string) => Number(String(s).replace(/[^0-9]/g, "")) || 0;
 
 export function Wishlist() {
-  const { me, refresh } = useSession();
+  const session = useSession();
+  const { me, pub, refresh } = session;
   const navigate = useNavigate();
   const budget = me?.budget_yen ?? 3000;
-  const locked = Boolean(me?.drawn);
+  // Dec 12: wishlists close at noon. Re-render at that moment so an open screen locks by itself.
+  const closeAt = pub?.wishlist_close_at ? new Date(pub.wishlist_close_at).getTime() : null;
+  const [now, setNow] = useState(() => serverNow(session));
+  useEffect(() => {
+    if (closeAt === null) return;
+    const ms = closeAt - serverNow(session);
+    if (ms <= 0) return;
+    const t = window.setTimeout(() => setNow(serverNow(session)), Math.min(ms + 500, 2_000_000_000));
+    return () => window.clearTimeout(t);
+  }, [closeAt, session]);
+  const closed = !me?.drawn && closeAt !== null && now >= closeAt;
+  const locked = Boolean(me?.drawn) || closed;
   const pid = me?.id ?? "anon";
 
   const [items, setItems] = useState<WishItem[] | null>(null);
@@ -209,7 +221,11 @@ export function Wishlist() {
       <div>
         <h1 className="m-0 font-heading text-[32px] font-bold leading-[1.1]">Your wishlist</h1>
         <p className="m-0 mt-0.5 text-[13px] text-muted">
-          {locked ? "The draw happened, so your list is locked. Your Santa is shopping~" : `3 to 5 things, ${yen(budget)} max each. Every change saves itself.`}
+          {closed
+            ? "Wishlists are closed. Your list is set. See you on draw night~"
+            : locked
+              ? "The draw happened, so your list is locked. Your Santa is shopping~"
+              : `3 to 5 things, ${yen(budget)} max each. Every change saves itself.`}
         </p>
       </div>
 
@@ -324,6 +340,11 @@ export function Wishlist() {
         <div className="mt-auto flex justify-center">
           <Mikkun mood="naughty" size={120} />
         </div>
+      )}
+      {closed && (
+        <PillLink to="/waiting" className="text-[17px]" sub="Draw night countdown">
+          Go to the waiting room
+        </PillLink>
       )}
     </Screen>
   );

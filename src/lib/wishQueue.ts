@@ -88,5 +88,5 @@ export function applyOps(items: WishItem[], q: WishOp[]): WishItem[] {
 }
 
 // Answers that mean "this change can never be saved": don't retry, tell the person.
-const FINAL = new Set(["over_budget", "bad_price", "empty_title", "wishlist_full", "locked_after_draw", "not_found"]);
+const FINAL = new Set(["over_budget", "bad_price", "empty_title", "wishlist_full", "locked_after_draw", "wishlist_closed", "not_found"]);
 export const isFinal = (code: string) => FINAL.has(code);

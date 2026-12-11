@@ -15,6 +15,7 @@ const MESSAGES: Record<string, string> = {
   wishlist_full: "5 things max. Remove one to add another.",
   wishlist_too_short: "Add at least 3 things first.",
   locked_after_draw: "The draw happened, so this is locked now.",
+  wishlist_closed: "Wishlists are closed now. Ask the organizer if something is wrong.",
   not_drawn_yet: "The draw hasn't happened yet.",
   name_taken: "That name is already here. If it's you, tap it above. If not, add a last initial (like Ken S).",
   bad_name: "Just your first name, onegai. Letters only, up to 20.",

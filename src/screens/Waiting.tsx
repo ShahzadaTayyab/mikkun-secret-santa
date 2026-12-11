@@ -55,6 +55,10 @@ export function Waiting() {
   const drawAt = pub?.draw_at ? new Date(pub.draw_at).getTime() : null;
   const msLeft = drawAt !== null ? drawAt - now : null;
   const soon = msLeft !== null && msLeft < 10 * 60_000;
+  // Dec 12: the timer counts to the wishlist close first, then to draw night.
+  const closeAt = pub?.wishlist_close_at ? new Date(pub.wishlist_close_at).getTime() : null;
+  const closing = closeAt !== null && now < closeAt;
+  const timerMs = closing ? closeAt - now : msLeft;
   const spots = pileSpots(ready.length);
 
   return (
@@ -132,11 +136,13 @@ export function Waiting() {
 
       <div className="flex items-center justify-between gap-3 rounded-[22px] border-2 border-line bg-white px-[18px] py-3.5">
         <div className="flex flex-col">
-          <span className="text-[14px] font-extrabold">{msLeft !== null && msLeft <= 0 ? "Draw night is now!" : "Draw night in"}</span>
-          <span className="mt-0.5 text-[12px] text-muted">{pub?.draw_at ? shortDateTime(pub.draw_at) : "Date coming soon"}</span>
+          <span className="text-[14px] font-extrabold">{closing ? "Wishlists close in" : msLeft !== null && msLeft <= 0 ? "Draw night is now!" : "Draw night in"}</span>
+          <span className="mt-0.5 text-[12px] text-muted">
+            {closing ? shortDateTime(pub!.wishlist_close_at!) + ", then draw night" : pub?.draw_at ? shortDateTime(pub.draw_at) : "Date coming soon"}
+          </span>
         </div>
         <span className="font-heading text-[clamp(28px,10vw,40px)] font-bold tabular-nums">
-          {msLeft === null ? "--:--:--" : msLeft <= 0 ? "Now!" : countdown(msLeft)}
+          {timerMs === null ? "--:--:--" : timerMs <= 0 ? "Now!" : countdown(timerMs)}
         </span>
       </div>
 
