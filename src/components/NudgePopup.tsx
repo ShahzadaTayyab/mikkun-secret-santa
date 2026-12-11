@@ -55,6 +55,7 @@ export function NudgePopup() {
     const n = nudgeFor(me.step, me.wishlist_count, me.first_name, pathname);
     if (!n) return;
     const t = window.setTimeout(() => {
+      if (apologyPending()) return;   // checked again: the apology may have just been reset to show
       shownThisOpen = true;
       setNudge(n);
       logView("nudge:" + n.key);

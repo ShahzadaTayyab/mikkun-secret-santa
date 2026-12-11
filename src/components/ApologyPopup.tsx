@@ -27,14 +27,22 @@ function markSeen(answer: string) {
   }
 }
 
-type Step = "ask" | "yes" | "no" | "grudge";
+// Tayyab's flow: watery eyes asks. No: sobbing, then No again: devil. Yes: sparkly
+// "sure sure?", then Sure: "Shanku~" and back to the app, or "I changed my mind": back to
+// watery eyes ("ehh?!"), and from there the same No path.
+type Step = "ask" | "reask" | "sparkle" | "thanks" | "no" | "grudge";
 
 const STEP: Record<Step, { mood: MikkunMood; title: string; sub: string }> = {
-  ask: { mood: "sob", title: "Gomen ne~ ukkari nechatta… 💤🥺", sub: "(Oops, I accidentally fell asleep… and took the app with me!) Do you forgive me?" },
-  yes: { mood: "cute", title: "Shanku~! ♡", sub: "You're the best. Mikkun is wide awake now, promise!" },
-  no: { mood: "sob", title: "Pien… gomen gomen gomen!", sub: "It was only one hour… I'll never nap again. Onegai? 🥺" },
+  ask: { mood: "teary", title: "Gomen ne~ ukkari nechatta… 💤🥺", sub: "(Oops, I accidentally fell asleep… and took the app with me!) Do you forgive me?" },
+  reask: { mood: "teary", title: "Ehh?! 🥺 But… gomen ne?", sub: "You changed your mind?! Mikkun's heart… Do you forgive me? Onegai?" },
+  sparkle: { mood: "cute", title: "Hontou?! ✨ You forgive me?", sub: "Sure sure? Like, really really?" },
+  thanks: { mood: "cute", title: "Shanku~! ♡", sub: "You're the best. Mikkun is wide awake now, promise!" },
+  no: { mood: "sob", title: "Pien… gomen gomen gomen!", sub: "It was only one hour… I'll never nap again. Onegai? 😭" },
   grudge: { mood: "evil", title: "Fine. Hold your grudge…", sub: "I'll try my chances. Muahahaha 😈" },
 };
+
+const primary = "min-h-[52px] flex-1 rounded-full border-0 bg-mikan font-heading text-[18px] font-bold text-ink shadow-[0_5px_0_#E8590C]";
+const secondary = "min-h-[52px] flex-1 rounded-full border-2 border-line bg-white px-3 font-heading text-[18px] font-bold text-ink";
 
 export function ApologyPopup() {
   const { me } = useSession();
@@ -84,38 +92,39 @@ export function ApologyPopup() {
           boxShadow: evil ? "0 8px 0 #3A0610" : "0 8px 0 #FFC79A",
         }}
       >
-        <Mikkun mood={s.mood} size={140} hat={evil ? "off" : "on"} hair={evil ? "spiky" : "none"} />
+        <div className="relative">
+          <Mikkun mood={s.mood} size={140} hat={evil ? "off" : "on"} hair={evil ? "spiky" : "none"} />
+          {(step === "sparkle" || step === "thanks") &&
+            ["-left-4 top-2", "-right-3 top-0", "-left-2 bottom-6", "-right-5 bottom-10", "left-1/2 -top-4"].map((pos, i) => (
+              <span key={pos} aria-hidden="true" className={`mk-sparkle absolute ${pos} text-[24px]`} style={{ animationDelay: i * 0.15 + "s" }}>✨</span>
+            ))}
+        </div>
         <div className="flex flex-col gap-1">
           <span className={`font-heading text-[22px] font-bold leading-tight ${evil ? "text-[#FF2D55]" : "text-ink"}`}>{s.title}</span>
           <span className={`text-[14px] ${evil ? "text-[#FFD7DE]" : "text-muted"}`}>{s.sub}</span>
         </div>
 
-        {step === "ask" && (
+        {(step === "ask" || step === "reask") && (
           <div className="flex w-full gap-2">
-            <button onClick={() => answer("yes", "yes")} className="min-h-[52px] flex-1 rounded-full border-0 bg-mikan font-heading text-[18px] font-bold text-ink shadow-[0_5px_0_#E8590C]">
-              Yes~ ♡
-            </button>
-            <button onClick={() => answer("no")} className="min-h-[52px] flex-1 rounded-full border-2 border-line bg-white font-heading text-[18px] font-bold text-ink">
-              No!
-            </button>
+            <button onClick={() => answer("sparkle")} className={primary}>Yes~ ♡</button>
+            <button onClick={() => answer("no")} className={secondary}>No!</button>
+          </div>
+        )}
+        {step === "sparkle" && (
+          <div className="flex w-full flex-col gap-2">
+            <button onClick={() => { answer("thanks", "yes"); window.setTimeout(() => setStep(null), 1600); }} className={primary}>Sure! ♡</button>
+            <button onClick={() => answer("reask")} className={`${secondary} !text-[15px]`}>You know what, I changed my mind</button>
           </div>
         )}
         {step === "no" && (
           <div className="flex w-full gap-2">
-            <button onClick={() => answer("yes", "yes-after-no")} className="min-h-[52px] flex-1 rounded-full border-0 bg-mikan font-heading text-[18px] font-bold text-ink shadow-[0_5px_0_#E8590C]">
-              Okay, okay~
-            </button>
-            <button onClick={() => answer("grudge", "grudge")} className="min-h-[52px] flex-1 rounded-full border-2 border-line bg-white font-heading text-[16px] font-bold text-ink">
-              No, I don&rsquo;t
-            </button>
+            <button onClick={() => answer("sparkle")} className={primary}>Okay, okay~</button>
+            <button onClick={() => answer("grudge", "grudge")} className={`${secondary} !text-[16px]`}>No, I don&rsquo;t</button>
           </div>
         )}
-        {(step === "yes" || step === "grudge") && (
-          <button
-            onClick={close}
-            className={`min-h-[52px] w-full rounded-full border-0 font-heading text-[18px] font-bold ${evil ? "bg-[#FF2D55] text-white shadow-[0_5px_0_#7A0A1E]" : "bg-mikan text-ink shadow-[0_5px_0_#E8590C]"}`}
-          >
-            {evil ? "…okay bye 😈" : "Yay~ let's go"}
+        {step === "grudge" && (
+          <button onClick={close} className="min-h-[52px] w-full rounded-full border-0 bg-[#FF2D55] font-heading text-[18px] font-bold text-white shadow-[0_5px_0_#7A0A1E]">
+            …okay bye 😈
           </button>
         )}
       </div>
