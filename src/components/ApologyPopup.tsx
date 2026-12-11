@@ -7,7 +7,8 @@ import { Mikkun, type MikkunMood } from "./mikkun";
 
 // Mikkun's apology (Dec 11): the app was down for an hour (a settings save wiped the invite
 // code). Everyone sees this once, the next time they open the app while logged in.
-// Yes: happy "Shanku~". No: more tears. No again: evil Mikkun accepts the grudge.
+// "Ukkari nechatta" = oops, I accidentally fell asleep. Yes: happy "Shanku~". No: more tears.
+// No again: evil Mikkun accepts the grudge.
 
 const KEY = (isStaging ? "mk-staging-" : "mk-") + "apology-dec11";
 
@@ -29,7 +30,7 @@ function markSeen(answer: string) {
 type Step = "ask" | "yes" | "no" | "grudge";
 
 const STEP: Record<Step, { mood: MikkunMood; title: string; sub: string }> = {
-  ask: { mood: "teary", title: "Gomen ne… galti se aankh lag gayi thi 🥺", sub: "(I accidentally dozed off and the app went to sleep with me…) Do you forgive me?" },
+  ask: { mood: "teary", title: "Gomen ne~ ukkari nechatta… 💤🥺", sub: "(Oops, I accidentally fell asleep… and took the app with me!) Do you forgive me?" },
   yes: { mood: "cute", title: "Shanku~! ♡", sub: "You're the best. Mikkun is wide awake now, promise!" },
   no: { mood: "teary", title: "Pien… gomen gomen gomen!", sub: "It was only one hour… I'll never nap again. Onegai? 🥺" },
   grudge: { mood: "evil", title: "Fine. Hold your grudge…", sub: "I'll try my chances. Muahahaha 😈" },
