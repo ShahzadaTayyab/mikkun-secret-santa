@@ -1,8 +1,6 @@
 import { useEffect, type ReactNode } from "react";
 import { Navigate, Outlet, useLocation } from "react-router";
 import { InstallPrompt } from "../components/InstallPrompt";
-import { ApologyPopup } from "../components/ApologyPopup";
-import { NudgePopup } from "../components/NudgePopup";
 import { PunishPopup } from "../components/PunishPopup";
 import { TourBar } from "../components/TourBar";
 import { MikkunMessage } from "../components/ui";
@@ -29,8 +27,7 @@ export function Root() {
       <Outlet />
       <TourBar />
       <InstallPrompt />
-      <NudgePopup />
-      <ApologyPopup />
+      {/* Dec 12: the apology rounds and the registration nudges are over, so they are no longer mounted. */}
       <PunishPopup />
     </SessionProvider>
   );

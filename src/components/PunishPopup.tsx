@@ -14,6 +14,7 @@ import { PUNISH_IMG } from "./PunishCard";
 const KEY = (isStaging ? "mk-staging-" : "mk-") + "punish-appeal";
 let open = false;
 let due = false;
+let linkResetDone = false;   // module level: the test link resets once per page load, even across remounts
 /** The appeal is open or about to open (the nudge waits for it). */
 export function punishPending(): boolean {
   return open || due;
@@ -27,7 +28,6 @@ export function PunishPopup() {
   const [step, setStep] = useState<Step | null>(null);
   const [run] = useState(() => Date.now().toString(36));
   const seq = useRef(0);
-  const resetDone = useRef(false);
   const quiet = pathname.startsWith("/admin") || pathname.startsWith("/dev") || pathname === "/join";
   const again = new URLSearchParams(search).get("punish") === "again";
   const log = (name: string) => {
@@ -36,8 +36,8 @@ export function PunishPopup() {
   };
 
   useEffect(() => {
-    if (again && !resetDone.current) {
-      resetDone.current = true;
+    if (again && !linkResetDone) {
+      linkResetDone = true;
       try {
         localStorage.removeItem(KEY);
       } catch {
@@ -119,7 +119,7 @@ export function PunishPopup() {
             </p>
             <div className="mt-1 flex w-full gap-2">
               <button onClick={() => go("shift", "servesRight")} className="min-h-12 flex-1 rounded-full border-0 bg-[#FF4F7B] font-heading text-[16px] font-bold text-white shadow-[0_4px_0_#C9284F]">
-                Serves him right 😈
+                Deserved it 😈
               </button>
               <button onClick={() => go("shift", "poorMikkun")} className="min-h-12 flex-1 rounded-full border-2 border-line bg-white font-heading text-[16px] font-bold text-ink">
                 Poor Mikkun 🥺
