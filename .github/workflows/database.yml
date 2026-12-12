@@ -82,7 +82,7 @@ jobs:
       - if: steps.check.outputs.ready == 'true'
         uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.6.0   # pinned: "latest" asks the GitHub API and can hit its rate limit (Dec 13)
       - if: steps.check.outputs.ready == 'true'
         run: supabase link --project-ref "$REF"
       - if: steps.check.outputs.ready == 'true'
@@ -122,7 +122,7 @@ jobs:
           fi
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.6.0   # pinned: "latest" asks the GitHub API and can hit its rate limit (Dec 13)
       # Staging first: production only gets migrations staging already has.
       - name: Check staging already has every migration
         run: |
