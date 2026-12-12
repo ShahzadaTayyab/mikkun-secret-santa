@@ -336,6 +336,20 @@ select t.ok(public.open_my_box(t.tk(name))->>'receiver_id'
 select t.ok(public.get_my_person(t.tk('Haruka'))->>'first_name'
             = (select p.first_name from public.assignments a join public.participants p on p.id = a.receiver_id
                 where a.giver_id = t.pid('Haruka')), 'get_my_person = own receiver');
+-- Wishlist hints: the Santa sees the hint, the wish itself never changes.
+create temp table hw as
+  select w.id, w.title from public.wishlist_items w
+   where w.participant_id = (select receiver_id from public.assignments where giver_id = t.pid('Haruka')) order by w.sort limit 1;
+select t.ok((public.get_my_person(t.tk('Haruka'))->'wishlist'->0->>'title') = (select title from hw), 'no hint yet: the Santa sees the wish');
+select t.fails(format($$ select public.admin_set_wishlist_hint(t.tk('Haruka'), %L, 'x') $$, (select id from hw)), 'not_admin');
+select t.fails($$ select public.admin_set_wishlist_hint(t.tk('Tayyab'), gen_random_uuid(), 'x') $$, 'not_found');
+select public.admin_set_wishlist_hint(t.tk('Tayyab'), (select id from hw), '  Something cozy for cold days  ', 'warm socks');
+select t.ok((public.get_my_person(t.tk('Haruka'))->'wishlist'->0->>'title') = 'Something cozy for cold days', 'the Santa sees the hint');
+select t.ok((public.get_my_person(t.tk('Haruka'))->'wishlist'->0->>'search') = 'warm socks'
+            and (public.get_my_person(t.tk('Haruka'))->'wishlist'->0->>'hinted')::boolean, 'hint search words and flag');
+select t.ok((select title from public.wishlist_items where id = (select id from hw)) = (select title from hw), 'the original wish is untouched');
+select public.admin_set_wishlist_hint(t.tk('Tayyab'), (select id from hw), '');
+select t.ok((public.get_my_person(t.tk('Haruka'))->'wishlist'->0->>'title') = (select title from hw), 'an empty hint clears it');
 
 \echo '9. hints: the person never learns who asked'
 select public.ask_question(t.tk('Haruka'), 'Cozy or cute?', 'Psst! Someone wants to know… cozy or cute?')

@@ -15,6 +15,9 @@ import { PUNISH_IMG } from "./PunishCard";
 // Test link: ?punish=again shows it again on this phone.
 
 const KEY = (isStaging ? "mk-staging-" : "mk-") + "punish-suspended";
+// Dec 13: the overnight news (Yuzu-kun's all-nighter, the draw moved). Phones that already saw
+// the story get only this screen.
+const NEWS = (isStaging ? "mk-staging-" : "mk-") + "punish-allnighter";
 let open = false;
 let due = false;
 let linkResetDone = false;   // module level: the test link resets once per page load, even across remounts
@@ -23,7 +26,7 @@ export function punishPending(): boolean {
   return open || due;
 }
 
-const STEPS = ["night", "late", "car", "suspended", "boss"] as const;
+const STEPS = ["night", "late", "car", "suspended", "boss", "allnighter"] as const;
 type Step = (typeof STEPS)[number];
 
 export function PunishPopup() {
@@ -44,17 +47,20 @@ export function PunishPopup() {
       linkResetDone = true;
       try {
         localStorage.removeItem(KEY);
+        localStorage.removeItem(NEWS);
       } catch {
         /* storage blocked */
       }
     }
     let seen = true;
+    let newsSeen = true;
     try {
       seen = Boolean(localStorage.getItem(KEY));
+      newsSeen = Boolean(localStorage.getItem(NEWS));
     } catch {
       /* storage blocked: never show */
     }
-    if (!me || me.drawn || quiet || step || seen) return;
+    if (!me || me.drawn || quiet || step || (seen && newsSeen)) return;
     let alive = true;
     due = true;
     api.mikkunPokes().then((s) => {
@@ -67,11 +73,12 @@ export function PunishPopup() {
         if (!alive) return;
         try {
           localStorage.setItem(KEY, "seen");   // once, even if they close the app halfway
+          localStorage.setItem(NEWS, "seen");
         } catch {
           /* storage blocked */
         }
-        setStep("night");
-        log("shown");
+        setStep(seen ? "allnighter" : "night");
+        log(seen ? "news" : "shown");
       }, 900);
     }).catch(() => {
       due = false;
@@ -99,7 +106,7 @@ export function PunishPopup() {
   );
   const title = (kicker: string, text: string) => (
     <>
-      <span className="text-[12px] font-extrabold uppercase tracking-wide text-muted">{kicker} · {n + 1}/5</span>
+      <span className="text-[12px] font-extrabold uppercase tracking-wide text-muted">{kicker} · {n + 1}/{STEPS.length}</span>
       <span className="font-heading text-[24px] font-bold leading-tight">{text}</span>
     </>
   );
@@ -163,6 +170,21 @@ export function PunishPopup() {
               Until everyone forgives Mikkun, Yuzu-kun runs the app. Serious. Strict. …Still kind of cute.
             </p>
             {nextBtn("Yoroshiku, Yuzu-kun 👓")}
+          </>
+        )}
+        {step === "allnighter" && (
+          <>
+            {title("Overnight", "Yuzu-kun pulled an all-nighter")}
+            <img src={YUZU_IMG("yuzu-sideeye")} alt="Yuzu-kun, tired but serious" className="w-[150px]" />
+            <p className="m-0 text-[15px] leading-snug">
+              Mikkun had accepted anything as a wish, even exact product links. Yuzu-kun worked all night turning every wish into a
+              proper <b>hint</b>, so your gift stays a surprise. That&rsquo;s why the draw moved to <b>today 12:00</b>.
+            </p>
+            <div className="flex w-full items-center gap-2 rounded-[16px] bg-[#FFF3F6] px-2 py-1.5 text-left">
+              <img src={YUZU_IMG("mikkun-beg")} alt="Mikkun" className="w-[54px] flex-none" />
+              <span className="text-[14px] font-extrabold">&ldquo;Wait… the Big Boss fell asleep too?! Then I want a retrial!&rdquo;</span>
+            </div>
+            {nextBtn("Draw at 12:00. Got it 👓")}
           </>
         )}
       </div>

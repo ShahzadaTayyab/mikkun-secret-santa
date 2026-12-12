@@ -61,7 +61,9 @@ export type WishItem = { id: string; title: string; price_yen: number; sort: num
 export type LoginResult =
   | { ok: true; token: string }
   | { ok: false; error: "unknown_person" | "not_joined" | "wrong_pin" | "locked"; tries_left?: number; locked_until?: string };
-export type MyPerson = { receiver_id: string; first_name: string; wishlist: WishItem[]; bought: boolean; questions_left: number };
+/** The Santa's view of a wish (Dec 13): title is Yuzu-kun's hint when there is one. */
+export type SantaWish = WishItem & { search?: string; hinted?: boolean };
+export type MyPerson = { receiver_id: string; first_name: string; wishlist: SantaWish[]; bought: boolean; questions_left: number };
 export type HintItem = { id: string; question: string; mikkun_text: string; hint_text: string | null; answered: boolean; created_at: string };
 export type QuestionForMe = { id: string; mikkun_text: string; answered: boolean; created_at: string };
 export type BoardPair = { santa: string; person: string; added_at: string };

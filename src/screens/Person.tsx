@@ -52,6 +52,11 @@ export function Person() {
       </div>
 
       <h2 className="m-0 mt-1 font-heading text-[22px] font-semibold">{p.first_name}&rsquo;s wishlist</h2>
+      {p.wishlist.some((it) => it.hinted) && (
+        <p className="m-0 -mt-1 rounded-[14px] bg-white/70 px-3 py-2 text-[13px] font-bold leading-snug">
+          Yuzu-kun turned these wishes into hints 👓 Pick something that fits, so {p.first_name} still gets a surprise.
+        </p>
+      )}
       <div className="flex flex-col gap-2">
         {p.wishlist.length === 0 && <p className="m-0 text-[14px] text-muted">Nothing on the list. Mikkun is shocked.</p>}
         {p.wishlist.map((it, i) => (
@@ -62,12 +67,12 @@ export function Person() {
               <span className="whitespace-nowrap text-[15px] font-extrabold">{yen(it.price_yen)}</span>
             </div>
             <a
-              href={amazonSearchUrl(it.title)}
+              href={amazonSearchUrl(it.search ?? it.title)}
               target="_blank"
               rel="noopener noreferrer"
               className="flex min-h-10 items-center justify-center rounded-xl bg-bg text-[13px] font-extrabold text-ink no-underline"
             >
-              Look it up on Amazon
+              {it.hinted ? "Get ideas on Amazon" : "Look it up on Amazon"}
             </a>
           </div>
         ))}
