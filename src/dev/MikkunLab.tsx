@@ -19,7 +19,7 @@ import {
 export function MikkunLab() {
   const [params] = useSearchParams();
   const poster = params.get("poster");
-  if (poster === "og" || poster === "story" || poster === "icon" || poster === "moods" || poster === "punish") return <Poster kind={poster} />;
+  if (poster === "og" || poster === "story" || poster === "icon" || poster === "moods" || poster === "punish" || poster === "yuzu") return <Poster kind={poster} />;
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 pb-16 pt-5">
       <header className="flex items-center justify-between gap-3">

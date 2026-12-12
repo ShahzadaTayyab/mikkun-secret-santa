@@ -9,10 +9,10 @@ import { YuzuKun } from "../components/mikkun/YuzuKun";
 
 const DOTS = "radial-gradient(#FFC9DA 5px, transparent 5.5px) 0 0 / 40px 40px, #FFE6EF";
 
-export function Poster({ kind }: { kind: "og" | "story" | "icon" | "moods" | "punish" }) {
+export function Poster({ kind }: { kind: "og" | "story" | "icon" | "moods" | "punish" | "yuzu" }) {
   return (
     <div className="fixed inset-0 z-[3000] overflow-hidden text-ink" style={{ background: DOTS }}>
-      {kind === "og" ? <OgCard /> : kind === "icon" ? <AppIcon /> : kind === "moods" ? <NewMoods /> : kind === "punish" ? <PunishOptions /> : <StoryPoster />}
+      {kind === "og" ? <OgCard /> : kind === "icon" ? <AppIcon /> : kind === "moods" ? <NewMoods /> : kind === "punish" ? <PunishOptions /> : kind === "yuzu" ? <YuzuPoster /> : <StoryPoster />}
     </div>
   );
 }
@@ -111,6 +111,43 @@ function PunishOptions() {
           <Bubble className="left-0 top-[16px] rotate-[-3deg]">Boss, please forgive me!<br />Please don&rsquo;t fire me 😭</Bubble>
           <Bubble className="right-[20px] top-[20px] rotate-[3deg] text-[20px]">…</Bubble>
         </Panel>
+      </div>
+    </div>
+  );
+}
+
+/** 1080x1350 group-chat poster (Dec 12): Mikkun is suspended, Yuzu-kun introduces himself. */
+function YuzuPoster() {
+  const img = (n: string) => `${import.meta.env.BASE_URL}yuzu/${n}.webp`;
+  return (
+    <div
+      className="relative flex h-[1350px] w-[1080px] flex-col items-center px-16 pt-14 text-center"
+      style={{ background: "radial-gradient(#FFE48A 5px, transparent 5.5px) 0 0 / 40px 40px, #FFF6CF" }}
+    >
+      <div className="flex items-center gap-6 rounded-[36px] border-[4px] border-[#E0102F] bg-white px-8 py-4 shadow-[0_8px_0_#FFB3C3]">
+        <img src={img("mikkun-cry")} alt="" className="w-[150px]" />
+        <div className="flex flex-col items-start">
+          <span className="text-[30px] font-extrabold text-muted">Notice</span>
+          <span className="font-heading text-[64px] font-bold leading-none text-[#E0102F]">Mikkun: SUSPENDED</span>
+          <span className="mt-1 text-[28px] font-bold text-muted">until everyone forgives him</span>
+        </div>
+      </div>
+
+      <div className="relative mt-8 flex w-full items-end justify-center">
+        <img src={img("yuzu-glasses")} alt="" className="w-[450px]" />
+        <img src={img("mikkun-beg")} alt="" className="absolute bottom-0 right-[-10px] w-[190px] rotate-[6deg]" />
+      </div>
+
+      <div className="mt-4 w-full rounded-[40px] border-[3px] border-[#F2D36B] bg-white px-12 py-8 shadow-[0_8px_0_#F2D36B]">
+        <div className="font-heading text-[58px] font-bold leading-tight">Hi everyone. Nice to meet you.</div>
+        <div className="mt-3 text-[36px] font-bold leading-snug">
+          I&rsquo;m <b>Yuzu-kun</b>, Mikkun&rsquo;s little brother. I&rsquo;ll be your host from now on. 👓
+        </div>
+      </div>
+
+      <div className="mt-auto mb-16 flex flex-col items-center gap-2">
+        <span className="rounded-full bg-mikan px-10 py-4 font-heading text-[48px] font-bold shadow-[0_8px_0_#E8590C]">Draw night: tonight 00:00</span>
+        <span className="mt-2 text-[32px] font-extrabold text-muted">Be on time. Exactly on time. · mikkun-santa.vercel.app</span>
       </div>
     </div>
   );
