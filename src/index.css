@@ -36,6 +36,15 @@ body {
 }
 button { font-family: inherit; }
 
+/* Dec 12: Yuzu-kun in charge (lib/yuzuMode.ts adds html.yuzu): yellow instead of pink. */
+html.yuzu {
+  --color-bg: #FFF6CF;
+  --color-dot: #FFE48A;
+  --color-line: #F2D36B;
+  --color-muted: #7A5A1E;
+}
+html.yuzu .bg-sweet { background: radial-gradient(#FFE48A 2.5px, transparent 3px) 0 0 / 22px 22px, #FFF6CF; }
+
 .bg-sweet { background: radial-gradient(#FFC9DA 2.5px, transparent 3px) 0 0 / 22px 22px, #FFE6EF; color: var(--color-ink); }
 .bg-scary { background: radial-gradient(circle at 50% 38%, #5A0A16 0%, #12060A 66%); color: var(--color-pale); }
 

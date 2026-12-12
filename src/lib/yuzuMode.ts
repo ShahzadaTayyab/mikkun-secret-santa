@@ -10,6 +10,9 @@ const listeners = new Set<() => void>();
 export function setYuzuMode(next: boolean) {
   if (next === on) return;
   on = next;
+  // Yellow theme while Yuzu-kun is in charge (index.css html.yuzu).
+  document.documentElement.classList.toggle("yuzu", next);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next ? "#FFF6CF" : "#FFE6EF");
   listeners.forEach((l) => l());
 }
 
