@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
-import { api } from "../lib/api";
+import { useCallback, useEffect, useState } from "react";
+import { api, type PokeState } from "../lib/api";
+import { PunishCard } from "./PunishCard";
 import { countdown, shortDateTime } from "../lib/time";
 
 // Mikkun's trial (Dec 11): Forgive vs Punish, totals only, never names. Verdict at the time
@@ -7,7 +8,32 @@ import { countdown, shortDateTime } from "../lib/time";
 
 type Meter = { forgave: number; punish: number; deciding: number; verdict_at: string | null; server_now: string; verdict: "guilty" | "forgiven" | null };
 
+/** The trial card. Once the organizer's appeal sentence is on (Dec 12), the punishment card instead. */
 export function ApologyMeter({ compact = false }: { compact?: boolean }) {
+  const [p, setP] = useState<PokeState | null>(null);
+  const [pOffset, setPOffset] = useState(0);
+  const onState = useCallback((s: PokeState) => setP(s), []);
+  useEffect(() => {
+    if (compact) return;
+    let alive = true;
+    const load = () =>
+      api.mikkunPokes().then((s) => {
+        if (!alive) return;
+        setP(s);
+        setPOffset(new Date(s.server_now).getTime() - Date.now());
+      }).catch(() => {});
+    void load();
+    const t = window.setInterval(load, 20_000);
+    return () => {
+      alive = false;
+      window.clearInterval(t);
+    };
+  }, [compact]);
+  if (!compact && p?.sentence) return <PunishCard state={p} offset={pOffset} onState={onState} />;
+  return <TrialMeter compact={compact} />;
+}
+
+function TrialMeter({ compact }: { compact: boolean }) {
   const [m, setM] = useState<Meter | null>(null);
   const [offset, setOffset] = useState(0);
   const [now, setNow] = useState(() => Date.now());

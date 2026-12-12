@@ -3,6 +3,7 @@ import { Navigate, Outlet, useLocation } from "react-router";
 import { InstallPrompt } from "../components/InstallPrompt";
 import { ApologyPopup } from "../components/ApologyPopup";
 import { NudgePopup } from "../components/NudgePopup";
+import { PunishPopup } from "../components/PunishPopup";
 import { TourBar } from "../components/TourBar";
 import { MikkunMessage } from "../components/ui";
 import { isStaging } from "../lib/build";
@@ -30,6 +31,7 @@ export function Root() {
       <InstallPrompt />
       <NudgePopup />
       <ApologyPopup />
+      <PunishPopup />
     </SessionProvider>
   );
 }

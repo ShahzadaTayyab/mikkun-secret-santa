@@ -236,6 +236,21 @@ select public.log_view(t.tk('Mei'), 'apology:m2:0:round3');
 select t.ok((public.get_apology_meter(t.tk('Haruka'))->>'forgave')::int = (select f from m0), 'just seeing round 3 keeps you on forgave');
 select public.log_view(t.tk('Mei'), 'apology:m2:1:bossOk');
 select t.ok((public.get_apology_meter(t.tk('Haruka'))->>'forgave')::int = (select f from m0), 'you are the boss still counts as forgave');
+\echo '6i. punishment: poke Mikkun awake'
+select t.fails($$ select public.poke_mikkun('nope', 1) $$, 'not_logged_in');
+select t.ok((public.get_mikkun_pokes(t.tk('Haruka'))->>'sentence') = 'appeal', 'the appeal sentence is on');
+select t.ok((public.poke_mikkun(t.tk('Haruka'), 5)->>'mine')::int = 5, 'pokes add up');
+select t.ok((public.poke_mikkun(t.tk('Haruka'), 5)->>'mine')::int = 5, 'a second call within a second is ignored');
+update public.mikkun_pokes set updated_at = now() - interval '5 seconds' where true;
+select t.ok((public.poke_mikkun(t.tk('Haruka'), 500)->>'mine')::int = 35, 'at most 30 pokes per call');
+update public.mikkun_pokes set updated_at = now() - interval '5 seconds' where true;
+select t.ok((public.poke_mikkun(t.tk('Kenji'), -9)->>'mine')::int = 0, 'negative pokes do nothing');
+select public.poke_mikkun(t.tk('Kenji'), 2);
+select t.ok((public.get_mikkun_pokes(t.tk('Aiko'))->>'total')::int = 37 and (public.get_mikkun_pokes(t.tk('Aiko'))->>'pokers')::int = 2, 'everyone sees the team total');
+select t.ok(not (public.get_mikkun_pokes(t.tk('Aiko'))::text ~ '(Haruka|Kenji)'), 'pokes never name anyone');
+delete from app_private.settings where key = 'mikkun_sentence';
+select t.fails($$ select public.poke_mikkun(t.tk('Haruka'), 1) $$, 'no_sentence');
+insert into app_private.settings values ('mikkun_sentence', 'appeal');
 \echo '7. the draw'
 create temp table nudges_before as select count(*) n from public.nudges;
 select t.ok((public.admin_run_draw(t.tk('Tayyab'))->>'people')::int = 12, 'draw ran');

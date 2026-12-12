@@ -4,6 +4,7 @@ import { useSession } from "../app/sessionContext";
 import { isStaging } from "../lib/build";
 import { logView } from "../lib/report";
 import { ApologyMeter } from "./ApologyMeter";
+import { punishPending } from "./PunishPopup";
 import { Mikkun, type MikkunMood } from "./mikkun";
 
 // Mikkun's apology (Dec 11): the app was down for an hour (a settings save wiped the invite
@@ -53,9 +54,13 @@ function followupPending(): boolean {
   return forgaveHere() && !read(KEY2) && !round3Pending();
 }
 let openNow = false;
+// Dec 12: the trial ended at 2 AM, so the apology rounds no longer open by themselves.
+// The test links (?apology=again|round2|round3) still work.
+const TRIAL_OVER = Date.parse("2026-12-12T02:00:00+09:00");
+const anyPending = () => apologyPending() || round3Pending() || followupPending();
 /** Any apology popup still to show, or open right now (the nudge waits for it). */
 export function popupPending(): boolean {
-  return openNow || apologyPending() || round3Pending() || followupPending();
+  return openNow || punishPending() || (Date.now() < TRIAL_OVER && anyPending());
 }
 function markSeen(answer: string) {
   try {
@@ -125,7 +130,7 @@ export function ApologyPopup() {
         write(KEY, null);
       }
     }
-    if (!me || quiet || step || !popupPending()) return;
+    if (!me || quiet || step || !(again ? anyPending() : popupPending() && !punishPending())) return;
     const t = window.setTimeout(() => {
       if (apologyPending()) {
         setStep("ask");

@@ -19,7 +19,7 @@ export class ApiError extends Error {
 const ROUTINE = new Set(["not_logged_in", "bad_invite"]);
 // Background reads that poll and retry by themselves. iPhone Safari cuts them when the phone
 // locks or switches apps ("Load failed"); the person never sees it, so it isn't reported.
-const BACKGROUND = new Set(["get_public_state", "get_me", "log_view"]);
+const BACKGROUND = new Set(["get_public_state", "get_me", "log_view", "get_mikkun_pokes", "poke_mikkun", "get_apology_meter"]);
 const NETWORK_BLIP = /Load failed|Failed to fetch|NetworkError|network/i;
 
 async function call<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
@@ -55,6 +55,7 @@ export type Me = {
   budget_yen: number; registration_at: string | null; draw_at: string | null; exchange_at: string | null;
   drawn: boolean; box_opened: boolean; new_person?: boolean; bought: boolean; on_board: boolean; server_now: string;
 };
+export type PokeState = { sentence: string | null; until: string | null; drawn: boolean; total: number; mine: number; pokers: number; server_now: string };
 export type DealOutcome = "pick" | "hate" | "skip";
 export type WishItem = { id: string; title: string; price_yen: number; sort: number };
 export type LoginResult =
@@ -127,6 +128,9 @@ export const api = {
   apologyMeter: () =>
     call<{ forgave: number; punish: number; deciding: number; verdict_at: string | null; server_now: string; verdict: "guilty" | "forgiven" | null }>(
       "get_apology_meter", { p_token: tok() }),
+  /** Dec 12 punishment: Mikkun's overtime sentence and the team's poke total. */
+  mikkunPokes: () => call<PokeState>("get_mikkun_pokes", { p_token: tok() }),
+  pokeMikkun: (count: number) => call<PokeState>("poke_mikkun", { p_token: tok(), p_count: count }),
   me: () => call<Me>("get_me", { p_token: tok() }),
 
   // Wishlist

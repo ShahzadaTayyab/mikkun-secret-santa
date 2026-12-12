@@ -95,6 +95,7 @@ const PLAIN: Record<string, string> = {
   wishlist_too_short: "Tapped Done with fewer than 3 items",
   locked_after_draw: "Tried to change something after the draw",
   wishlist_closed: "Tried to change their wishlist after it closed",
+  no_sentence: "Tried to poke Mikkun after the punishment ended",
   name_taken: "Tried to sign up with a name that's taken",
   bad_name: "Typed a name the app doesn't accept",
   registration_closed: "Tried to sign up while sign-up was closed",
