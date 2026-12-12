@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { api, type PokeState } from "../lib/api";
 import { PunishCard } from "./PunishCard";
 import { countdown, shortDateTime } from "../lib/time";
@@ -11,8 +11,6 @@ type Meter = { forgave: number; punish: number; deciding: number; verdict_at: st
 /** The trial card. Once the organizer's appeal sentence is on (Dec 12), the punishment card instead. */
 export function ApologyMeter({ compact = false }: { compact?: boolean }) {
   const [p, setP] = useState<PokeState | null>(null);
-  const [pOffset, setPOffset] = useState(0);
-  const onState = useCallback((s: PokeState) => setP(s), []);
   useEffect(() => {
     if (compact) return;
     let alive = true;
@@ -20,7 +18,6 @@ export function ApologyMeter({ compact = false }: { compact?: boolean }) {
       api.mikkunPokes().then((s) => {
         if (!alive) return;
         setP(s);
-        setPOffset(new Date(s.server_now).getTime() - Date.now());
       }).catch(() => {});
     void load();
     const t = window.setInterval(load, 20_000);
@@ -29,7 +26,7 @@ export function ApologyMeter({ compact = false }: { compact?: boolean }) {
       window.clearInterval(t);
     };
   }, [compact]);
-  if (!compact && p?.sentence) return <PunishCard state={p} offset={pOffset} onState={onState} />;
+  if (!compact && p?.sentence) return <PunishCard state={p} />;
   return <TrialMeter compact={compact} />;
 }
 

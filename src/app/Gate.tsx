@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from "react";
 import { Navigate, Outlet, useLocation } from "react-router";
 import { InstallPrompt } from "../components/InstallPrompt";
 import { PunishPopup } from "../components/PunishPopup";
+import { YuzuSwitch } from "./YuzuSwitch";
 import { TourBar } from "../components/TourBar";
 import { MikkunMessage } from "../components/ui";
 import { isStaging } from "../lib/build";
@@ -29,6 +30,7 @@ export function Root() {
       <InstallPrompt />
       {/* Dec 12: the apology rounds and the registration nudges are over, so they are no longer mounted. */}
       <PunishPopup />
+      <YuzuSwitch />
     </SessionProvider>
   );
 }

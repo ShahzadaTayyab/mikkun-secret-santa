@@ -4,14 +4,17 @@ import { useSession } from "../app/sessionContext";
 import { api } from "../lib/api";
 import { isStaging } from "../lib/build";
 import { logView } from "../lib/report";
+import { YUZU_IMG } from "../lib/yuzuMode";
+import { Mikkun } from "./mikkun";
 import { PUNISH_IMG } from "./PunishCard";
 
-// Dec 12 (Tayyab): the appeal. Once per phone, while the sentence is on and before the draw:
-// 1 the trial said forgiven, but the boss overruled it: GUILTY. 2 Boss Shezy's sentence,
-// Mikkun begs. 3 Yuzu-kun takes over; poke Mikkun to keep him awake.
+// Dec 12 (Tayyab): the suspension story, once per phone while the switch is on. Five screens:
+// last night he was forgiven and fell asleep again; a late vote at 2:45 AM and the Big Boss
+// counted it; Yuzu-kun arrives with a letter; SUSPENDED, Mikkun cries and begs; Yuzu-kun takes
+// over until everyone forgives Mikkun. The late voter is never named.
 // Test link: ?punish=again shows it again on this phone.
 
-const KEY = (isStaging ? "mk-staging-" : "mk-") + "punish-appeal";
+const KEY = (isStaging ? "mk-staging-" : "mk-") + "punish-suspended";
 let open = false;
 let due = false;
 let linkResetDone = false;   // module level: the test link resets once per page load, even across remounts
@@ -20,7 +23,8 @@ export function punishPending(): boolean {
   return open || due;
 }
 
-type Step = "appeal" | "sentence" | "shift";
+const STEPS = ["night", "late", "car", "suspended", "boss"] as const;
+type Step = (typeof STEPS)[number];
 
 export function PunishPopup() {
   const { me } = useSession();
@@ -66,7 +70,7 @@ export function PunishPopup() {
         } catch {
           /* storage blocked */
         }
-        setStep("appeal");
+        setStep("night");
         log("shown");
       }, 900);
     }).catch(() => {
@@ -85,61 +89,80 @@ export function PunishPopup() {
     setStep(next);
   };
 
+  const n = STEPS.indexOf(step);
+  const next = () => go(STEPS[n + 1] ?? null, STEPS[n + 1] ?? "closed");
+  // Plain functions, not components: a component defined here would remount on every render.
+  const nextBtn = (label = "Next ›") => (
+    <button onClick={next} className="mt-1 min-h-12 w-full rounded-full border-0 bg-mikan font-heading text-[19px] font-bold text-ink shadow-[0_4px_0_#E8590C]">
+      {label}
+    </button>
+  );
+  const title = (kicker: string, text: string) => (
+    <>
+      <span className="text-[12px] font-extrabold uppercase tracking-wide text-muted">{kicker} · {n + 1}/5</span>
+      <span className="font-heading text-[24px] font-bold leading-tight">{text}</span>
+    </>
+  );
+
   return (
     <div className="fixed inset-0 z-[970] flex items-end justify-center bg-[#2A0A12]/55 px-4 pb-[max(20px,env(safe-area-inset-bottom))] sm:items-center">
       <div
         role="dialog"
-        aria-label="Mikkun's appeal"
-        className="mk-rise flex max-h-[92dvh] w-full max-w-[400px] flex-col items-center gap-2.5 overflow-y-auto rounded-[28px] border-2 border-[#FF2D55] bg-white px-5 pb-5 pt-4 text-center shadow-[0_8px_0_#FF9DB8]"
+        aria-label="What happened to Mikkun"
+        className="mk-rise flex max-h-[92dvh] w-full max-w-[400px] flex-col items-center gap-2.5 overflow-y-auto rounded-[28px] border-2 border-line bg-white px-5 pb-5 pt-4 text-center shadow-[0_8px_0_#FFC0D3]"
       >
-        {step === "appeal" && (
+        {step === "night" && (
           <>
-            <span className="rounded-full bg-[#FFE3EA] px-3 py-1 text-[12px] font-extrabold text-[#C40F2B]">⚖️ APPEAL!</span>
-            <img src={PUNISH_IMG("leggrab")} alt="Mikkun hugging Yuzu-kun's leg, crying" className="w-[240px]" />
-            <div className="font-heading text-[30px] font-bold leading-none text-[#E0102F]">GUILTY 😈</div>
-            <p className="m-0 text-[14px] leading-snug text-muted">
-              The trial said forgiven… but a late 😈 vote came in, and Boss Mikkun bragged he can sleep whenever he wants.
-              The boss has overruled it.
-            </p>
-            <button onClick={() => go("sentence", "sentence")} className="mt-1 min-h-12 w-full rounded-full border-0 bg-mikan font-heading text-[19px] font-bold text-ink shadow-[0_4px_0_#E8590C]">
-              Uh oh… 😳
-            </button>
+            {title("Last night", "FORGIVEN ✨")}
+            <div className="flex items-end justify-center">
+              <Mikkun real mood="naughty" size={150} animated={false} />
+              <Mikkun real mood="sleep" size={130} animated={false} />
+            </div>
+            <p className="m-0 text-[15px] leading-snug">The verdict came in. Mikkun was so proud of himself… and fell right back asleep.</p>
+            {nextBtn()}
           </>
         )}
-        {step === "sentence" && (
+        {step === "late" && (
           <>
-            <span className="font-heading text-[22px] font-bold">Boss Shezy has spoken.</span>
-            <div className="relative h-[190px] w-full">
-              <img src={PUNISH_IMG("chair")} alt="The boss's chair, turned away" className="absolute right-0 top-0 w-[200px]" />
-              <img src={PUNISH_IMG("dogeza")} alt="Mikkun bowing on the floor, crying" className="absolute bottom-0 left-0 w-[160px]" />
-            </div>
-            <div className="w-full rounded-[16px] bg-[#FFF3F6] px-3 py-2 text-[14px] font-extrabold">&ldquo;Boss, please forgive me! Please don&rsquo;t fire me 😭&rdquo;</div>
-            <p className="m-0 text-[14px] leading-snug">
-              <b>The sentence:</b> Mikkun is demoted to black-company worker. Overtime until the midnight draw. No sleeping. 💼
+            {title("2:45 AM", "One more vote")}
+            <img src={PUNISH_IMG("chair")} alt="The Big Boss's chair in a dark office" className="w-[200px]" />
+            <p className="m-0 text-[15px] leading-snug">
+              A late vote came in. Too late… but after Mikkun&rsquo;s behavior, the Big Boss stepped in: <b>&ldquo;We count it.&rdquo;</b> Nobody knows whose side he&rsquo;s on.
             </p>
-            <div className="mt-1 flex w-full gap-2">
-              <button onClick={() => go("shift", "servesRight")} className="min-h-12 flex-1 rounded-full border-0 bg-[#FF4F7B] font-heading text-[16px] font-bold text-white shadow-[0_4px_0_#C9284F]">
-                Deserved it 😈
-              </button>
-              <button onClick={() => go("shift", "poorMikkun")} className="min-h-12 flex-1 rounded-full border-2 border-line bg-white font-heading text-[16px] font-bold text-ink">
-                Poor Mikkun 🥺
-              </button>
-            </div>
+            {nextBtn()}
           </>
         )}
-        {step === "shift" && (
+        {step === "car" && (
           <>
+            {title("This morning", "A black car pulled up")}
+            <img src={YUZU_IMG("yuzu-glasses")} alt="Yuzu-kun pushing up his glasses" className="w-[170px]" />
+            <p className="m-0 text-[15px] leading-snug">
+              Out stepped <b>Yuzu-kun</b>: Mikkun&rsquo;s little brother, and CEO. He was holding a letter.
+            </p>
+            {nextBtn()}
+          </>
+        )}
+        {step === "suspended" && (
+          <>
+            {title("The letter", "SUSPENDED")}
             <div className="flex items-end justify-center gap-1">
-              <img src={PUNISH_IMG("shachiku")} alt="Mikkun, an exhausted office worker" className="w-[140px]" />
-              <img src={PUNISH_IMG("yuzu")} alt="Yuzu-kun in his boss coat" className="w-[140px]" />
+              <img src={YUZU_IMG("mikkun-cry")} alt="Mikkun crying in a suit" className="w-[140px]" />
+              <img src={YUZU_IMG("mikkun-beg")} alt="Mikkun begging in a suit" className="w-[130px]" />
             </div>
-            <span className="font-heading text-[22px] font-bold leading-tight">Yuzu-kun is in charge now 👓</span>
-            <p className="m-0 text-[14px] leading-snug text-muted">
-              Mikkun&rsquo;s strict little brother runs things until the draw. If Mikkun dozes off, poke him awake. Every poke counts~
+            <p className="m-0 text-[15px] leading-snug">
+              Mikkun cried. He put on a proper suit. He begged. But Yuzu-kun is his polar opposite.
             </p>
-            <button onClick={() => go(null, "closed")} className="mt-1 min-h-12 w-full rounded-full border-0 bg-mikan font-heading text-[19px] font-bold text-ink shadow-[0_4px_0_#E8590C]">
-              Got it, I&rsquo;ll poke him 👉
-            </button>
+            {nextBtn()}
+          </>
+        )}
+        {step === "boss" && (
+          <>
+            {title("New management", "Yuzu-kun is in charge")}
+            <img src={YUZU_IMG("mikkun-leggrab")} alt="Mikkun hugging Yuzu-kun's leg, Yuzu-kun unimpressed" className="w-[250px]" />
+            <p className="m-0 text-[15px] leading-snug">
+              Until everyone forgives Mikkun, Yuzu-kun runs the app. Serious. Strict. …Still kind of cute.
+            </p>
+            {nextBtn("Yoroshiku, Yuzu-kun 👓")}
           </>
         )}
       </div>
