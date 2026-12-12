@@ -4,7 +4,7 @@ import { useSession } from "../app/sessionContext";
 import { api } from "../lib/api";
 import { isStaging } from "../lib/build";
 import { logView } from "../lib/report";
-import { YUZU_IMG, setYuzuMode } from "../lib/yuzuMode";
+import { YUZU_IMG, mikkunBack, setYuzuMode } from "../lib/yuzuMode";
 import { Mikkun } from "./mikkun";
 import { PUNISH_IMG } from "./PunishCard";
 import { ProtestMikkun } from "./ProtestMikkun";
@@ -36,7 +36,7 @@ export function PunishPopup() {
   const { me } = useSession();
   const { pathname, search } = useLocation();
   const [step, setStep] = useState<Step | null>(null);
-  const [petition, setPetition] = useState({ n: 0, goal: 6, signed: false });
+  const [petition, setPetition] = useState({ n: 0, goal: 6, signed: false, passed: false });
   const [run] = useState(() => Date.now().toString(36));
   const seq = useRef(0);
   const quiet = pathname.startsWith("/admin") || pathname.startsWith("/dev") || pathname === "/join";
@@ -72,7 +72,7 @@ export function PunishPopup() {
     due = true;
     api.mikkunPokes().then((s) => {
       if (!alive) return;
-      setPetition({ n: s.signatures ?? 0, goal: s.goal ?? 6, signed: Boolean(s.signed) });
+      setPetition({ n: s.signatures ?? 0, goal: s.goal ?? 6, signed: Boolean(s.signed), passed: Boolean(s.passed) });
       if (s.sentence !== "appeal" || s.drawn) {
         due = false;
         return;
@@ -203,9 +203,11 @@ export function PunishPopup() {
             <ProtestMikkun width={130} />
             <p className="m-0 text-[15px] leading-snug">
               &ldquo;The Big Boss dozed off too! Everyone makes mistakes. I want a second chance!&rdquo; Mikkun is collecting
-              signatures. At <b>{petition.goal}</b> he gets his job back and runs the draw himself.
+              signatures. At <b>{petition.goal}</b> he gets his job back right after the draw, on probation. Yuzu-kun runs the draw either way.
             </p>
-            <span className="text-[13px] font-extrabold">✍️ {Math.min(petition.n, petition.goal)} of {petition.goal} signed</span>
+            <span className="text-[13px] font-extrabold">
+              {petition.passed ? "✍️ The petition already passed!" : `✍️ ${Math.min(petition.n, petition.goal)} of ${petition.goal} signed`}
+            </span>
             {petition.signed ? (
               nextBtn("You signed ✓ Close")
             ) : (
@@ -213,7 +215,7 @@ export function PunishPopup() {
                 <button
                   onClick={() => {
                     log("signed");
-                    api.signPetition().then((s) => s.sentence === "reinstated" && setYuzuMode(false), () => {});
+                    api.signPetition().then((s) => mikkunBack(s) && setYuzuMode(false), () => {});
                     setStep(null);
                   }}
                   className="min-h-12 flex-[1.4] rounded-full border-0 bg-mikan font-heading text-[16px] font-bold text-ink shadow-[0_4px_0_#E8590C]"

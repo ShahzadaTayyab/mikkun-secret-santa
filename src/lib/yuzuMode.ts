@@ -27,4 +27,10 @@ export function useYuzuMode(): boolean {
   );
 }
 
+import type { PokeState } from "./api";
+
+/** Mikkun is back: the petition passed and the draw is done (or HQ reinstated him). */
+export const mikkunBack = (s: Pick<PokeState, "sentence" | "passed" | "drawn">) =>
+  s.sentence === "reinstated" || (Boolean(s.passed) && s.drawn);
+
 export const YUZU_IMG = (name: string) => `${import.meta.env.BASE_URL}yuzu/${name}.webp`;

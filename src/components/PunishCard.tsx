@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, type PokeState } from "../lib/api";
-import { YUZU_IMG, setYuzuMode } from "../lib/yuzuMode";
+import { YUZU_IMG, mikkunBack, setYuzuMode } from "../lib/yuzuMode";
 import { Mikkun } from "./mikkun";
 import { ProtestMikkun } from "./ProtestMikkun";
 
@@ -20,13 +20,13 @@ export function PunishCard({ state, onState }: { state: PokeState; onState: (s: 
   const goal = state.goal ?? 6;
   const n = Math.min(state.signatures ?? 0, goal);
 
-  if (state.sentence === "reinstated") {
+  if (mikkunBack(state)) {
     return (
       <div className="flex items-center gap-2.5 rounded-[20px] border-2 border-mikan bg-white px-3 py-2.5 text-left">
         <Mikkun real mood="cute" size={80} animated={false} />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="font-heading text-[18px] font-bold leading-tight">Mikkun is back! 🎉</span>
-          <span className="text-[13px] font-bold">The petition passed. &ldquo;Arigatou, everyone~ I won&rsquo;t doze off again!&rdquo;</span>
+          <span className="font-heading text-[18px] font-bold leading-tight">Mikkun is back! (on probation) 🎉</span>
+          <span className="text-[13px] font-bold">Your petition worked. &ldquo;Arigatou, everyone~ I won&rsquo;t doze off again!&rdquo;</span>
         </div>
       </div>
     );
@@ -37,7 +37,7 @@ export function PunishCard({ state, onState }: { state: PokeState; onState: (s: 
     try {
       const s = await api.signPetition();
       onState(s);
-      if (s.sentence === "reinstated") setYuzuMode(false);   // your signature brought him back
+      if (mikkunBack(s)) setYuzuMode(false);   // your signature brought him back
     } catch {
       /* the next poll shows the real state */
     } finally {
@@ -57,12 +57,18 @@ export function PunishCard({ state, onState }: { state: PokeState; onState: (s: 
         <ProtestMikkun width={62} className="flex-none self-end" />
       </div>
       <div className="flex flex-col gap-1 rounded-[14px] bg-[#FFF3E0] px-2.5 py-2">
-        <span className="text-[13px] font-extrabold">✍️ Petition to bring Mikkun back: {n} of {goal}</span>
+        <span className="text-[13px] font-extrabold">
+          {state.passed ? `✍️ Petition passed! Mikkun returns right after the draw, on probation.` : `✍️ Petition to bring Mikkun back: ${n} of ${goal}`}
+        </span>
         <div className="flex h-2.5 overflow-hidden rounded-full bg-[#F4E6D0]" role="img" aria-label={`${n} of ${goal} signatures`}>
           <div style={{ width: (n / goal) * 100 + "%", background: "#FF8A1F" }} />
         </div>
         {state.signed ? (
           <span className="text-[12px] font-bold text-muted">You signed ✓ Mikkun is grateful.</span>
+        ) : state.passed ? (
+          <button onClick={sign} disabled={busy} className="mt-0.5 min-h-10 rounded-full border-2 border-line bg-white font-heading text-[14px] font-bold text-ink disabled:opacity-60">
+            Add your name too ✍️
+          </button>
         ) : (
           <button
             onClick={sign}

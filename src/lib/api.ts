@@ -59,6 +59,8 @@ export type PokeState = {
   sentence: string | null; until: string | null; drawn: boolean; total: number; mine: number; pokers: number; server_now: string;
   /** Dec 13 petition to bring Mikkun back (totals only). */
   signatures?: number; goal?: number; signed?: boolean;
+  /** The petition reached its goal: Mikkun returns right after the draw, on probation. */
+  passed?: boolean;
 };
 export type DealOutcome = "pick" | "hate" | "skip";
 export type WishItem = { id: string; title: string; price_yen: number; sort: number };
