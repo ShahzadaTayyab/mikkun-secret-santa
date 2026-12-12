@@ -4,9 +4,10 @@ import { useSession } from "../app/sessionContext";
 import { api } from "../lib/api";
 import { isStaging } from "../lib/build";
 import { logView } from "../lib/report";
-import { YUZU_IMG } from "../lib/yuzuMode";
+import { YUZU_IMG, setYuzuMode } from "../lib/yuzuMode";
 import { Mikkun } from "./mikkun";
 import { PUNISH_IMG } from "./PunishCard";
+import { ProtestMikkun } from "./ProtestMikkun";
 
 // Dec 12 (Tayyab): the suspension story, once per phone while the switch is on. Five screens:
 // last night he was forgiven and fell asleep again; a late vote at 2:45 AM and the Big Boss
@@ -18,6 +19,8 @@ const KEY = (isStaging ? "mk-staging-" : "mk-") + "punish-suspended";
 // Dec 13: the overnight news (Yuzu-kun's all-nighter, the draw moved). Phones that already saw
 // the story get only this screen.
 const NEWS = (isStaging ? "mk-staging-" : "mk-") + "punish-allnighter";
+// Dec 13: Mikkun's petition. Phones that saw everything else get only this screen.
+const PETITION = (isStaging ? "mk-staging-" : "mk-") + "punish-petition";
 let open = false;
 let due = false;
 let linkResetDone = false;   // module level: the test link resets once per page load, even across remounts
@@ -26,13 +29,14 @@ export function punishPending(): boolean {
   return open || due;
 }
 
-const STEPS = ["night", "late", "car", "suspended", "boss", "allnighter"] as const;
+const STEPS = ["night", "late", "car", "suspended", "boss", "allnighter", "petition"] as const;
 type Step = (typeof STEPS)[number];
 
 export function PunishPopup() {
   const { me } = useSession();
   const { pathname, search } = useLocation();
   const [step, setStep] = useState<Step | null>(null);
+  const [petition, setPetition] = useState({ n: 0, goal: 6, signed: false });
   const [run] = useState(() => Date.now().toString(36));
   const seq = useRef(0);
   const quiet = pathname.startsWith("/admin") || pathname.startsWith("/dev") || pathname === "/join";
@@ -48,24 +52,28 @@ export function PunishPopup() {
       try {
         localStorage.removeItem(KEY);
         localStorage.removeItem(NEWS);
+        localStorage.removeItem(PETITION);
       } catch {
         /* storage blocked */
       }
     }
     let seen = true;
     let newsSeen = true;
+    let petitionSeen = true;
     try {
       seen = Boolean(localStorage.getItem(KEY));
       newsSeen = Boolean(localStorage.getItem(NEWS));
+      petitionSeen = Boolean(localStorage.getItem(PETITION));
     } catch {
       /* storage blocked: never show */
     }
-    if (!me || me.drawn || quiet || step || (seen && newsSeen)) return;
+    if (!me || me.drawn || quiet || step || (seen && newsSeen && petitionSeen)) return;
     let alive = true;
     due = true;
     api.mikkunPokes().then((s) => {
       if (!alive) return;
-      if (!s.sentence || s.drawn) {
+      setPetition({ n: s.signatures ?? 0, goal: s.goal ?? 6, signed: Boolean(s.signed) });
+      if (s.sentence !== "appeal" || s.drawn) {
         due = false;
         return;
       }
@@ -74,11 +82,13 @@ export function PunishPopup() {
         try {
           localStorage.setItem(KEY, "seen");   // once, even if they close the app halfway
           localStorage.setItem(NEWS, "seen");
+          localStorage.setItem(PETITION, "seen");
         } catch {
           /* storage blocked */
         }
-        setStep(seen ? "allnighter" : "night");
-        log(seen ? "news" : "shown");
+        const first: Step = !seen ? "night" : !newsSeen ? "allnighter" : "petition";
+        setStep(first);
+        log(first === "night" ? "shown" : first);
       }, 900);
     }).catch(() => {
       due = false;
@@ -184,7 +194,37 @@ export function PunishPopup() {
               <img src={YUZU_IMG("mikkun-beg")} alt="Mikkun" className="w-[54px] flex-none" />
               <span className="text-[14px] font-extrabold">&ldquo;Wait… the Big Boss fell asleep too?! Then I want a retrial!&rdquo;</span>
             </div>
-            {nextBtn("Draw at 12:00. Got it 👓")}
+            {nextBtn()}
+          </>
+        )}
+        {step === "petition" && (
+          <>
+            {title("Right now", "Mikkun's petition")}
+            <ProtestMikkun width={130} />
+            <p className="m-0 text-[15px] leading-snug">
+              &ldquo;The Big Boss dozed off too! Everyone makes mistakes. I want a second chance!&rdquo; Mikkun is collecting
+              signatures. At <b>{petition.goal}</b> he gets his job back and runs the draw himself.
+            </p>
+            <span className="text-[13px] font-extrabold">✍️ {Math.min(petition.n, petition.goal)} of {petition.goal} signed</span>
+            {petition.signed ? (
+              nextBtn("You signed ✓ Close")
+            ) : (
+              <div className="mt-1 flex w-full gap-2">
+                <button
+                  onClick={() => {
+                    log("signed");
+                    api.signPetition().then((s) => s.sentence === "reinstated" && setYuzuMode(false), () => {});
+                    setStep(null);
+                  }}
+                  className="min-h-12 flex-[1.4] rounded-full border-0 bg-mikan font-heading text-[16px] font-bold text-ink shadow-[0_4px_0_#E8590C]"
+                >
+                  Sign it ✍️
+                </button>
+                <button onClick={() => go(null, "notYet")} className="min-h-12 flex-1 rounded-full border-2 border-line bg-white font-heading text-[16px] font-bold text-ink">
+                  Not yet 😑
+                </button>
+              </div>
+            )}
           </>
         )}
       </div>

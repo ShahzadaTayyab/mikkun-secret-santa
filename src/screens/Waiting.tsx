@@ -6,7 +6,8 @@ import { Mikkun } from "../components/mikkun";
 import { Menu, PillLink, Screen } from "../components/ui";
 import { usePoll } from "../lib/live";
 import { countdown, shortDateTime } from "../lib/time";
-import { YUZU_IMG, useYuzuMode } from "../lib/yuzuMode";
+import { useYuzuMode } from "../lib/yuzuMode";
+import { ProtestMikkun } from "../components/ProtestMikkun";
 
 // 5 Waiting room (design/screens/Waiting.dc.html). Everyone who's done (joined, 3+ wishlist
 // items, deal finished or skipped) piles onto the kotatsu as a mikan. Counts down to draw
@@ -110,7 +111,7 @@ export function Waiting() {
           </div>
         ))}
         {yuzu && (
-          <img src={YUZU_IMG("mikkun-beg")} alt="Mikkun, suspended, begging by the kotatsu" className="absolute -right-1 top-[150px] z-[1] w-[70px] rotate-[6deg]" />
+          <ProtestMikkun width={66} className="absolute -right-1 top-[118px] z-[1] rotate-[6deg]" />
         )}
         <div className="absolute inset-x-2.5 top-[200px] h-6 rounded-lg border-b-[7px] border-t-4 border-b-[#9C5A2C] border-t-[#E2A066] bg-[#C27C45]" />
         <div

@@ -26,7 +26,7 @@ export function ApologyMeter({ compact = false }: { compact?: boolean }) {
       window.clearInterval(t);
     };
   }, [compact]);
-  if (!compact && p?.sentence) return <PunishCard state={p} />;
+  if (!compact && p?.sentence) return <PunishCard state={p} onState={setP} />;
   return <TrialMeter compact={compact} />;
 }
 

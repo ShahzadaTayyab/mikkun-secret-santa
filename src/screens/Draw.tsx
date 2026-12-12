@@ -5,7 +5,8 @@ import { Mikkun } from "../components/mikkun";
 import { Menu, PillButton, Screen } from "../components/ui";
 import { useDrawLive, usePoll } from "../lib/live";
 import { countdown, shortDateTime } from "../lib/time";
-import { YUZU_IMG, useYuzuMode } from "../lib/yuzuMode";
+import { useYuzuMode } from "../lib/yuzuMode";
+import { ProtestMikkun } from "../components/ProtestMikkun";
 
 // 6 Draw night (design/screens/Draw.dc.html). A countdown synced to the server clock,
 // face-down name chips spinning around a gift box, and "N online" from Realtime Presence.
@@ -83,7 +84,7 @@ export function Draw() {
           <div className="font-heading text-[22px] font-bold">{say[0]}</div>
           <div className="text-[12px] text-muted">{say[1]}</div>
         </div>
-        {yuzu && <img src={YUZU_IMG("mikkun-cry")} alt="Mikkun, suspended, crying" className="w-[56px] self-end" />}
+        {yuzu && <ProtestMikkun width={54} className="self-end" />}
       </div>
 
       <div className="relative mx-auto size-[min(340px,86vw)] flex-none" role="img" aria-label="Face-down name cards spinning around a gift box">

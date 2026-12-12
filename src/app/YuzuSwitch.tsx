@@ -12,7 +12,7 @@ export function YuzuSwitch() {
     let alive = true;
     const load = () =>
       api.mikkunPokes()
-        .then((s) => alive && setYuzuMode(Boolean(s.sentence)))
+        .then((s) => alive && setYuzuMode(s.sentence === "appeal"))   // "reinstated": Mikkun is back
         .catch(() => {});   // no switch on this database: Mikkun stays
     void load();
     const t = window.setInterval(load, 120_000);

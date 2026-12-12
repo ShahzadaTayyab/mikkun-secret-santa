@@ -55,7 +55,11 @@ export type Me = {
   budget_yen: number; registration_at: string | null; draw_at: string | null; exchange_at: string | null;
   drawn: boolean; box_opened: boolean; new_person?: boolean; bought: boolean; on_board: boolean; server_now: string;
 };
-export type PokeState = { sentence: string | null; until: string | null; drawn: boolean; total: number; mine: number; pokers: number; server_now: string };
+export type PokeState = {
+  sentence: string | null; until: string | null; drawn: boolean; total: number; mine: number; pokers: number; server_now: string;
+  /** Dec 13 petition to bring Mikkun back (totals only). */
+  signatures?: number; goal?: number; signed?: boolean;
+};
 export type DealOutcome = "pick" | "hate" | "skip";
 export type WishItem = { id: string; title: string; price_yen: number; sort: number };
 export type LoginResult =
@@ -132,6 +136,7 @@ export const api = {
       "get_apology_meter", { p_token: tok() }),
   /** Dec 12 punishment: Mikkun's overtime sentence and the team's poke total. */
   mikkunPokes: () => call<PokeState>("get_mikkun_pokes", { p_token: tok() }),
+  signPetition: () => call<PokeState>("sign_mikkun_petition", { p_token: tok() }),
   pokeMikkun: (count: number) => call<PokeState>("poke_mikkun", { p_token: tok(), p_count: count }),
   me: () => call<Me>("get_me", { p_token: tok() }),
 

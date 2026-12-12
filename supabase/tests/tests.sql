@@ -251,6 +251,20 @@ select t.ok(not (public.get_mikkun_pokes(t.tk('Aiko'))::text ~ '(Haruka|Kenji)')
 delete from app_private.settings where key = 'mikkun_sentence';
 select t.fails($$ select public.poke_mikkun(t.tk('Haruka'), 1) $$, 'no_sentence');
 insert into app_private.settings values ('mikkun_sentence', 'appeal');
+\echo '6j. Mikkun petition: a majority brings him back'
+update app_private.settings set value = '2' where key = 'petition_goal';
+select t.fails($$ select public.sign_mikkun_petition('nope') $$, 'not_logged_in');
+select t.ok((public.sign_mikkun_petition(t.tk('Haruka'))->>'signatures')::int = 1, 'one signature');
+select t.ok((public.sign_mikkun_petition(t.tk('Haruka'))->>'signatures')::int = 1, 'signing twice counts once');
+select t.ok((public.get_mikkun_pokes(t.tk('Haruka'))->>'signed')::boolean and not (public.get_mikkun_pokes(t.tk('Kenji'))->>'signed')::boolean, 'each person sees their own signature');
+select t.ok((public.get_mikkun_pokes(t.tk('Kenji'))->>'sentence') = 'appeal', 'below the goal Mikkun stays suspended');
+select t.ok((public.sign_mikkun_petition(t.tk('Kenji'))->>'sentence') = 'reinstated', 'reaching the goal reinstates Mikkun');
+select t.ok(exists (select 1 from public.app_events where kind = 'mikkun_reinstated'), 'the comeback is logged');
+select t.ok(not (public.get_mikkun_pokes(t.tk('Aiko'))::text ~ '(Haruka|Kenji)'), 'the petition never names anyone');
+select t.fails($$ select public.sign_mikkun_petition(t.tk('Aiko')) $$, 'no_petition');
+delete from public.mikkun_petition where true;
+update app_private.settings set value = 'appeal' where key = 'mikkun_sentence';
+update app_private.settings set value = '6' where key = 'petition_goal';
 \echo '7. the draw'
 create temp table nudges_before as select count(*) n from public.nudges;
 select t.ok((public.admin_run_draw(t.tk('Tayyab'))->>'people')::int = 12, 'draw ran');
