@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { Link, useNavigate } from "react-router";
 import { useSession } from "../app/sessionContext";
 import { Mikkun, type MikkunMood } from "./mikkun";
+import { useYuzuMode } from "../lib/yuzuMode";
 
 /** A phone screen: sweet polka-dot background, 390px design width, full height. */
 export function Screen({ children, className = "", style }: { children: ReactNode; className?: string; style?: CSSProperties }) {
@@ -207,8 +208,9 @@ export function MikkunMessage({ mood = "cute", title, sub, children }: { mood?: 
  * reported in the background by the code that hit it.
  */
 export function MikkunFixing({ onRetry, sub }: { onRetry: () => void; sub?: ReactNode }) {
+  const yuzu = useYuzuMode();
   return (
-    <MikkunMessage mood="sorry" title="Mikkun is fixing something" sub={sub ?? "Gomen ne! Try again in a moment. Everything you saved is safe."}>
+    <MikkunMessage mood="sorry" title={yuzu ? "Yuzu-kun is fixing something" : "Mikkun is fixing something"} sub={sub ?? "Gomen ne! Try again in a moment. Everything you saved is safe."}>
       <PillButton onClick={onRetry}>Try again</PillButton>
     </MikkunMessage>
   );

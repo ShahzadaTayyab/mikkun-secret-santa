@@ -6,6 +6,7 @@ import { Mikkun } from "../components/mikkun";
 import { Menu, PillLink, Screen } from "../components/ui";
 import { usePoll } from "../lib/live";
 import { countdown, shortDateTime } from "../lib/time";
+import { YUZU_IMG, useYuzuMode } from "../lib/yuzuMode";
 
 // 5 Waiting room (design/screens/Waiting.dc.html). Everyone who's done (joined, 3+ wishlist
 // items, deal finished or skipped) piles onto the kotatsu as a mikan. Counts down to draw
@@ -38,6 +39,7 @@ function pileSpots(n: number): { x: number; y: number; r: number; size: number }
 export function Waiting() {
   const session = useSession();
   const { pub, me, refresh } = session;
+  const yuzu = useYuzuMode();   // Dec 12: Yuzu-kun in charge, the pile turns into yuzus
   const [now, setNow] = useState(() => serverNow(session));
   useEffect(() => {
     const t = window.setInterval(() => setNow(serverNow(session)), 1000);
@@ -82,13 +84,13 @@ export function Waiting() {
         <Mikkun mood={left ? "sus" : "cute"} size={104} />
         <div className="flex-1 rounded-[20px] border-2 border-line bg-white px-3.5 py-2.5">
           <div className="font-heading text-[20px] font-semibold">
-            {left ? `${left} more to go… hurry up~` : "Everyone's in! Sugoi~"}
+            {yuzu ? (left ? `${left} more to go. Punctuality, please.` : "Everyone's in. Acceptable.") : left ? `${left} more to go… hurry up~` : "Everyone's in! Sugoi~"}
           </div>
-          <div className="text-[12px] text-muted">{left ? "Mikkun is getting impatient." : "Now we just wait for draw night."}</div>
+          <div className="text-[12px] text-muted">{yuzu ? (left ? "Yuzu-kun is checking his watch." : "Draw night starts on time. Exactly on time.") : left ? "Mikkun is getting impatient." : "Now we just wait for draw night."}</div>
         </div>
       </div>
 
-      <div className="relative h-[270px] flex-none" role="img" aria-label={`${ready.length} mikans piled on a kotatsu, one for each person who's ready`}>
+      <div className="relative h-[270px] flex-none" role="img" aria-label={`${ready.length} ${yuzu ? "yuzus" : "mikans"} piled on a kotatsu, one for each person who's ready`}>
         {spots.map((m, i) => (
           <div
             key={i}
@@ -96,7 +98,7 @@ export function Waiting() {
             style={{ left: m.x, top: m.y, width: m.size, height: m.size, animationDelay: ((i * 0.17) % 1.6).toFixed(2) + "s" }}
           >
             <svg viewBox="0 0 60 60" width={m.size} height={m.size} aria-hidden="true" style={{ transform: `rotate(${m.r}deg)` }}>
-              <circle cx="30" cy="33" r="24" fill={ready[i]?.id === me?.id ? "#FF7A0F" : "#FF8A1F"} />
+              <circle cx="30" cy="33" r="24" fill={yuzu ? (ready[i]?.id === me?.id ? "#F5C400" : "#FFD93B") : ready[i]?.id === me?.id ? "#FF7A0F" : "#FF8A1F"} />
               <ellipse cx="22" cy="24" rx="7" ry="4" fill="#FFFFFF" opacity="0.5" />
               <path d="M32 10 q8 -7 15 -1 q-7 6 -15 1 Z" fill="#43B26B" />
               <circle cx="23" cy="33" r="2.6" fill="#3A2117" />
@@ -107,6 +109,9 @@ export function Waiting() {
             </svg>
           </div>
         ))}
+        {yuzu && (
+          <img src={YUZU_IMG("mikkun-beg")} alt="Mikkun, suspended, begging by the kotatsu" className="absolute -right-1 top-[150px] z-[1] w-[70px] rotate-[6deg]" />
+        )}
         <div className="absolute inset-x-2.5 top-[200px] h-6 rounded-lg border-b-[7px] border-t-4 border-b-[#9C5A2C] border-t-[#E2A066] bg-[#C27C45]" />
         <div
           className="absolute -inset-x-2.5 top-[232px] h-[38px] rounded-t-[18px] border-t-[3px] border-t-[#E85A84]"
@@ -149,7 +154,7 @@ export function Waiting() {
       <p className="m-0 text-center text-[14px] font-extrabold leading-normal">
         On draw night, everyone opens the app at the same time.
         <br />
-        <span className="text-[12px] font-bold text-muted">Set an alarm. Mikkun will know if you&rsquo;re late.</span>
+        <span className="text-[12px] font-bold text-muted">Set an alarm. {yuzu ? "Yuzu-kun" : "Mikkun"} will know if you&rsquo;re late.</span>
       </p>
 
       <PillLink to="/draw" className="mt-auto text-[17px]" sub={soon ? "It's starting!" : "Preview"}>

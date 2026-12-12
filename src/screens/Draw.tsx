@@ -5,6 +5,7 @@ import { Mikkun } from "../components/mikkun";
 import { Menu, PillButton, Screen } from "../components/ui";
 import { useDrawLive, usePoll } from "../lib/live";
 import { countdown, shortDateTime } from "../lib/time";
+import { YUZU_IMG, useYuzuMode } from "../lib/yuzuMode";
 
 // 6 Draw night (design/screens/Draw.dc.html). A countdown synced to the server clock,
 // face-down name chips spinning around a gift box, and "N online" from Realtime Presence.
@@ -23,6 +24,7 @@ export function Draw() {
   }, [session]);
 
   const drawn = Boolean(me?.drawn || pub?.drawn);
+  const yuzu = useYuzuMode();
   const drawAt = pub?.draw_at ? new Date(pub.draw_at).getTime() : null;
   const msLeft = drawAt !== null ? drawAt - now : null;
   const near = msLeft === null || msLeft < 2 * 60_000;
@@ -47,7 +49,12 @@ export function Draw() {
   const center = drawn ? "!" : secs !== null && secs <= 10 ? (secs > 0 ? String(secs) : "?") : null;
 
   let say: [string, string];
-  if (drawn) say = ["Yatta~!", "It's done. Go open your box!"];
+  if (yuzu) {   // Dec 12: Yuzu-kun runs draw night while Mikkun is suspended
+    if (drawn) say = ["Done.", "Go open your box. Efficiently."];
+    else if (secs !== null && secs <= 0) say = ["Shuffling.", "Waiting for the organizer to press the button."];
+    else if (secs !== null && secs <= 10) say = ["Here we go.", "Focus, everyone."];
+    else say = ["Not yet.", "Yuzu-kun starts on time. Exactly on time."];
+  } else if (drawn) say = ["Yatta~!", "It's done. Go open your box!"];
   else if (secs !== null && secs <= 0) say = ["Shuffle shuffle…", "Waiting for the organizer to press the button."];
   else if (secs !== null && secs <= 10) say = ["Ikuyo~!", "Here we go!"];
   else say = ["Not yet~", "Mikkun is warming up his paws."];
@@ -76,6 +83,7 @@ export function Draw() {
           <div className="font-heading text-[22px] font-bold">{say[0]}</div>
           <div className="text-[12px] text-muted">{say[1]}</div>
         </div>
+        {yuzu && <img src={YUZU_IMG("mikkun-cry")} alt="Mikkun, suspended, crying" className="w-[56px] self-end" />}
       </div>
 
       <div className="relative mx-auto size-[min(340px,86vw)] flex-none" role="img" aria-label="Face-down name cards spinning around a gift box">
@@ -133,7 +141,7 @@ export function Draw() {
           bg="#FFD84D"
           shadow="#C9A21F"
           disabled={!drawn}
-          sub={drawn ? "Tap, tap, tap" : "It unlocks the moment Mikkun draws"}
+          sub={drawn ? "Tap, tap, tap" : `It unlocks the moment ${yuzu ? "Yuzu-kun" : "Mikkun"} draws`}
           onClick={() => navigate("/box")}
         >
           {drawn ? "Go open your box" : "Your box isn't ready yet"}

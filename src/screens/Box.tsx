@@ -4,6 +4,7 @@ import { useSession } from "../app/sessionContext";
 import { Mikkun, type MikkunMood } from "../components/mikkun";
 import { Menu, MikkunFixing, MikkunMessage, PillLink, Screen } from "../components/ui";
 import { api } from "../lib/api";
+import { useYuzuMode } from "../lib/yuzuMode";
 
 // 7 Unwrap (design/screens/Reveal.dc.html). Tap the box 3 times: it shakes, the lid flies
 // off, confetti, and the tag with your person's name drops in. The name comes from
@@ -15,6 +16,12 @@ const NAGS: [string, string, MikkunMood][] = [
   ["Taped up tight…", "Hmm…", "sus"],
   ["ONE MORE!", "Ganbatte!!", "teary"],
 ];
+// Dec 12: Yuzu-kun's version while Mikkun is suspended.
+const YUZU_NAGS: [string, string, MikkunMood][] = [
+  ["Open it.", "Today, please.", "cute"],
+  ["Tape. Very secure.", "Hmm.", "sus"],
+  ["One more.", "Focus.", "strain"],
+];
 const COLORS = ["#FFD84D", "#FF4F7B", "#FFFFFF", "#FF8A1F", "#8FD3FF", "#43B26B"];
 const BITS = Array.from({ length: 24 }, (_, i) => ({
   x: (i * 37) % 100, w: 6 + (i % 4) * 2, h: 4 + (i % 3) * 3, c: COLORS[i % COLORS.length],
@@ -23,6 +30,7 @@ const BITS = Array.from({ length: 24 }, (_, i) => ({
 
 export function Box() {
   const { me, refresh } = useSession();
+  const yuzu = useYuzuMode();
   const [taps, setTaps] = useState(0);
   const [open, setOpen] = useState(false);
   const [name, setName] = useState<string | null>(null);
@@ -70,7 +78,7 @@ export function Box() {
   };
 
   const left = Math.max(0, 3 - taps);
-  const nag = NAGS[Math.min(taps, 2)];
+  const nag = (yuzu ? YUZU_NAGS : NAGS)[Math.min(taps, 2)];
 
   if (open && !name) return <MikkunMessage mood="naughty" title="Unwrapping…" />;
 
@@ -162,7 +170,7 @@ export function Box() {
             {me.new_person && (
               <div className="mk-rise absolute inset-x-0 top-[424px] mx-auto w-[300px] max-w-full rounded-2xl border-2 border-strawberry bg-white px-3 py-2 text-center">
                 <div className="font-heading text-[16px] font-semibold">Plot twist! Your person had to drop out.</div>
-                <div className="text-[12px] text-muted">So Mikkun found you a new one. Open it~</div>
+                <div className="text-[12px] text-muted">{yuzu ? "So Yuzu-kun found you a new one. Open it." : "So Mikkun found you a new one. Open it~"}</div>
               </div>
             )}
             <div className="absolute -right-1.5 top-0 flex items-start">
@@ -182,7 +190,7 @@ export function Box() {
             <Mikkun mood="cute" size={70} />
             <div className="rounded-2xl border-2 border-line bg-white px-3 py-1.5">
               <div className="font-heading text-[18px] font-semibold">Shh… it&rsquo;s a secret.</div>
-              <div className="text-[11px] text-muted">Mikkun saw nothing.</div>
+              <div className="text-[11px] text-muted">{yuzu ? "Yuzu-kun saw nothing. Professionally." : "Mikkun saw nothing."}</div>
             </div>
           </div>
           <PillLink to="/person" className="font-heading text-[20px]">See {name}&rsquo;s wishlist</PillLink>
