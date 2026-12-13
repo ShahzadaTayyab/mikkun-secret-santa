@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Navigate } from "react-router";
 import { useSession } from "../app/sessionContext";
+import { ApologyMeter } from "../components/ApologyMeter";
 import { Mikkun } from "../components/mikkun";
 import { Header, MikkunFixing, MikkunMessage, PillButton, Screen } from "../components/ui";
 import { amazonSearchUrl, api, type MyPerson } from "../lib/api";
@@ -42,6 +43,8 @@ export function Person() {
   return (
     <Screen className="gap-3">
       <Header back="/box" />
+      {/* Dec 13: after the draw this is where people go, so Mikkun's petition lives here too. */}
+      <ApologyMeter />
       <div className="flex items-center gap-2">
         <Mikkun mood="naughty" size={84} />
         <div>
