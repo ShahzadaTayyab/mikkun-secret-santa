@@ -1,5 +1,6 @@
 import { Mikkun } from "../components/mikkun";
 import { YuzuKun } from "../components/mikkun/YuzuKun";
+import { ProtestMikkun } from "../components/ProtestMikkun";
 
 // Shareable images, rendered from the real Mikkun art and saved as PNGs:
 //   #/dev/mikkun?poster=og     1200x630 link preview (public/og.png, used by index.html)
@@ -9,10 +10,10 @@ import { YuzuKun } from "../components/mikkun/YuzuKun";
 
 const DOTS = "radial-gradient(#FFC9DA 5px, transparent 5.5px) 0 0 / 40px 40px, #FFE6EF";
 
-export function Poster({ kind }: { kind: "og" | "story" | "icon" | "moods" | "punish" | "yuzu" }) {
+export function Poster({ kind }: { kind: "og" | "story" | "icon" | "moods" | "punish" | "yuzu" | "drawdone" }) {
   return (
     <div className="fixed inset-0 z-[3000] overflow-hidden text-ink" style={{ background: DOTS }}>
-      {kind === "og" ? <OgCard /> : kind === "icon" ? <AppIcon /> : kind === "moods" ? <NewMoods /> : kind === "punish" ? <PunishOptions /> : kind === "yuzu" ? <YuzuPoster /> : <StoryPoster />}
+      {kind === "og" ? <OgCard /> : kind === "icon" ? <AppIcon /> : kind === "moods" ? <NewMoods /> : kind === "punish" ? <PunishOptions /> : kind === "yuzu" ? <YuzuPoster /> : kind === "drawdone" ? <DrawDonePoster /> : <StoryPoster />}
     </div>
   );
 }
@@ -148,6 +149,37 @@ function YuzuPoster() {
       <div className="mt-auto mb-16 flex flex-col items-center gap-2">
         <span className="rounded-full bg-mikan px-10 py-4 font-heading text-[48px] font-bold shadow-[0_8px_0_#E8590C]">Draw night: tonight 00:00</span>
         <span className="mt-2 text-[32px] font-extrabold text-muted">Be on time. Exactly on time. · mikkun-santa.vercel.app</span>
+      </div>
+    </div>
+  );
+}
+
+/** 1080x1350 group-chat poster (Dec 13): Yuzu-kun announces the draw is done. */
+function DrawDonePoster() {
+  const img = (n: string) => `${import.meta.env.BASE_URL}yuzu/${n}.webp`;
+  return (
+    <div
+      className="relative flex h-[1350px] w-[1080px] flex-col items-center px-16 pt-16 text-center"
+      style={{ background: "radial-gradient(#FFE48A 5px, transparent 5.5px) 0 0 / 40px 40px, #FFF6CF" }}
+    >
+      <span className="rounded-full bg-white px-8 py-3 text-[34px] font-extrabold text-muted shadow-[0_6px_0_#F2D36B]">Sun Dec 13 · 12:00</span>
+      <div className="mt-6 whitespace-nowrap font-heading text-[96px] font-bold leading-none">The draw is done 🎁</div>
+      <div className="mt-3 font-heading text-[48px] font-bold text-muted">Exactly on time.</div>
+
+      <div className="relative mt-6 flex w-full items-end justify-center">
+        <img src={img("yuzu-ok")} alt="" className="w-[400px]" />
+      </div>
+
+      <div className="mt-6 w-full rounded-[40px] border-[3px] border-[#F2D36B] bg-white px-12 py-8 shadow-[0_8px_0_#F2D36B]">
+        <div className="font-heading text-[50px] font-bold leading-tight">Open the app and unwrap your box.</div>
+        <div className="mt-3 text-[36px] font-bold">Shh, keep it secret 🤫 · Yuzu-kun 👓</div>
+      </div>
+
+      <div className="mt-auto mb-12 flex items-center gap-5 rounded-[30px] bg-white/80 px-8 py-4">
+        <ProtestMikkun width={130} />
+        <span className="max-w-[560px] text-left text-[32px] font-extrabold leading-snug">
+          Psst… Mikkun can come back now, if 6 people sign his petition in the app ✍️
+        </span>
       </div>
     </div>
   );
