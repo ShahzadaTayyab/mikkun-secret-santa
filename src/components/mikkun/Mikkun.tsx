@@ -28,6 +28,13 @@ export type MikkunProps = {
   real?: boolean;
 };
 
+// Dec 16: Mikkun's new soft look (stickers by Tayyab, public/mikkun). Each mood shows the closest
+// sticker; the dramatic moods without a sticker (evil flip, crack, office worker) keep the drawing.
+const STICKER_FOR: Partial<Record<MikkunMood, string>> = {
+  cute: "wave", naughty: "wink", teary: "teary", sob: "teary", sorry: "bow", sus: "sideeye", angry: "sideeye",
+  why: "confused", sleep: "sleep", boss: "joy", strain: "joy",
+};
+
 // While Mikkun is suspended (Dec 12), each mood shows the closest Yuzu-kun sticker.
 const YUZU_FOR: Record<MikkunMood, string> = {
   cute: "smile", naughty: "ok", strain: "glasses", teary: "neutral", sus: "sideeye", crack: "sideeye", evil: "sideeye",
@@ -45,6 +52,20 @@ export function Mikkun({ mood = "cute", size = 240, outfit = "suit", hat = "on",
   const v = useMemo(() => mikkunVals(mood, outfit, hat, hair), [mood, outfit, hat, hair]);
   const uid = (id: string) => `${id}-${raw}`;
 
+  const sticker = !yuzu && outfit !== "none" && hat === "on" ? STICKER_FOR[v.mood] : undefined;
+  if (sticker) {
+    const move = animated ?? !reduced;
+    return (
+      <div className={className} style={{ width: size, height: size, display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
+        <img
+          src={`${import.meta.env.BASE_URL}mikkun/${sticker}.webp`}
+          alt={MIKKUN_LABELS[v.mood]}
+          className={move ? "mk-bob" : undefined}
+          style={{ width: "94%", height: "auto" }}
+        />
+      </div>
+    );
+  }
   if (yuzu) {
     return (
       <div className={className} style={{ width: size, height: size, display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
