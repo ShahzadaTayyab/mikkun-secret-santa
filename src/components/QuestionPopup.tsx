@@ -44,7 +44,7 @@ export function QuestionPopup() {
     if (!a || !q) return;
     setBusy(true);
     try {
-      await api.answerQuestion(q.id, a, hintFor(a));
+      await api.answerQuestion(q.id, a, hintFor(bankByMikkun(q.mikkun_text), a));
       setTyped("");
       setQueue((x) => x.slice(1));
       setThanks(true);

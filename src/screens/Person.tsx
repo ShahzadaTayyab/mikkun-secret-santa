@@ -139,13 +139,15 @@ function SecretQuestions({ name }: { name: string }) {
         <span className="text-[12px] font-extrabold text-muted">{left} left</span>
       </div>
       <p className="m-0 text-[12px] leading-snug text-muted">
-        Ask {name} up to 3 questions. Mikkun asks in his own words, so {name} never knows it&rsquo;s you. Answers show up here.
+        Ask {name} up to 3 questions. Mikkun asks in his own words, so {name} never knows it&rsquo;s you. Answers come back as Mikkun&rsquo;s hints, not word for word.
       </p>
 
       {data.items.map((h) => (
         <div key={h.id} className="flex flex-col gap-0.5 rounded-[14px] bg-[#FFF3E6] px-3 py-2">
           <span className="text-[12px] font-bold text-muted">You asked: {h.question}</span>
-          <span className="text-[14px] font-extrabold">{h.answered ? h.hint_text : "Waiting for an answer… 💭"}</span>
+          <span className="text-[14px] font-extrabold">
+            {!h.answered ? "Waiting for an answer… 💭" : h.hint_text ? h.hint_text : "They answered! Mikkun is decoding it into a hint… 🕵️ Check back later today."}
+          </span>
         </div>
       ))}
 
