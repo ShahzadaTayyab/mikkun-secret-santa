@@ -4,7 +4,8 @@ import { useSession } from "../app/sessionContext";
 import { ApologyMeter } from "../components/ApologyMeter";
 import { Mikkun } from "../components/mikkun";
 import { Header, MikkunFixing, MikkunMessage, PillButton, Screen } from "../components/ui";
-import { amazonSearchUrl, api, type MyPerson } from "../lib/api";
+import { amazonSearchUrl, api, type HintItem, type MyPerson } from "../lib/api";
+import { CUSTOM_PREFIX, QUESTION_BANK } from "../lib/questions";
 import { yen } from "../lib/time";
 
 // Your person's wishlist, after the draw (the wishlist half of design/screens/Hints.dc.html;
@@ -81,6 +82,8 @@ export function Person() {
         ))}
       </div>
 
+      <SecretQuestions name={p.first_name} />
+
       <div className="mt-auto flex flex-col gap-2">
         <PillButton
           busy={busy}
@@ -91,8 +94,100 @@ export function Person() {
         >
           {p.bought ? "Bought it ✓" : "I bought it!"}
         </PillButton>
-        <p className="m-0 text-center text-[12px] text-muted">The hint mission (ask {p.first_name} up to 3 questions) opens soon.</p>
       </div>
     </Screen>
+  );
+}
+
+/** Dec 16: ask your person up to 3 secret questions (design/screens/Hints.dc.html, "hint mission"). */
+function SecretQuestions({ name }: { name: string }) {
+  const [data, setData] = useState<{ questions_left: number; items: HintItem[] } | null>(null);
+  const [own, setOwn] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+
+  const load = useCallback(() => {
+    api.myHints().then(setData, () => {});
+  }, []);
+  useEffect(() => {
+    load();
+    const t = window.setInterval(load, 30_000);   // answers arrive while the page is open
+    return () => window.clearInterval(t);
+  }, [load]);
+
+  if (!data) return null;
+  const left = Math.max(0, data.questions_left);
+  const asked = new Set(data.items.map((h) => h.question));
+  const ask = async (question: string, mikkunText: string) => {
+    setBusy(true);
+    setError(false);
+    try {
+      await api.askQuestion(question, mikkunText);
+      setOwn("");
+      load();
+    } catch {
+      setError(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className="flex flex-col gap-2 rounded-[20px] border-2 border-mikan bg-white px-3.5 py-3">
+      <div className="flex items-center justify-between gap-2">
+        <span className="font-heading text-[19px] font-bold">Secret questions 🕵️</span>
+        <span className="text-[12px] font-extrabold text-muted">{left} left</span>
+      </div>
+      <p className="m-0 text-[12px] leading-snug text-muted">
+        Ask {name} up to 3 questions. Mikkun asks in his own words, so {name} never knows it&rsquo;s you. Answers show up here.
+      </p>
+
+      {data.items.map((h) => (
+        <div key={h.id} className="flex flex-col gap-0.5 rounded-[14px] bg-[#FFF3E6] px-3 py-2">
+          <span className="text-[12px] font-bold text-muted">You asked: {h.question}</span>
+          <span className="text-[14px] font-extrabold">{h.answered ? h.hint_text : "Waiting for an answer… 💭"}</span>
+        </div>
+      ))}
+
+      {left > 0 ? (
+        <>
+          <div className="flex flex-wrap gap-1.5">
+            {QUESTION_BANK.filter((b) => !asked.has(b.label)).map((b) => (
+              <button
+                key={b.id}
+                disabled={busy}
+                onClick={() => void ask(b.label, b.mikkun)}
+                className="min-h-10 rounded-full border-2 border-line bg-white px-3 text-[14px] font-extrabold text-ink disabled:opacity-60"
+              >
+                {b.label}
+              </button>
+            ))}
+          </div>
+          <form
+            className="flex gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const q = own.trim();
+              if (q) void ask(q, CUSTOM_PREFIX + "“" + q + "”");
+            }}
+          >
+            <input
+              value={own}
+              onChange={(e) => setOwn(e.target.value)}
+              maxLength={120}
+              placeholder="Or ask your own question…"
+              className="min-h-11 min-w-0 flex-1 rounded-xl border-2 border-line bg-[#FFF7FA] px-3 text-[16px] text-ink outline-none focus:border-mikan"
+            />
+            <button type="submit" disabled={busy || !own.trim()} className="min-h-11 rounded-xl border-0 bg-mikan px-4 text-[14px] font-extrabold text-ink disabled:opacity-50">
+              Ask
+            </button>
+          </form>
+          <span className="text-[11px] text-muted">Your own question goes word for word, so write it plainly.</span>
+        </>
+      ) : (
+        <span className="text-[13px] font-bold text-muted">Out of questions. Mikkun says: go shopping! 🛍️</span>
+      )}
+      {error && <span className="text-[12px] font-bold text-[#C40F2B]">Mikkun couldn&rsquo;t send that. Try again?</span>}
+    </section>
   );
 }

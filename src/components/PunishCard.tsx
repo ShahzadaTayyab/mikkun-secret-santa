@@ -25,8 +25,8 @@ export function PunishCard({ state, onState }: { state: PokeState; onState: (s: 
       <div className="flex items-center gap-2.5 rounded-[20px] border-2 border-mikan bg-white px-3 py-2.5 text-left">
         <Mikkun real mood="cute" size={80} animated={false} />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="font-heading text-[18px] font-bold leading-tight">Mikkun is back! (on probation) 🎉</span>
-          <span className="text-[13px] font-bold">Your petition worked. &ldquo;Arigatou, everyone~ I won&rsquo;t doze off again!&rdquo;</span>
+          <span className="font-heading text-[18px] font-bold leading-tight">Mikkun is back! 🎉</span>
+          <span className="text-[13px] font-bold">Probation over. &ldquo;Arigatou, everyone~ Ask your person secret questions on their wishlist page!&rdquo;</span>
         </div>
       </div>
     );
