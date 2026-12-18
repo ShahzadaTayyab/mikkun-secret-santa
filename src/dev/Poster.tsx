@@ -10,10 +10,10 @@ import { ProtestMikkun } from "../components/ProtestMikkun";
 
 const DOTS = "radial-gradient(#FFC9DA 5px, transparent 5.5px) 0 0 / 40px 40px, #FFE6EF";
 
-export function Poster({ kind }: { kind: "og" | "story" | "icon" | "moods" | "punish" | "yuzu" | "drawdone" }) {
+export function Poster({ kind }: { kind: "og" | "story" | "icon" | "moods" | "punish" | "yuzu" | "drawdone" | "comeback" }) {
   return (
     <div className="fixed inset-0 z-[3000] overflow-hidden text-ink" style={{ background: DOTS }}>
-      {kind === "og" ? <OgCard /> : kind === "icon" ? <AppIcon /> : kind === "moods" ? <NewMoods /> : kind === "punish" ? <PunishOptions /> : kind === "yuzu" ? <YuzuPoster /> : kind === "drawdone" ? <DrawDonePoster /> : <StoryPoster />}
+      {kind === "og" ? <OgCard /> : kind === "icon" ? <AppIcon /> : kind === "moods" ? <NewMoods /> : kind === "punish" ? <PunishOptions /> : kind === "yuzu" ? <YuzuPoster /> : kind === "drawdone" ? <DrawDonePoster /> : kind === "comeback" ? <ComebackPoster /> : <StoryPoster />}
     </div>
   );
 }
@@ -180,6 +180,35 @@ function DrawDonePoster() {
         <span className="max-w-[560px] text-left text-[32px] font-extrabold leading-snug">
           Psst… Mikkun can come back now, if 6 people sign his petition in the app ✍️
         </span>
+      </div>
+    </div>
+  );
+}
+
+/** 1080x1350 group-chat poster (Dec 18): Mikkun is back and can ask secret questions for you. */
+function ComebackPoster() {
+  const img = (n: string) => `${import.meta.env.BASE_URL}mikkun/${n}.webp`;
+  return (
+    <div className="relative flex h-[1350px] w-[1080px] flex-col items-center px-16 pt-14 text-center" style={{ background: DOTS }}>
+      <span className="rounded-full bg-white px-8 py-3 text-[34px] font-extrabold text-muted shadow-[0_6px_0_#FFC0D3]">Psst… remember me?</span>
+      <div className="mt-6 font-heading text-[104px] font-bold leading-none">Mikkun is back! 🍊</div>
+      <div className="mt-4 text-[38px] font-bold text-muted">I know you forgot about me… but I&rsquo;m back~</div>
+
+      <div className="relative mt-6 flex w-full items-end justify-center gap-4">
+        <img src={img("wave")} alt="" className="w-[380px]" />
+        <img src={img("wink")} alt="" className="w-[250px]" />
+      </div>
+
+      <div className="mt-6 w-full rounded-[40px] border-[3px] border-mikan bg-white px-12 py-8 shadow-[0_8px_0_#FFC79A]">
+        <div className="font-heading text-[54px] font-bold leading-tight">Can&rsquo;t find a gift? 🎁</div>
+        <div className="mt-3 text-[38px] font-bold leading-snug">
+          I&rsquo;ll ask your person <b>secret questions</b> for you. Cozy or cute? Sweet or salty? They&rsquo;ll never know it&rsquo;s you 🤫
+        </div>
+      </div>
+
+      <div className="mt-auto mb-12 flex flex-col items-center gap-2">
+        <span className="rounded-full bg-mikan px-10 py-4 font-heading text-[42px] font-bold shadow-[0_8px_0_#E8590C]">App → your person → Secret questions</span>
+        <span className="mt-2 text-[30px] font-extrabold text-muted">mikkun-santa.vercel.app</span>
       </div>
     </div>
   );

@@ -12,7 +12,8 @@ import { yen } from "../lib/time";
 // the hint mission comes in step 13). "I bought it" tells Santa HQ, never your person.
 
 export function Person() {
-  const { me } = useSession();
+  const { me, pub } = useSession();
+  const drawn = Boolean(me?.drawn || pub?.drawn);   // same rule as the waiting room, no bouncing
   const [p, setP] = useState<MyPerson | null>(null);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -22,10 +23,10 @@ export function Person() {
     api.myPerson().then(setP, () => setFailed(true));
   }, []);
   useEffect(() => {
-    if (me?.drawn) load();
-  }, [me?.drawn, load]);
+    if (drawn) load();
+  }, [drawn, load]);
 
-  if (!me?.drawn) return <Navigate to="/waiting" replace />;
+  if (!drawn) return <Navigate to="/waiting" replace />;
   if (failed) return <MikkunFixing onRetry={load} />;
   if (!p) return <MikkunMessage mood="naughty" title="Peeking at the list…" />;
 

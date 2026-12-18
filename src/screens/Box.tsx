@@ -29,8 +29,14 @@ const BITS = Array.from({ length: 24 }, (_, i) => ({
 }));
 
 export function Box() {
-  const { me, refresh } = useSession();
+  const { me, pub, refresh } = useSession();
   const yuzu = useYuzuMode();
+  // Dec 18: the waiting room sends you here when either copy says drawn; trust either here too,
+  // or a stale "me" bounces between the two screens (Sierra hit that loop). Then refresh "me".
+  const drawn = Boolean(me?.drawn || pub?.drawn);
+  useEffect(() => {
+    if (pub?.drawn && !me?.drawn) void refresh();
+  }, [pub?.drawn, me?.drawn, refresh]);
   const [taps, setTaps] = useState(0);
   const [open, setOpen] = useState(false);
   const [name, setName] = useState<string | null>(null);
@@ -43,7 +49,7 @@ export function Box() {
     api.myPerson().then((p) => setName(p.first_name), () => setFailed(true));
   }, [me?.drawn, me?.box_opened]);
 
-  if (!me?.drawn) return <Navigate to="/waiting" replace />;
+  if (!drawn) return <Navigate to="/waiting" replace />;
   if (failed) {
     return (
       <MikkunFixing
@@ -167,7 +173,7 @@ export function Box() {
               </span>
               <span className="text-[12px] text-muted">Tap the box. Hard.</span>
             </div>
-            {me.new_person && (
+            {me?.new_person && (
               <div className="mk-rise absolute inset-x-0 top-[424px] mx-auto w-[300px] max-w-full rounded-2xl border-2 border-strawberry bg-white px-3 py-2 text-center">
                 <div className="font-heading text-[16px] font-semibold">Plot twist! Your person had to drop out.</div>
                 <div className="text-[12px] text-muted">{yuzu ? "So Yuzu-kun found you a new one. Open it." : "So Mikkun found you a new one. Open it~"}</div>

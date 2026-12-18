@@ -19,7 +19,7 @@ export class ApiError extends Error {
 const ROUTINE = new Set(["not_logged_in", "bad_invite"]);
 // Background reads that poll and retry by themselves. iPhone Safari cuts them when the phone
 // locks or switches apps ("Load failed"); the person never sees it, so it isn't reported.
-const BACKGROUND = new Set(["get_public_state", "get_me", "log_view", "get_mikkun_pokes", "poke_mikkun", "get_apology_meter"]);
+const BACKGROUND = new Set(["get_public_state", "get_me", "log_view", "get_mikkun_pokes", "poke_mikkun", "get_apology_meter", "get_my_hints", "get_questions_for_me"]);
 const NETWORK_BLIP = /Load failed|Failed to fetch|NetworkError|network/i;
 
 async function call<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
